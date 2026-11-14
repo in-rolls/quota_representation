@@ -251,7 +251,7 @@ for (sex in c("Women", "Men")) {
   numbers[paste0(prefix, "Disputed")] <- as.character(row$disputed_recorded)
 }
 rural_contacts <- phone |> filter(survey %in% c("phone_survey", "phone_survey_openseats"), category == "Answered")
-numbers["abstractPhoneN"] <- format(round(sum(rural_contacts$denominator), -3), big.mark = ",", trim = TRUE)
+numbers["abstractPhoneN"] <- format(sum(rural_contacts$denominator), big.mark = ",", trim = TRUE)
 quota <- phone |> filter(survey == "phone_survey")
 answered_n <- quota$n[quota$category == "Answered"]
 male_n <- unique(quota$denominator[quota$section == "Recorded male non-members"])
