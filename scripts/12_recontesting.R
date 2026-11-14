@@ -33,7 +33,7 @@ close_person <- function(x, y, max_distance = 2L, max_fraction = .20) {
 
 recontest_sources <- function() {
   c(
-    raj_panel = raj_product_path("raj_15_20.parquet"),
+    raj_panel = election_panel_path("raj", "raj_15_20.parquet"),
     raj_candidates = raj_product_path("candidates_2020_events.parquet"),
     raj_winners = raj_product_path("winners_2020_events.parquet"),
     up_panel = up_path("linkage/gp_panel_2015_2021.parquet"),
@@ -42,10 +42,10 @@ recontest_sources <- function() {
 }
 
 prepare_recontesting <- function(state, paths = recontest_sources()) {
-  p <- if (state == "raj") read_raj(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
-  c <- if (state == "raj") read_raj(paths[["raj_candidates"]]) else read_parquet(paths[["up_candidates"]])
+  p <- if (state == "raj") read_parquet(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
+  c <- if (state == "raj") read_parquet(paths[["raj_candidates"]]) else read_parquet(paths[["up_candidates"]])
   if (state == "raj") {
-    w <- read_raj(paths[["raj_winners"]])
+    w <- read_parquet(paths[["raj_winners"]])
     base <- p |> transmute(id = as.character(source_id_2015), gp = match_key_2020,
       block = paste(district_std_2015, samiti_std_2015, sep = "::"),
       quota = treat_2015, caste = caste_category_2015,

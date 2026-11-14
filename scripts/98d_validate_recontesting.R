@@ -30,7 +30,7 @@ test_that("normalization preserves Hindi names and fuzzy rules reject short coll
 test_that("the cohort uses all prior winners and fully open follow-up seats", {
   expect_equal(anyDuplicated(d[c("state", "id")]), 0L)
   for (st in c("raj", "up")) {
-    p <- if (st == "raj") read_raj(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
+    p <- if (st == "raj") read_parquet(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
     observed <- d[d$state == st, ]
     ids <- if (st == "raj") as.character(p$source_id_2015) else p$key_2015
     q <- if (st == "raj") p$treat_2015 else p$women_reserved_2015
@@ -51,8 +51,8 @@ test_that("the cohort uses all prior winners and fully open follow-up seats", {
 
 test_that("source candidate rosters independently reproduce match numerators", {
   for (st in c("raj", "up")) {
-    raw <- if (st == "raj") read_raj(paths[["raj_candidates"]]) else read_parquet(paths[["up_candidates"]])
-    p <- if (st == "raj") read_raj(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
+    raw <- if (st == "raj") read_parquet(paths[["raj_candidates"]]) else read_parquet(paths[["up_candidates"]])
+    p <- if (st == "raj") read_parquet(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
     rows <- d[d$state == st & d$included, ]
     if (st == "raj") {
       gp <- raw$match_key
@@ -61,7 +61,7 @@ test_that("source candidate rosters independently reproduce match numerators", {
       sex <- raw$candidate_female
       age <- as.numeric(raw$age)
       expect_true(all(raw$gp_event_unique[gp %in% rows$gp]))
-      w <- read_raj(paths[["raj_winners"]])
+      w <- read_parquet(paths[["raj_winners"]])
       roster_count <- table(gp)
       expect_equal(as.integer(roster_count[rows$gp]),
         as.integer(w$total_no_of_contesting_candidate[match(rows$gp, w$match_key)]))

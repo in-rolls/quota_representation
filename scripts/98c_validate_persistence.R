@@ -53,7 +53,7 @@ test_that("follow-up eligibility and outcomes reproduce from source panels", {
       }
     }
     primary <- analysis |> filter(.data$state == .env$state, profile == "quota2005", sample == "fixed", horizon == 1)
-    expect_equal(nrow(primary), if (state == "raj") 329L else 6825L)
+    expect_equal(nrow(primary), if (state == "raj") 371L else 6825L)
   }
 })
 

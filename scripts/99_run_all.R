@@ -5,7 +5,7 @@ for (directory in c("data/up", "data/raj", "tabs", "figs")) {
 }
 
 scripts <- c(
-  "02b_up_recode.R",
+  "02a_raj_panels.R", "02b_up_recode.R",
   "01g_audit_crosswalk_provenance.R",
   "03a_raj_shrug_match.R", "03b_up_shrug_match.R",
   "08a_phone_survey_tables.R", "04a_descriptive_tables.R", "04c_transition_matrices.R",

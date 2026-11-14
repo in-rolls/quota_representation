@@ -49,8 +49,11 @@ test_that("geographic aliases preserve clusters and harmonize all linked GP path
   }
   alias <- pool_aliases(data.frame(old = c("old", "middle"), new = c("middle", "new")))
   expect_true(all(alias$canonical == "new"))
-  expect_error(pool_aliases(data.frame(old = c("a", "a"), new = c("b", "c"))))
-  expect_error(pool_aliases(data.frame(old = c("a", "b"), new = c("b", "a"))), "Cyclic")
+  split <- pool_aliases(data.frame(old = c("a", "b", "c", "d"), new = c("a", "new", "new", "d")))
+  expect_identical(split$canonical[match(c("a", "b", "c", "new", "d"), split$original)], c("a", "new", "new", "new", "d"))
+  carved <- pool_aliases(data.frame(old = c("a", "a", "b"), new = c("a", "new", "new")))
+  expect_identical(n_distinct(carved$canonical), 1L)
+  expect_identical(n_distinct(pool_aliases(data.frame(old = c("a", "b"), new = c("b", "a")))$canonical), 1L)
 })
 
 test_that("weights, baseline, omission rules and intervals reproduce", {

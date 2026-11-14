@@ -305,18 +305,11 @@ shrug_path <- function(rel) reference_path(rel, "shrug")
 
 raj_path <- function(file) sibling_path(file, source = "local_elections_rajasthan")
 
+## The 2020 contest and candidate tables that 02a_raj_panels.R builds from the
+## pooled corpus.
 raj_product_path <- function(file) {
-  products <- c(
-    "raj_05_10.parquet" = "linkage/sarpanch_2005_2010.parquet",
-    "raj_10_15.parquet" = "linkage/sarpanch_2010_2015.parquet",
-    "raj_15_20.parquet" = "linkage/sarpanch_2015_2020.parquet",
-    "raj_05_20.parquet" = "linkage/sarpanch_2005_2020.parquet",
-    "gp_lgd_crosswalk.parquet" = "linkage/gp_lgd_crosswalk.parquet",
-    "candidates_2020_events.parquet" = "2020/sarpanch_candidate_events.parquet",
-    "winners_2020_events.parquet" = "2020/sarpanch_winner_events.parquet"
-  )
-  if (!file %in% names(products)) stop("Unknown Rajasthan analysis product: ", file)
-  raj_path(file.path("data/release", products[[file]]))
+  stopifnot(file %in% c("candidates_2020_events.parquet", "winners_2020_events.parquet"))
+  here::here("data/raj", file)
 }
 
 ## Rajasthan publishes NAMING.md names (reserved_woman_2015, winner_woman_2020,
@@ -405,8 +398,7 @@ read_raj <- function(path) {
 }
 
 read_election_panel <- function(state, file) {
-  path <- election_panel_path(state, file)
-  if (state == "raj") read_raj(path) else read_parquet(path)
+  read_parquet(election_panel_path(state, file))
 }
 
 ## The pooled corpus: state repositories' seats in one schema, with recorded and
@@ -415,7 +407,7 @@ pooled_path <- function(file) sibling_path(file, source = "local_elections_explo
 manuscript_pooled_path <- function(file) sibling_path(file, source = "local_elections")
 
 election_panel_path <- function(state, file) {
-  if (state == "raj") raj_product_path(file) else here::here("data", state, file)
+  here::here("data", state, file)
 }
 
 additional_source_path <- function(path) {

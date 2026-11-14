@@ -1,6 +1,6 @@
 Standardized Differences for Balance Covariates
 ================================================
-Generated: 2026-11-09 20:09:10.105992
+Generated: 2026-11-13 22:17:58.363282
 
 Formula: |mean_quota - mean_open| / sqrt((sd_quota^2 + sd_open^2) / 2)
 Threshold for concern: 0.20 (Austin 2009)
@@ -8,54 +8,54 @@ Threshold for concern: 0.20 (Austin 2009)
 === RAJASTHAN ===
 
 Panel 2005->2010:
-  Max standardized diff: 0.0625
+  Max standardized diff: 0.0562
   By covariate:
-    Population: 0.0213
-    Female (\%): 0.0378
-    SC (\%): 0.019
-    ST (\%): 0.0176
-    Medical facility (\%): 0.0235
-    Maternity homes/1k: 0.0166
-    Maternal/child centers/1k: 0.0532
-    Primary schools/1k: 0.0116
-    Middle schools/1k: 0.0625
-    Banking (\%): 8e-04
-    Power supply (\%): 0.0542
-    Mud road (\%): 0.0208
+    Population: 0.0138
+    Female (\%): 0.0341
+    SC (\%): 0.0183
+    ST (\%): 0.0184
+    Medical facility (\%): 0.0211
+    Maternity homes/1k: 0.0099
+    Maternal/child centers/1k: 0.0562
+    Primary schools/1k: 0.0034
+    Middle schools/1k: 0.0494
+    Banking (\%): 0.0108
+    Power supply (\%): 0.0552
+    Mud road (\%): 0.0097
 
 Panel 2010->2015:
-  Max standardized diff: 0.0731
+  Max standardized diff: 0.0538
   By covariate:
-    Population: 0.0397
-    Female (\%): 0.0182
-    SC (\%): 0.0731
-    ST (\%): 0.0216
-    Medical facility (\%): 0.0334
-    Maternity homes/1k: 0.0102
-    Maternal/child centers/1k: 0.0159
-    Primary schools/1k: 0.0561
-    Middle schools/1k: 0.013
-    Banking (\%): 0.0242
-    Power supply (\%): 3e-04
-    Mud road (\%): 0.0032
+    Population: 0.0538
+    Female (\%): 0.0181
+    SC (\%): 0.0403
+    ST (\%): 0.0051
+    Medical facility (\%): 0.0344
+    Maternity homes/1k: 0.0116
+    Maternal/child centers/1k: 0.0142
+    Primary schools/1k: 0.0371
+    Middle schools/1k: 0.0174
+    Banking (\%): 0.0296
+    Power supply (\%): 0.0159
+    Mud road (\%): 0.007
 
 Panel 2015->2020:
-  Max standardized diff: 0.0543
+  Max standardized diff: 0.0369
   By covariate:
-    Population: 0.0067
-    Female (\%): 0.0345
-    SC (\%): 0.0046
-    ST (\%): 0.0018
-    Medical facility (\%): 0.0269
-    Maternity homes/1k: 0.007
-    Maternal/child centers/1k: 0.0193
-    Primary schools/1k: 0.0543
-    Middle schools/1k: 0.0124
-    Banking (\%): 0.0122
-    Power supply (\%): 0.0152
-    Mud road (\%): 0.0329
+    Population: 0.0217
+    Female (\%): 0.0343
+    SC (\%): 0.0138
+    ST (\%): 0.0035
+    Medical facility (\%): 0.0181
+    Maternity homes/1k: 7e-04
+    Maternal/child centers/1k: 0.0116
+    Primary schools/1k: 0.0369
+    Middle schools/1k: 0.0141
+    Banking (\%): 0.0093
+    Power supply (\%): 0.0018
+    Mud road (\%): 0.0334
 
-RAJASTHAN MAX (all panels): 0.0731
+RAJASTHAN MAX (all panels): 0.0562
 
 === UTTAR PRADESH ===
 

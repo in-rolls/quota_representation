@@ -77,8 +77,8 @@ test_that("source acquisition verifies cold-cache downloads and skips mismatched
   expect_false(file.exists(recovered))
 })
 
-candidates <- read_raj(raj_product_path("candidates_2020_events.parquet"))
-winners <- read_raj(raj_product_path("winners_2020_events.parquet"))
+candidates <- read_parquet(raj_product_path("candidates_2020_events.parquet"))
+winners <- read_parquet(raj_product_path("winners_2020_events.parquet"))
 test_that("sex linkage is unique within an election and invariant to source order", {
   expect_true(all(candidates$election_type == "General Election"))
   expect_setequal(unique(candidates$election_duration), c("JAN-MAR 2020", "SEP-OCT 2020"))
@@ -90,17 +90,17 @@ test_that("sex linkage is unique within an election and invariant to source orde
       filter(candidate_name_unique) |>
       select(event_key, name = name_of_contesting_candidate, female = candidate_female)
     linked[[as.character(reverse)]] <- winners |>
-      select(winner_source_row, event_key, winner_candidate_name) |>
+      select(event_key, winner_candidate_name) |>
       left_join(lookup,
         by = c("event_key", "winner_candidate_name" = "name"),
         relationship = "many-to-one", na_matches = "never"
       ) |>
-      arrange(winner_source_row)
+      arrange(event_key)
   }
   expect_equal(linked[[1]], linked[[2]])
   expect_equal(
     linked[[1]]$female,
-    winners |> arrange(winner_source_row) |> pull(female_winner_2020)
+    winners |> arrange(event_key) |> pull(female_winner_2020)
   )
 })
 
@@ -149,7 +149,7 @@ test_that("SHRUG joins preserve panel rows and observable facility definitions",
 
 test_that("candidacy joins conserve rows and keep unknown outcomes unavailable", {
   analysis <- read_parquet(here("data/raj/candidacy_analysis.parquet"))
-  panel <- read_raj(raj_product_path("raj_05_20.parquet"))
+  panel <- read_parquet(election_panel_path("raj", "raj_05_20.parquet"))
   expect_equal(nrow(analysis), nrow(panel))
   expect_true(all(analysis$fem_vote_share >= 0 & analysis$fem_vote_share <= 1, na.rm = TRUE))
   expect_true(all(analysis$prop_women >= 0 & analysis$prop_women <= 1, na.rm = TRUE))
@@ -290,8 +290,8 @@ test_that("graduation rates exclude unknown education from their denominators", 
   )
   reported <- read_csv(here("tabs/candidate_characteristics.csv"), show_col_types = FALSE) |>
     filter(variable == "Graduate")
-  expect_equal(sum(elected$education_status == "nan" & elected$primary_female_reserved == 0, na.rm = TRUE), 75L)
-  expect_equal(sum(elected$education_status == "nan" & elected$primary_female_reserved == 1, na.rm = TRUE), 170L)
+  expect_equal(sum(is.na(elected$education_status) & elected$primary_female_reserved == 0, na.rm = TRUE), 75L)
+  expect_equal(sum(is.na(elected$education_status) & elected$primary_female_reserved == 1, na.rm = TRUE), 170L)
   for (sample_name in names(samples)) {
     d <- samples[[sample_name]]
     education <- tolower(trimws(d$education_status))
@@ -374,7 +374,7 @@ test_that("bootstrap outputs use the declared draws and reproduce one seeded tes
   expect_true(all(is.finite(primary$bootstrap_low) & is.finite(primary$bootstrap_high)))
   bootstraps <- readRDS(here("data/model_bootstrap.rds"))
   expect_length(bootstraps, nrow(primary))
-  d <- read_raj(raj_product_path("raj_05_10.parquet")) |>
+  d <- read_parquet(election_panel_path("raj", "raj_05_10.parquet")) |>
     filter(treat_2010 == 0) |>
     drop_na(female_winner_2010, treat_2005, dist_samiti_2010) |>
     mutate(dist_samiti_2010 = as.integer(factor(dist_samiti_2010)))

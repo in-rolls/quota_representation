@@ -8,16 +8,30 @@ library(dplyr)
 library(kableExtra)
 source(here::here("scripts/00_utils.R"))
 source(here::here("scripts/00_config.R"))
+source(here::here("scripts/00_pooled.R"))
 
 # =============================================================================
 # Load data and compute empirical statistics
 # =============================================================================
 
-# Rajasthan year files
-raj_2005 <- read_raj(raj_path("data/release/2005/sarpanch_results.parquet"))
-raj_2010 <- read_raj(raj_path("data/release/2010/sarpanch_results.parquet"))
-raj_2015 <- read_raj(raj_path("data/release/2015/sarpanch_results.parquet"))
-raj_2020 <- read_raj(raj_path("data/release/2020/sarpanch_reservations.parquet"))
+# Rajasthan's sarpanch seats by reservation cycle, from the pooled corpus. A
+# 2020-cycle seat is a general-election contest, held between 2020 and 2022, or
+# one of the four roster seats with no contest. Five contests cannot be tied to
+# one roster row and keep the names the results site prints.
+raj_seats <- pooled_heads(
+  "rajasthan",
+  extras = c("gram_panchayat_standardized", "source_record_id"),
+  path = manuscript_pooled_path
+) |>
+  mutate(
+    cycle = coalesce(
+      as.integer(sub("^source_([0-9]{4}):.*$", "\\1", source_record_id)),
+      if_else(election_type == "General Election", 2020L, NA_integer_)
+    ),
+    gp_std = coalesce(gram_panchayat_standardized, gram_panchayat)
+  ) |>
+  filter(!is.na(cycle))
+stopifnot(identical(as.integer(table(raj_seats$cycle)), c(9178L, 9166L, 9862L, 11314L)))
 
 election_coverage <- function(data, state, year, district, block, gp, reservation) {
   clean_name <- function(x) {
@@ -49,8 +63,8 @@ election_coverage <- function(data, state, year, district, block, gp, reservatio
 }
 
 raj_coverage <- bind_rows(lapply(c(2005, 2010, 2015, 2020), function(year) {
-  data <- get(paste0("raj_", year))
-  election_coverage(data, "Rajasthan", year, "district_raw", "samiti_raw", "gp_std", data$female_reserved)
+  data <- filter(raj_seats, cycle == .env$year)
+  election_coverage(data, "Rajasthan", year, "district", "block", "gp_std", data$reserved_woman)
 }))
 coverage_stats <- function(coverage, block_name) {
   stats <- list(max_gp = max(coverage$identified_gps))

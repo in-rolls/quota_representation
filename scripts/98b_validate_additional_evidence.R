@@ -555,8 +555,8 @@ test_that("joint missing-outcome analysis includes all binary completions", {
   expect_equal(nrow(completed), 4L)
   expect_equal(anyDuplicated(completed$completion), 0L)
   expect_true(all(completed$urban_settings == 4L & completed$rural_settings == 3L))
-  expect_equal(range(completed$estimate), c(-.0421205854, -.0080245276), tolerance = 1e-7)
-  expect_equal(range(completed$p_value), c(.2654122173, .8435744490), tolerance = 1e-7)
+  expect_equal(range(completed$estimate), c(-.0427385825, -.0088322804), tolerance = 1e-7)
+  expect_equal(range(completed$p_value), c(.2614939637, .8292117376), tolerance = 1e-7)
   expect_true(all(completed$conf_low < 0 & completed$conf_high > 0))
   observed <- read_csv("tabs/additional_urban_missing_outcomes.csv", show_col_types = FALSE) |>
     filter(setting == "Bengaluru 2010--2015")

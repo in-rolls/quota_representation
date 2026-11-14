@@ -20,8 +20,9 @@ pooled_heads <- function(state_slug, extras = character(), path = pooled_path) {
   heads <- open_dataset(path(paste0("data/master/master_", state_slug, ".parquet"))) |>
     filter(tier == "gp_head") |>
     select(
-      row_id, year, district, block, gp_no, gram_panchayat, reserved_caste, reserved_caste_local,
-      reserved_woman, reserved_raw, winner, winner_basis, quality_flags
+      row_id, year, election_type, election_duration, district, block, gp_no, gram_panchayat, reserved_caste, reserved_caste_local,
+      reserved_woman, reserved_raw, winner, winner_basis, votes, runner_up, runner_up_votes,
+      quality_flags
     ) |>
     collect() |>
     mutate(

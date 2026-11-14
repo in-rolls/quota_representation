@@ -42,7 +42,7 @@ stopifnot(nrow(urban) == 248, !anyNA(urban$treat_status),
 
 # Only unique election-phase/district/samiti/winner records identify a rural seat.
 lookup_columns <- c("election_type", "election_duration", "district", "panchayat_samiti", "winner_candidate_name")
-winner_lookup <- read_raj(raj_product_path("winners_2020_events.parquet")) |>
+winner_lookup <- read_parquet(raj_product_path("winners_2020_events.parquet")) |>
   mutate(across(all_of(lookup_columns), ~ str_to_lower(str_squish(.x)))) |>
   add_count(across(all_of(lookup_columns)), name = "survey_key_records") |>
   filter(survey_key_records == 1, winner_key_unique, gp_event_unique) |>
@@ -54,7 +54,7 @@ link_winners <- function(survey) {
   stopifnot(nrow(linked) == nrow(survey))
   linked
 }
-quota_lookup <- read_raj(raj_product_path("winners_2020_events.parquet")) |>
+quota_lookup <- read_parquet(raj_product_path("winners_2020_events.parquet")) |>
   mutate(survey_key = str_to_lower(str_squish(paste0(
     district, panchayat_samiti, name_of_gram_panchyat, winner_candidate_name
   )))) |>

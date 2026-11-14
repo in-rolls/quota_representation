@@ -26,37 +26,18 @@ upstream:
       data/final election caste sbm.dta: 8b825fadb35094e8ac6a91259615d7f52c3bb8c38d90ed43dea24cac090f6ee8
   local_elections_rajasthan:
     repo: in-rolls/local_elections_rajasthan
-    ref: b7d85b2462f7bbde012f27434bd10f926c3c4204
+    ref: c69968219e890cc659008a27b664b203d33363f3
     raw: https://raw.githubusercontent.com/in-rolls/local_elections_rajasthan
     sibling: ../local_elections_rajasthan
     local_only_files:
       - data/release/inferred/sarpanch_2015_name_sex.parquet
     files:
       data/release/inferred/sarpanch_2015_name_sex.parquet: 5bfdfc48b9999454910297b8edff7ffadb50fc31eb7096cab938bb0c824ff3fb
-      data/release/2020/sarpanch_candidate_events.parquet: 83e66e172059217b558276048d9e0b2be1fd6cf32716eef746bbe5578837f005
-      data/release/linkage/gp_lgd_crosswalk.parquet: 5acbd60af860d19d63ee9f59de72a475e7fec32d49c86a0305db7db770ffb180
-      data/release/linkage/sarpanch_2005_2010.parquet: f7ea772b3b32f820749c2c41a38a980d081c20528e84a468a573e730ee1d00b6
-      data/release/linkage/sarpanch_2005_2020.parquet: edf689fefe23ad1f75313b3cdaef113456f83e791f4cc0c2a483b59f0df2b08b
-      data/release/linkage/sarpanch_2010_2015.parquet: 3a2fd87de0e8e7dbb425f06343e8eb00b620be8c785a80e0212963f43c634d18
-      data/release/linkage/sarpanch_2015_2020.parquet: 1f5b9835f8e990730a6ee707a89c537b7d2e0281a9b6ea48c283ecc012e5e618
-      data/release/sarpanch_source_records.parquet: 0b1c9997f26b4ad0fe62aa639d9692b24cb117dbfda73f7002b4dd5a4e40c855
-      data/release/2020/sarpanch_winner_events.parquet: f33b1288167c9d6eb40b9a393edba91877b7a29c9c9e8b958918f4497c80e72b
-      data/reference/geography/lgd_raj_block_gp.csv: 453fc82c673b31819f061166dda68de1148451f62c693bf2c6dfd871db96c06a
-      data/reference/geography/raj_block_xwalk.csv: 69004dab616b9b9d2a15005e5c423ca8f74cd26069495c1e3c47dedcae532453
-      data/reference/geography/raj_district_xwalk.csv: e3f58eb23b7f44be86ea25a1f6ab5c478e4d0721ccdb736f8444b2bc475244fa
-      data/reference/geography/raj_samiti_std.csv: d70e9c58e020afea0ee3228ddfb510bc8402a3e94374b0f49f4d74cf1875f866
-      data/reference/geography/raj_samiti_xwalk.csv: fad26d12608c8ba506a691185ccaa26d5a73ab31c5a524cae4d9780a0d878901
-      data/reference/geography/raj_village_gp_mapping_2024.csv: 469888c02b619802be44933fdb9a4a14e4c921c46712d6d4f15f83dc784342b6
       data/release/2005/sarpanch_results.parquet: bae4ca5e76815d6ee5f36c830f649abebf8128e42aba3a1a3e985d06b724e165
       data/release/2010/sarpanch_results.parquet: 7973ba96c001cc88e3188220ae1c3f83b5fdb740cc4d14886d220561fb58441f
       data/release/2015/sarpanch_results.parquet: e029fb871e69bea01032b2bd446310b831f40631b94f5c57e1cf6b190ad6eb9f
       data/release/2020/sarpanch_reservations.parquet: 76cd596506c8de77dd8fda6cb9b77726b3037317bd71aaa44e9ff7d1fdb1d0a1
-      data/release/sarpanch_candidates.parquet: 3c30bcf9b86fe192475212c0a35dd48886ed2dc56e2938c37724e077642202af
-      data/release/sarpanch_winners.parquet: cd2c0f784848294d2bea703ea2a4a996e92b83aa5c0cfe23ce23d1185c71e9b0
-      data/raw/sarpanch/sarpanch_2005.csv: 642c992acc6aa6f81dcfdfbe630a71b017aff551736c435e3ac839bbd85e2c92
-      data/raw/sarpanch/sarpanch_2010.csv: 84c9ed22680e75ac5e06f05fcc93e57bc38cc6d835e5cb22887e9d5f982089db
       data/manual/sarpanch/sarpanch_2015_manual_sex.csv: 4b787ccd8115cbdf4edcf22ae38aa2b7b02e8e9be48dd3e6c696e69965901cc0
-      data/raw/sarpanch/sarpanch_2020_clean.csv: 0f13bc76ea6d5203a55bb42d858fc832852136f18afd0cc7baf6fd66422f0449
   local_elections_up:
     repo: in-rolls/local_elections_up
     ref: 05209a52b48d0726c00450bc94d6079cfddbf4ed
@@ -85,7 +66,7 @@ upstream:
       data/release/linkage/gp_head_election_records.parquet: 4d8652a1947a5d5b687ef10acaf8a45ce371f22e59a92f62bb8ef7f93bf3c195
   local_elections:
     repo: in-rolls/local_elections
-    ref: 493a5e4121f9e679c21d161ffe0ca6b96fad9244
+    ref: d3324f6b5b224a418a32a79440fb6429c6af5c1c
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
@@ -110,11 +91,11 @@ upstream:
       data/delhi/interim/qualification_audit/sources/goyal_codebook.pdf: a0e0074b76eaa9af93b1901e06a56c43fd257aeaced3daf4a8cf994f0d4fde7b
       data/delhi/interim/qualification_audit/sources/goyal_readme.txt: 7d66801712cb28c6742f8ce05118abbc4aef0e08d555830679499c2eac1b6d6e
       data/delhi/raw/reservation_order_municipal_corporation_of_delhi_election_2007.pdf: b993e228efc62397cf7d7cdd65aebbcdf13ae71274b40aa194cb74098a13f781
-      # Bihar appendix. These three are from the local_elections working tree, not
-      # yet committed there: set `ref` above to that commit once it exists.
       data/master/master_bihar.parquet: da5e4443c15a5290d8616dda842e0d660fc2ba0fb33c5cb8ed4bc4ddeec0626c
-      data/master/master_extras.parquet: 236730865604b573bb5d6b7bf4d560613d17f3ec1bf8c7b98bbf6a05bfcfa914
-      data/master/supplemental_seat_links.parquet: b301cacbbb5749083cf83d480a07d75d11bf2d063d2c49bc7ce0d5e7d110a4c8
+      data/master/master_extras.parquet: b99b3c3eb25ed06a124d0d10e635fa1003b3c724a45f27199cc10fb15225a5f7
+      data/master/supplemental_seat_links.parquet: 8453247043545fc4861cb594bca55061a1d798c327f377c14cb029dc1ce76a9e
+      data/master/master_rajasthan.parquet: f21976f9f6d50850e03fdb22926d34bb2f88575110e298a8f2a7eb7ea6a0653a
+      data/master/candidates_rajasthan.parquet: 1313801ab001bcba66108100ae1145ec4d7980ebaecb0a6c700580d306a1b8ac
 
   local_elections_delhi:
     sibling: ../local_elections_delhi

@@ -31,6 +31,7 @@ banswara_gangar talai,banswara_gangar talai,raj,block
 banswara_garhi,banswara_garhi,raj,block
 banswara_ghatol,banswara_ghatol,raj,block
 banswara_kushalgarh,banswara_kushalgarh,raj,block
+banswara_peepal khoont,pratapgarh_peepal khoont,raj,block
 banswara_sajjangarh,banswara_sajjangarh,raj,block
 banswara_talwara,banswara_talwara,raj,block
 baran_anta,baran_anta,raj,block
@@ -91,16 +92,19 @@ bundi_hindoli,bundi_hindoli,raj,block
 bundi_keshoraipatan,bundi_keshoraipatan,raj,block
 bundi_nainwa,bundi_nainwa,raj,block
 bundi_talera,bundi_talera,raj,block
+chittaurgarh_arnod,pratapgarh_arnod,raj,block
 chittaurgarh_bari sadri,chittaurgarh_bari sadri,raj,block
 chittaurgarh_begun,chittaurgarh_begun,raj,block
 chittaurgarh_bhadesar,chittaurgarh_bhadesar,raj,block
 chittaurgarh_bhainsrorgarh,chittaurgarh_bhainsrorgarh,raj,block
 chittaurgarh_bhopalsagar,chittaurgarh_bhopalsagar,raj,block
+chittaurgarh_chhoti sadri,pratapgarh_chhoti sadri,raj,block
 chittaurgarh_chittorgarh,chittaurgarh_chittorgarh,raj,block
 chittaurgarh_dungla,chittaurgarh_dungla,raj,block
 chittaurgarh_gangrar,chittaurgarh_gangrar,raj,block
 chittaurgarh_kapasan,chittaurgarh_kapasan,raj,block
 chittaurgarh_nimbahera,chittaurgarh_nimbahera,raj,block
+chittaurgarh_pratapgarh,pratapgarh_pratapgarh,raj,block
 chittaurgarh_rashmi,chittaurgarh_rashmi,raj,block
 churu_bidasar,churu_bidasar,raj,block
 churu_churu,churu_churu,raj,block
@@ -279,6 +283,7 @@ tonk_tonk,tonk_tonk,raj,block
 tonk_uniara,tonk_uniara,raj,block
 udaipur_bargaon,udaipur_bargaon,raj,block
 udaipur_bhinder,udaipur_bhinder,raj,block
+udaipur_dhariawad,pratapgarh_dhariawad,raj,block
 udaipur_girwa,udaipur_girwa,raj,block
 udaipur_gogunda,udaipur_gogunda,raj,block
 udaipur_jhadol,udaipur_jhadol,raj,block
@@ -296,14 +301,14 @@ udaipur_sayra,udaipur_sayra,raj,block
 udaipur_semari,udaipur_semari,raj,block
 ajmer,ajmer,raj,district
 alwar,alwar,raj,district
-banswara,banswara,raj,district
+banswara,pratapgarh,raj,district
 baran,baran,raj,district
 barmer,barmer,raj,district
 bharatpur,bharatpur,raj,district
 bhilwara,bhilwara,raj,district
 bikaner,bikaner,raj,district
 bundi,bundi,raj,district
-chittaurgarh,chittaurgarh,raj,district
+chittaurgarh,pratapgarh,raj,district
 churu,churu,raj,district
 dausa,dausa,raj,district
 dhaulpur,dhaulpur,raj,district
@@ -326,7 +331,7 @@ sawai madhopur,sawai madhopur,raj,district
 sikar,sikar,raj,district
 sirohi,sirohi,raj,district
 tonk,tonk,raj,district
-udaipur,udaipur,raj,district
+udaipur,pratapgarh,raj,district
 agra_achnera,agra_achnera,up,block
 agra_akolaa,agra_akolaa,up,block
 agra_bah,agra_bah,up,block
