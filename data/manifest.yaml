@@ -26,7 +26,7 @@ upstream:
       data/final election caste sbm.dta: 8b825fadb35094e8ac6a91259615d7f52c3bb8c38d90ed43dea24cac090f6ee8
   local_elections_rajasthan:
     repo: in-rolls/local_elections_rajasthan
-    ref: c69968219e890cc659008a27b664b203d33363f3
+    ref: 854c415c9a4bf3beef393c170419b1bf8f41b189
     raw: https://raw.githubusercontent.com/in-rolls/local_elections_rajasthan
     sibling: ../local_elections_rajasthan
     local_only_files:
@@ -66,7 +66,7 @@ upstream:
       data/release/linkage/gp_head_election_records.parquet: 4d8652a1947a5d5b687ef10acaf8a45ce371f22e59a92f62bb8ef7f93bf3c195
   local_elections:
     repo: in-rolls/local_elections
-    ref: d3324f6b5b224a418a32a79440fb6429c6af5c1c
+    ref: 8326acf957a96a75769f973a096169f80c270270
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
@@ -92,10 +92,10 @@ upstream:
       data/delhi/interim/qualification_audit/sources/goyal_readme.txt: 7d66801712cb28c6742f8ce05118abbc4aef0e08d555830679499c2eac1b6d6e
       data/delhi/raw/reservation_order_municipal_corporation_of_delhi_election_2007.pdf: b993e228efc62397cf7d7cdd65aebbcdf13ae71274b40aa194cb74098a13f781
       data/master/master_bihar.parquet: da5e4443c15a5290d8616dda842e0d660fc2ba0fb33c5cb8ed4bc4ddeec0626c
-      data/master/master_extras.parquet: b99b3c3eb25ed06a124d0d10e635fa1003b3c724a45f27199cc10fb15225a5f7
-      data/master/supplemental_seat_links.parquet: 8453247043545fc4861cb594bca55061a1d798c327f377c14cb029dc1ce76a9e
-      data/master/master_rajasthan.parquet: f21976f9f6d50850e03fdb22926d34bb2f88575110e298a8f2a7eb7ea6a0653a
-      data/master/candidates_rajasthan.parquet: 1313801ab001bcba66108100ae1145ec4d7980ebaecb0a6c700580d306a1b8ac
+      data/master/master_extras.parquet: 4bbc9b06178e33b7f2e079b47ceda69dbb21345bd6b62866e068a5395d3e5895
+      data/master/supplemental_seat_links.parquet: ac60a03adf9e6420a44154638efa80143485a734453399b8eec78aaed7b2f7be
+      data/master/master_rajasthan.parquet: 4f5cb625dad8331c07d63e4e3eebd254844afdee32b815429c78803fa13f7c72
+      data/master/candidates_rajasthan.parquet: fdcd416c4e7ea24a9f5504e387a91fa692f05ac8f9e7a5b6a359c1a793899381
 
   local_elections_delhi:
     sibling: ../local_elections_delhi
