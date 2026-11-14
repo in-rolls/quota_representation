@@ -126,3 +126,36 @@ test_that("rates and block-clustered estimates reproduce independently", {
   }
   for (st in c("raj", "up")) expect_equal(n_distinct(e$n[e$state == st]), 1L)
 })
+
+test_that("women-only comparisons retain common samples and reproduce independently", {
+  women <- read_csv(here("tabs/recontesting_women_estimates.csv"), show_col_types = FALSE)
+  expect_equal(nrow(women), 4L)
+  expect_equal(anyDuplicated(women[c("state", "rule")]), 0L)
+  expect_setequal(women$rule, c("primary", "generous"))
+  for (i in seq_len(nrow(women))) {
+    row <- women[i, ]
+    cohort <- d |> filter(included, state == row$state)
+    x <- cohort |> filter(prior_female == 1)
+    y <- x[[row$rule]]
+    expect_true(all(x$eligible))
+    expect_equal(nrow(x), row$n)
+    expect_equal(sum(x$quota == 1), row$quota_n)
+    expect_equal(sum(x$quota == 0), row$nonquota_n)
+    expect_equal(sum(y[x$quota == 1]), row$quota_matches)
+    expect_equal(sum(y[x$quota == 0]), row$nonquota_matches)
+    expect_equal(mean(y[x$quota == 1]), row$quota_rate)
+    expect_equal(mean(y[x$quota == 0]), row$nonquota_rate)
+    expect_equal(sum(cohort$quota == 1 & cohort$prior_female == 0, na.rm = TRUE), row$quota_recorded_male)
+    expect_equal(sum(cohort$quota == 1 & is.na(cohort$prior_female)), row$quota_sex_missing)
+    expect_equal(as.integer(sum(tapply(x$quota, x$block, function(q) any(q == 0) && any(q == 1)))), row$mixed_clusters)
+    manual <- manual_recontest(x, row$rule)
+    expect_equal(unname(manual[1]), row$estimate, tolerance = 1e-10)
+    expect_equal(unname(manual[2]), row$standard_error, tolerance = 1e-10)
+    expect_equal(row$df, n_distinct(x$block) - 1)
+    expect_equal(row$conf_low, row$estimate - qt(.975, row$df) * row$standard_error)
+    expect_equal(row$conf_high, row$estimate + qt(.975, row$df) * row$standard_error)
+  }
+  for (st in c("raj", "up")) {
+    expect_equal(n_distinct(women$n[women$state == st]), 1L)
+  }
+})

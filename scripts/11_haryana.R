@@ -208,7 +208,7 @@ aer_etable(models,
   notes = paste(
     "Outcome: the name-based probability that the 2016 sarpanch is a woman (an expected share, inferred from the printed name; Haryana records no winner sex), among seats not reserved for women in 2016.",
     "2010 blocks whose printed categories conflict with the commission's reservation table are excluded. Effects are estimated for 2010-2016 only; under the 2020 amendment no woman can win an open 2022 seat.",
-    "Restricted samples keep districts whose descriptive independence test for consecutive quotas has p > 0.05; non-rejection does not establish random assignment. Standard errors clustered by district-block."
+    "Restricted samples keep districts whose descriptive independence test for consecutive quotas has p > 0.05. Standard errors clustered by district-block."
   )
 )
 

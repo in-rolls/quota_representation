@@ -231,7 +231,7 @@ state_local_df <- data.frame(
 state_local_table <- kbl(state_local_df,
   format = "latex", booktabs = TRUE,
   col.names = c("Level of Government", "Total Representatives", "Women", "\\% Women"),
-  caption = "Women's Representation: State vs Local Government",
+  caption = "Women's Representation: State vs. Local Government",
   label = "state_local_totals",
   align = c("l", "r", "r", "r"),
   escape = FALSE

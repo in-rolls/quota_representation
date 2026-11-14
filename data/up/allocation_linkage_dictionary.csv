@@ -1,0 +1,35 @@
+column,type,missing_n,definition
+eleid,double,0,Unique GP identifier in the CDM replication file; defines the output universe.
+tot,double,0,CDM total population count.
+st_prop,double,0,"CDM ST population share, in proportions."
+sc_prop,double,0,"CDM SC population share, in proportions."
+obc_prop,double,0,"CDM OBC population share, in proportions."
+gen_pop,double,0,CDM general-category population count; original negative values retained.
+district,double,1607,CDM election district code.
+districtname,character,0,District name as stored by CDM.
+block,double,1607,CDM election block code; nested in district.
+blockname,character,0,Block name as stored by CDM.
+grampanchayatname,character,0,"Original CDM GP name, including number prefix and stored encoding."
+womenreservation,double,1607,"CDM observed 2015 women-reservation indicator: 1 yes, 0 no, missing unknown."
+caste_reserved,character,0,"CDM observed 2015 office caste category: SC, ST, OBC, Unreserved; blank unknown."
+women_reserv_pred,double,0,"CDM alternative prediction field; retained separately, not used as the instrument."
+femaleinstrument,double,1607,"CDM supplied primary predicted 2015 reservation: 1 predicted reserved, 0 otherwise."
+runningvar2_norm_std,double,1619,CDM supplied standardized population distance from its category/block cutoff.
+gp_hindi,character,0,Decoded Hindi GP name after removing the printed numeric prefix.
+gp_number,integer,1607,Numeric prefix extracted from the CDM GP name.
+block_id,character,1607,CDM district and block codes combined; missing if either code is unknown.
+score,double,1619,Numeric copy of runningvar2_norm_std; positive side predicts women's reservation.
+allocation_value,double,1609,Relevant caste population share for SC/ST/OBC; log(1+gen_pop) for Unreserved. Negative general population becomes missing only in this transform.
+election_gp_key,character,16895,Unique matched upstream 2015 election-record identifier; missing if unmatched or ambiguous.
+strict_name_match,logical,0,"Exact district/block/GP names without harmonization, after whitespace/case/NFC normalization; 0 if unmatched."
+recorded_quota,integer,16895,Matched upstream 2015 reserved_woman; missing if unmatched.
+recorded_caste,character,16895,Matched upstream 2015 office caste category; missing if unmatched.
+recorded_gp_number,integer,16895,Matched upstream 2015 GP number; missing if unmatched.
+gp_number_agrees,logical,16895,Agreement of independently recorded GP numbers; unknown when either number is missing.
+matched_2015,integer,0,"1 if linked uniquely to upstream 2015 records, otherwise 0."
+linked_2021,integer,0,"1 if the matched 2015 record enters the study's linked 2015-2021 panel, otherwise 0."
+quota_2015,integer,23974,Study-panel 2015 women's reservation; missing without a panel link.
+open_2021,integer,23974,"1 if the linked 2021 seat has no women's reservation, 0 if reserved, missing without a link."
+woman_2021,integer,23974,Study-panel woman-winner indicator in 2021; missing without a measured linked outcome.
+analysis_available,integer,0,"1 if linked and eligible for the original open-election model; 0 otherwise, including unlinked rows."
+stratum,character,0,CDM block_id crossed with observed 2015 office caste category; models require known block and category.

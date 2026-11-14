@@ -81,7 +81,7 @@ for (women_only in c(FALSE, TRUE)) {
   displayed |>
     kbl(
       format = "latex", booktabs = TRUE, digits = 2,
-      caption = if (women_only) "Candidate Characteristics Among Women: Quota vs. Open Seats" else "Candidate Characteristics: Quota vs. Open Seats (Rajasthan 2020)",
+      caption = if (women_only) "Candidate Characteristics among Women: Quota vs. Open Seats" else "Candidate Characteristics: Quota vs. Open Seats (Rajasthan 2020)",
       label = if (women_only) "candidate_women" else "main_cand_char",
       col.names = c("Characteristic", rep(c("Open", "Quota", "Difference"), 2))
     ) |>
@@ -96,8 +96,7 @@ for (women_only in c(FALSE, TRUE)) {
         "Graduation and unemployment are percentages; their differences are percentage points. Other rows use their stated units.",
         "Graduation rates exclude records with missing education.",
         "Age means exclude recorded ages outside 21--110 years; other outcomes retain those records.",
-        "Assets winsorized at the 10th and 90th percentiles of the candidate sample before taking logs.",
-        "These comparisons do not identify a causal effect on candidate quality."
+        "Assets winsorized at the 10th and 90th percentiles of the candidate sample before taking logs."
       ),
       threeparttable = TRUE
     ) |>

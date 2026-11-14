@@ -1,0 +1,9 @@
+key: sekhon2012natural
+pdf: sekhon_titiunik_2012_apsr.pdf
+pdf_version: Author-hosted APSR article; PDF page numbering 1-23
+source_url: https://www.jsekhon.com/papers/SekhonTitiunik.pdf
+checks:
+  - claim: The Mumbai open-ward comparison requires additional assumptions to identify effects under citywide quota withdrawal
+    status: confirmed
+    source: Randomized Gender Quotas in India, PDF pages 12-17, especially 13 and 15
+    note: The authors assume independent random assignment in 1997 and 2002. This does not ensure that outcomes in 2002 open wards equal outcomes in a world without new reservations anywhere in 2002. Their example involves parties discouraging female entry differently by prior reservation. This is a distinction between policy contrasts, not a categorical objection to conditioning on an open seat or a claim that the assignments themselves are dependent. The manuscript retains its open-seat-under-continuing-quotas estimand.

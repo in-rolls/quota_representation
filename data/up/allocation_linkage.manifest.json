@@ -1,0 +1,29 @@
+{
+  "inputs": {
+    "allocation": "8b825fadb35094e8ac6a91259615d7f52c3bb8c38d90ed43dea24cac090f6ee8",
+    "election_records": "4d8652a1947a5d5b687ef10acaf8a45ce371f22e59a92f62bb8ef7f93bf3c195",
+    "panel": "efc432ef95e4f1dd416cafc3a1ccc1f1f4803305b5ac4768bc34cc3a23503ced"
+  },
+  "output_sha256": "25c50b6bc553cca173d5bcecfc952372637ab060cfde551fe36cfcd7ee614693",
+  "packages": [
+    {
+      "package": "haven",
+      "version": "2.5.5"
+    },
+    {
+      "package": "fixest",
+      "version": "0.14.2"
+    },
+    {
+      "package": "rdrobust",
+      "version": "4.1.1"
+    },
+    {
+      "package": "arrow",
+      "version": "25.0.0"
+    }
+  ],
+  "linkage": "Unique exact Hindi GP names within districts and blocks harmonized by existing upstream crosswalks. No outcome or reservation fields used to link.",
+  "model": "Retrospective sensitivity; original model, block by caste, category-specific linear terms, then four-df natural splines with knots from the full allocation source.",
+  "cutoff": "Supplied normalized score; local linear with quadratic bias correction, triangular kernel, MSE bandwidth, block CR1 variance, mass-point adjustment; half/double h and b."
+}

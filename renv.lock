@@ -3313,7 +3313,7 @@
     },
     "mathjaxr": {
       "Package": "mathjaxr",
-      "Version": "2.0.0",
+      "Version": "2.0-0",
       "Source": "Repository",
       "Repository": "CRAN"
     },
@@ -3349,13 +3349,13 @@
     },
     "metadat": {
       "Package": "metadat",
-      "Version": "1.6.0",
+      "Version": "1.6-0",
       "Source": "Repository",
       "Repository": "CRAN"
     },
     "metafor": {
       "Package": "metafor",
-      "Version": "5.0.1",
+      "Version": "5.0-1",
       "Source": "Repository",
       "Repository": "CRAN"
     },
@@ -3562,7 +3562,7 @@
     },
     "pbapply": {
       "Package": "pbapply",
-      "Version": "1.7.4",
+      "Version": "1.7-4",
       "Source": "Repository",
       "Repository": "CRAN"
     },
@@ -4071,6 +4071,12 @@
       "NeedsCompilation": "yes",
       "Author": "Hadley Wickham [trl, cre, cph], Sridhar Ratnakumar [aut], Trent Mick [aut], ActiveState [cph] (R/appdir.r, R/cache.r, R/data.r, R/log.r translated from appdirs), Eddy Petrisor [ctb], Trevor Davis [trl, aut] (ORCID: <https://orcid.org/0000-0001-6341-4639>), Gabor Csardi [ctb], Gregory Jefferis [ctb], Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
+      "Repository": "CRAN"
+    },
+    "rdrobust": {
+      "Package": "rdrobust",
+      "Version": "4.1.1",
+      "Source": "Repository",
       "Repository": "CRAN"
     },
     "readr": {

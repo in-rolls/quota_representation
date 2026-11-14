@@ -210,9 +210,11 @@ test_that("comparison plot selects six main estimates without counting sensitivi
 
 test_that("Bihar preserves known outcomes and admits only documented recoveries", {
   d <- read_csv("data/additional_evidence/bihar_2011_2016.csv", show_col_types = FALSE)
-  expect_equal(nrow(d), 3342L)
-  expect_equal(anyDuplicated(d$record_id_2011), 0L)
-  expect_equal(d$female[!is.na(d$source_female)], d$source_female[!is.na(d$source_female)])
+  expect_equal(nrow(d), 3272L)
+  expect_equal(anyDuplicated(d$from_row_id), 0L)
+  expect_equal(anyDuplicated(d$row_id), 0L)
+  expect_false(anyNA(d$current_quota))
+  expect_equal(d$outcome_source == "Missing", is.na(d$female))
   eligible <- d |> filter(prior_quota %in% 0:1, current_quota == 0)
   observed <- eligible |> filter(!is.na(female))
   expect_equal(nrow(eligible), 1310L)
@@ -222,13 +224,50 @@ test_that("Bihar preserves known outcomes and admits only documented recoveries"
   expect_equal(sum(eligible$outcome_source == "Reviewed vote dominance"), 5L)
   expect_equal(sum(eligible$outcome_source == "Official winner list"), 1L)
   expect_equal(sum(is.na(eligible$female)), 15L)
-  expect_false(any(observed$tied %in% TRUE))
+  expect_false(any(observed$winner_basis %in% "lot"))
   primary <- read_csv("tabs/additional_bihar_persistence.csv", show_col_types = FALSE) |>
     filter(specification == "Unadjusted")
   expect_equal(primary$estimate, 128 / 768 - 72 / 527, tolerance = 1e-12)
   bounds <- read_csv("tabs/additional_bihar_bounds.csv", show_col_types = FALSE)
   expect_equal(bounds$low, 128 / 776 - 79 / 534, tolerance = 1e-12)
   expect_equal(bounds$high, 136 / 776 - 72 / 534, tolerance = 1e-12)
+})
+
+test_that("Bihar 2006 roster comparison rederives from its records", {
+  d <- read_csv("data/additional_evidence/bihar_2006_2016.csv", show_col_types = FALSE)
+  expect_equal(nrow(d), 7578L)
+  expect_equal(anyDuplicated(d$from_row_id), 0L)
+  expect_equal(anyDuplicated(d$row_id), 0L)
+  expect_equal(anyDuplicated(d[c("district_code", "block_code", "unit_code")]), 0L)
+  # The printed 2011 label, where one exists, is the roster's 2006 status.
+  both <- d |> filter(!is.na(printed_quota))
+  expect_equal(nrow(both), 2160L)
+  expect_equal(sum(both$prior_quota == both$printed_quota), 2117L)
+  eligible <- d |> filter(current_quota == 0)
+  observed <- eligible |> filter(!is.na(female))
+  expect_equal(nrow(eligible), 4299L)
+  expect_equal(as.numeric(table(observed$prior_quota)), c(1935, 2298))
+  expect_equal(as.numeric(tapply(observed$female, observed$prior_quota, sum)), c(264, 400))
+  results <- read_csv("tabs/additional_bihar_roster_persistence.csv", show_col_types = FALSE)
+  row <- results |> filter(specification == "Unadjusted")
+  expect_equal(row$estimate, 400 / 2298 - 264 / 1935, tolerance = 1e-12)
+  # Cluster covariance from cluster score sums, independently of sandwich.
+  x <- cbind(1, observed$prior_quota)
+  residual <- observed$female - x %*% solve(crossprod(x), crossprod(x, observed$female))
+  scores <- rowsum(x * drop(residual), observed$cluster)
+  g <- nrow(scores)
+  n <- nrow(x)
+  covariance <- solve(crossprod(x)) %*% crossprod(scores) %*% solve(crossprod(x)) *
+    g / (g - 1) * (n - 1) / (n - 2)
+  expect_equal(row$clusters, g)
+  expect_equal(row$standard_error, sqrt(covariance[2, 2]), tolerance = 1e-10)
+  # Both comparisons read the same 2016 offices.
+  primary <- read_csv("data/additional_evidence/bihar_2011_2016.csv", show_col_types = FALSE)
+  shared <- inner_join(d, primary, by = "row_id", suffix = c("", "_printed"))
+  expect_equal(nrow(shared), 3131L)
+  expect_equal(shared$printed_quota, shared$prior_quota_printed)
+  expect_equal(shared$female, shared$female_printed)
+  expect_equal(shared$current_quota, shared$current_quota_printed)
 })
 
 test_that("Bihar cluster covariance rederives from cluster score sums", {
@@ -360,6 +399,11 @@ test_that("REML and modified Knapp-Hartung rederive without the meta-analysis pa
         k <- match(paste(d$setting[j], d$period[j]), corrected$setting)
         if (!is.na(k)) d$standard_error[j] <- corrected$se[k]
       }
+    }
+    if (label == "Exclude Rajasthan's 2015 outcome") {
+      d <- filter(d, !(setting == "Rajasthan" & period == "2010--2015"))
+      expect_equal(nrow(d), 12L)
+      expect_setequal(d$period[d$setting == "Rajasthan"], c("2005--2010", "2015--2020"))
     }
     if (startsWith(label, "Omit ")) d <- filter(d, setting != sub("Omit ", "", label))
     if (startsWith(label, "Include Bihar")) d <- bind_rows(d, bihar)

@@ -4,9 +4,9 @@
 
 The average next-election gain is \poolEstimate{} percentage points (95\% interval [\poolLow{}, \poolHigh{}]). This appendix reports the component regressions, the construction of that average, and sensitivity to inference, specification, and sample composition.
 
-\subsection{Component estimates and precision}
+\subsection{Component Estimates and Precision}
 
-Table~\ref{tab:short_term_main} reports the six adjacent-election regressions. Table~\ref{tab:short_term_bootstrap} combines sample support, block-clustered and wild-bootstrap inference, and approximate minimum detectable effects. The latter range from \shortMdeMin{} to \shortMdeMax{} percentage points in the full samples, using 80\% power and two-sided 5\% size. These fitted-model precision summaries do not establish that an effect is zero.
+Table~\ref{tab:short_term_main} reports the six adjacent-election regressions. Table~\ref{tab:short_term_bootstrap} combines sample support, block-clustered and wild-bootstrap inference, and approximate minimum detectable effects. The latter range from \shortMdeMin{} to \shortMdeMax{} percentage points in the full samples, using 80\% power and two-sided 5\% size.
 
 \begin{table}[!htbp]
     \centering
@@ -31,6 +31,8 @@ Blocks absent from a comparison contribute zero. We apply each equation's usual 
 
 Table~\ref{tab:short_term_pooled} varies the weights and composition and also allows dependence within districts. The joint wild multiplier bootstrap uses 9,999 Rademacher draws on the corrected block influence contributions, assigning the same multiplier to a block across all elections; its interval uses the quantiles of the centered pooled draws. Omitting a comparison preserves equal state weights and redistributes the omitted comparison's weight across the remaining elections in that state. Omitting a state instead reports the remaining state's average. These checks change the set of effects being averaged and do not estimate a common effect for an unobserved population of states.
 
+Excluding Rajasthan's 2015 outcome, when the minimum schooling requirement applied, gives an average of \poolNoRajFifteen{} percentage points (95\% interval [\poolNoRajFifteenLow{}, \poolNoRajFifteenHigh{}]), retaining equal weights for the two states. This checks the influence of that election without estimating the effect of the eligibility rule.
+
 \begin{table}[!htbp]
     \centering
     \caption{Sensitivity of the Average Next-Election Effect}
@@ -44,13 +46,13 @@ Table~\ref{tab:short_term_pooled} varies the weights and composition and also al
 \end{table}
 \FloatBarrier
 
-\subsection{Specification and sample sensitivity}
+\subsection{Specification and Sample Sensitivity}
 
 Table~\ref{tab:sample_comparisons} separates Census sample selection from covariate adjustment: it reports the full sample, the complete-Census subset without covariates, and the same subset with the five covariates. Adjustment changes estimates by at most \maxWithinSampleAdjustment{} percentage points on the same observations.
 
 Table~\ref{tab:allocation_checks} holds the sample fixed while changing the allocation groups. It requires both block identifiers and observed treatment-year caste reservation, but no Census match. Using treatment-year rather than outcome-year blocks leaves the point estimates unchanged. Adding treatment-year block-by-caste-reservation fixed effects changes Rajasthan's 2010$\rightarrow$2015 estimate from \rajShortTwo{} to \rajCasteShortTwo{} points; other changes are smaller. The treatment-year specifications cluster by treatment-year block. Caste categories describe the office's reservation, not the winner's caste. These adjustments do not resolve imbalance in UP or establish comparability on unobserved characteristics.
 
-The restricted rows in Table~\ref{tab:short_term_bootstrap} retain districts where tests do not detect dependence between successive quota assignments. Rajasthan's 2010$\rightarrow$2015 estimate changes from \rajShortTwo{} to \rajRestrictedShortTwo{} percentage points (95\% cluster interval [\rajRestrictedShortTwoLow{}, \rajRestrictedShortTwoHigh{}]; $N=\rajRestrictedShortTwoN{}$); its 2015$\rightarrow$2020 estimate becomes \rajRestrictedShortThree{} points. No UP districts meet the criterion for 2015$\rightarrow$2021. The restriction probes sensitivity to observed rotation; nonrejection does not establish random assignment.
+The restricted rows in Table~\ref{tab:short_term_bootstrap} retain districts where tests do not detect dependence between successive quota assignments. Rajasthan's 2010$\rightarrow$2015 estimate changes from \rajShortTwo{} to \rajRestrictedShortTwo{} percentage points (95\% cluster interval [\rajRestrictedShortTwoLow{}, \rajRestrictedShortTwoHigh{}]; $N=\rajRestrictedShortTwoN{}$); its 2015$\rightarrow$2020 estimate becomes \rajRestrictedShortThree{} points. No UP districts meet the criterion for 2015$\rightarrow$2021. The restriction probes sensitivity to observed rotation.
 
 \begin{table}[!htbp]
     \centering
@@ -78,7 +80,78 @@ The restricted rows in Table~\ref{tab:short_term_bootstrap} retain districts whe
 \end{table}
 \FloatBarrier
 
-\subsection{Replication with independent UP data}
+\subsection{Sensitivity to Rajasthan's 2015 Winner-Sex Coding}\label{sec:raj_name_sex}
+
+Rajasthan's 2015 winner-sex variable was coded manually from names. We assess sensitivity to this measurement using independent full-name predictions from Muse Spark 1.3 contributor. The model receives the printed name and district context, with reservation status, the manual coding, and the source's winning-candidate category withheld. Predictions are retained as probabilities rather than treated as observed sex.
+
+In a diagnostic sample of 160 distinct names drawn from Rajasthan's 2020 candidates with recorded sex, the model scored 158 and agreed with the recorded category in 152 cases using a 0.5 threshold. Its average probability was 2.9 percentage points below the recorded female share among scored names. This check supports using the predictions as a sensitivity measure, but does not establish their accuracy among 2015 open-seat winners.
+
+Across the 2015 records, the model's average female probability is \nameSexOpenMuse{}\% among non-quota winners, compared with \nameSexOpenManual{}\% coded female manually. Among quota winners, the corresponding figures are \nameSexQuotaMuse{}\% and \nameSexQuotaManual{}\%. The low model average in seats recorded as reserved for women illustrates why we retain the predictions as an alternative measurement rather than replace the manual coding. These discrepancies require checking individual source records to distinguish model errors from errors in the recorded categories or manual coding.
+
+Table~\ref{tab:raj_name_sex_sensitivity} substitutes these probabilities for the manually coded 2015 outcomes. The model abstains on \nameSexUnknown{} of \nameSexRows{} records; we retain the original manual value for these records, keeping the samples and reservation contrasts fixed. The pooled estimates use the same weights and joint block-cluster covariance as the main analysis. The later-election rows compare the same GPs in 2015 and 2020; changing the 2015 measurement does not resolve the confounding of elapsed time with election-specific conditions.
+
+With the alternative measurement, Rajasthan's 2010--2015 estimate is \nameSexNextEstimate{} percentage points (95\% interval [\nameSexNextLow{}, \nameSexNextHigh{}]); the equal-state pooled estimate is \nameSexPoolEstimate{} points [\nameSexPoolLow{}, \nameSexPoolHigh{}].
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Sensitivity to the Measurement of Rajasthan's 2015 Outcomes}
+    \label{tab:raj_name_sex_sensitivity}
+    \small
+    \begin{adjustbox}{max width=\textwidth}
+    \input{../tabs/raj_name_sex_sensitivity.tex}
+    \end{adjustbox}
+    \par\smallskip
+    \begin{minipage}{\textwidth}\footnotesize
+    Estimates and 95\% block-clustered intervals are in percentage points. Only Rajasthan's 2015 winner-sex measurement changes. History digits indicate women's reservation in 2005, 2010, 2015, and 2020. History comparisons retain the complete follow-up samples used in Appendix~\ref{sec:persistence_horizons}. Change rows report the 2020 contrast minus the 2015 contrast. Intervals condition on the name predictions and do not incorporate uncertainty about classification or calibration. The original manual coding and model probabilities remain separately available.
+    \end{minipage}
+\end{table}
+\FloatBarrier
+
+\subsection{UP's Allocation Rules and the 2015--2021 Comparison}\label{sec:up_allocation}
+
+UP's 2015 allocation used population rankings within blocks and caste categories. Among offices reserved for SCs, STs, or OBCs, women's reservations depended on that caste's population share. Among caste-unreserved offices, they depended on the number of general-category residents \citep[p.~760]{chaturvedi2025quotas}. A control for total population alone does not capture these distinctions.
+
+We link the administrative population measures and predicted assignments in the replication data of \citet{chaturvedi2025quotas} to our election records. Links require unique exact Hindi GP names within districts and blocks, after applying the existing geographic crosswalks. Neither quota status nor election outcomes enter the linkage. All matched records agree on GP number, women's reservation, and caste reservation. The linkage identifies \upAllocationMatched{} GPs in our open-election analysis, or \upAllocationMatchedPct{}\% of its original sample. These links do not establish that GP boundaries remained unchanged.
+
+Table~\ref{tab:up_allocation_sensitivity} first holds the specification fixed while restricting the sample, then holds the linked sample fixed while adding controls. The original model gives \upAllocationMatchedEstimate{} percentage points in this sample. With block-by-caste fixed effects and separate linear allocation controls for each caste category, the estimate is \upAllocationLinearEstimate{} points. Allowing flexible relationships gives \upAllocationFlexibleEstimate{} points (95\% interval [\upAllocationFlexibleLow{}, \upAllocationFlexibleHigh{}]). The positive estimate therefore remains after these adjustments. This is a specification check rather than a reconstruction of random assignment: the flexible controls leave \upAllocationRemainingVariation{}\% of the treatment variation remaining after block-by-caste fixed effects, and cannot establish comparability on unobserved characteristics.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{UP 2015--2021: Adjustment for Reservation Allocation Variables}
+    \label{tab:up_allocation_sensitivity}
+    \small
+    \begin{adjustbox}{max width=\textwidth}
+    \input{../tabs/up_allocation_sensitivity.tex}
+    \end{adjustbox}
+    \par\smallskip
+    \begin{minipage}{\textwidth}\footnotesize
+    Estimates and 95\% block-clustered intervals are in percentage points. The outcome is a woman winning an office without a women's reservation in 2021; treatment is reservation for women in 2015. The original model includes block fixed effects. Subsequent rows add block-by-caste fixed effects and allocation controls: the relevant caste's population share for SC, ST, and OBC offices, and log one plus general-category population for caste-unreserved offices. Linear slopes differ by caste category. Flexible models use four-degree-of-freedom natural cubic splines separately by category, with knots determined from the full allocation dataset. The final row requires geographic names to agree without the additional crosswalk harmonization used for this linkage.
+    \end{minipage}
+\end{table}
+\FloatBarrier
+
+We also examine selection at the supplied 2015 allocation cutoffs. The score measures population distance from the relevant cutoff, normalized as in \citet{chaturvedi2025quotas}; we retain their score rather than reconstruct it from our selected sample. There are \upAllocationSource{} source GPs with observed assignment, geography, and a score. Table~\ref{tab:up_allocation_cutoffs} checks whether crossing the cutoff predicts reservation in 2015, linkage to our records, and eligibility for the open-election analysis.
+
+The estimated jump in the probability of being open in 2021 is \upAllocationOpenEstimate{} percentage points (95\% interval [\upAllocationOpenLow{}, \upAllocationOpenHigh{}]). The jump in inclusion in the final analysis is \upAllocationSelectedEstimate{} points [\upAllocationSelectedLow{}, \upAllocationSelectedHigh{}]. Halving and doubling the estimation and bias-correction bandwidths gives openness jumps from \upAllocationOpenMin{} to \upAllocationOpenMax{} points; all three intervals exclude zero. Both selection results also survive Holm adjustment across the four selection diagnostics at the primary bandwidth.
+
+These discontinuities are consistent with reservation history affecting later eligibility. They mean that a regression discontinuity analysis restricted to 2021 open seats cannot be treated as an ordinary cutoff comparison without additional assumptions about selection. The allocation controls above do not remove this requirement. This exercise concerns the 2015--2021 transition, not UP's earlier elections.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Selection at UP's Supplied 2015 Reservation Cutoffs}
+    \label{tab:up_allocation_cutoffs}
+    \small
+    \begin{adjustbox}{max width=\textwidth}
+    \input{../tabs/up_allocation_cutoffs.tex}
+    \end{adjustbox}
+    \par\smallskip
+    \begin{minipage}{\textwidth}\footnotesize
+    Jumps and 95\% intervals are in percentage points. $N$ counts observations inside the estimation bandwidth, which is selected separately for each outcome. Local linear fits use a triangular kernel, mean-squared-error bandwidth selection, quadratic bias correction, and block-clustered CR1 variance in \texttt{rdrobust}. Reported estimates are bias-corrected and intervals use robust bias-corrected standard errors. Repeated score values are retained with mass-point adjustment. The first, second, and fifth rows begin with the full source sample with a score; the third conditions on linkage to 2015 records, and the fourth on linkage through 2021. An unmatched record has unknown 2021 openness but is not included in the analysis. The supplied scores and predictions have not been independently reconstructed from the legal rules.
+    \end{minipage}
+\end{table}
+\FloatBarrier
+
+\subsection{Replication with Independent UP Data}
 
 Independently collected UP data from \citet{weaver_data}, assembled for \citet{narasimhan2024polity}, give estimates of \weaverShortOne{} points for 2010$\rightarrow$2015 and \weaverShortTwo{} points for 2015$\rightarrow$2021, using \weaverShortOneN{} and \weaverShortTwoN{} GPs, respectively (Table~\ref{tab:weaver_short}). These estimates are similar to our main UP results. The models use 2011 Census district--block identifiers for fixed effects and clustering; Appendix~\ref{sec:weaver} describes the source and its election-year coding.
 

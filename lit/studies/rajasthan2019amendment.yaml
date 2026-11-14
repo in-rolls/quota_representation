@@ -1,0 +1,7 @@
+key: rajasthan2019amendment
+pdf: rajasthan_panchayati_raj_compilation.pdf
+checks:
+  - claim: Schooling qualifications removed before the 2020 election
+    status: confirmed
+    source: Act No. 4 of 2019, sections 1-2; PDF pages 126-127
+    note: Governor's assent February 22, 2019; effective immediately. Deletes section 19 clauses (r), (s), (t), and Explanation III. Assembly passage is distinct from assent and commencement. Among the four elections studied, only 2015 occurred under this restriction.

@@ -4,6 +4,7 @@ suppressPackageStartupMessages({
   library(readr)
 })
 source(here::here("scripts/00_config.R"))
+source(here::here("scripts/00_pooled.R"))
 
 urban_settings <- c("Mumbai", "Delhi", "Chandigarh", "Bengaluru")
 
@@ -137,65 +138,54 @@ appendix_cluster <- function(data, formula, specification) {
   )
 }
 
-appendix_bihar <- function() {
-  base <- "../local_elections_bihar/data/release/"
-  read <- function(path) arrow::read_parquet(additional_source_path(paste0(base, path)))
-  keys <- c("district_code", "block_code", "unit_code")
-  links <- read("linkage/mukhiya_2011_2016.parquet")
-  prior <- read("2011/mukhiya_reports/winner_records.parquet") |>
+# Bihar Mukhiya offices of 2016 from the pooled corpus, with the prior reservation a
+# seat link carries to them. The corpus holds an office only where its reservation
+# is stated, so a link to an office with none is absent. An office whose form code
+# names two places is left out.
+bihar_offices <- function() {
+  heads <- pooled_heads("bihar",
+    extras = c(
+      "district_code", "block_code", "code_repeated", "winner_woman",
+      "winner_ruling", "winner_source"
+    ),
+    path = manuscript_pooled_path
+  )
+  links <- pooled_links("Bihar", path = manuscript_pooled_path) |>
+    filter(to_year == 2016L) |>
+    select(from_year, from_row_id, row_id = to_row_id, name_score, link_pass)
+  current <- heads |>
+    filter(year == 2016L, !code_repeated %in% "1") |>
     transmute(
-      record_id_2011 = record_id, prior_quota = reserved_woman,
-      prior_caste = coalesce(reserved_caste, "Unknown"), prior_reservation = reserved_raw
-    )
-  seats <- read("2016/seats.parquet") |> filter(office == "mukhiya", !code_repeated)
-  winners <- read("2016/winners.parquet") |> filter(office == "mukhiya")
-  candidates <- read("2016/candidates.parquet") |> filter(office == "mukhiya")
-  review <- read_csv(additional_source_path(paste0(base, "2016/winner_list/no_winner_reviewed.csv")),
-    col_types = cols(.default = col_character(), winner_sr_no = col_double())
-  ) |>
-    filter(decision == "accept") |>
-    inner_join(candidates, by = keys, relationship = "one-to-many") |>
-    filter(sr_no == winner_sr_no)
-  stopifnot(all(review$candidate_name == review$winner_name), !anyNA(review$candidate_woman))
-  invariant <- review |>
-    group_by(across(all_of(keys))) |>
-    summarise(n_values = n_distinct(candidate_woman), .groups = "drop")
-  stopifnot(all(invariant$n_values == 1))
-  review <- review |>
-    distinct(across(all_of(keys)), .keep_all = TRUE) |>
-    select(all_of(keys), reviewed_female = candidate_woman)
-  listed <- read("2016/winner_list/winner_list_records.parquet") |>
-    filter(!unit_repeated, label_matches_frame) |>
-    select(all_of(keys), listed_female = candidate_woman, listed_reservation = reserved_raw)
-  d <- links |>
-    left_join(prior, by = "record_id_2011", relationship = "one-to-one") |>
-    left_join(seats |> select(all_of(keys), reserved_raw, status), by = keys, relationship = "one-to-one") |>
-    left_join(winners |> select(all_of(keys), source_female = candidate_woman, tied, winner_basis),
-      by = keys, relationship = "one-to-one"
-    ) |>
-    left_join(review, by = keys, relationship = "one-to-one") |>
-    left_join(listed, by = keys, relationship = "one-to-one") |>
-    mutate(
-      reservation = coalesce(reserved_raw, listed_reservation),
-      current_quota = if_else(is.na(reservation), NA_integer_, as.integer(grepl("महिला", reservation))),
-      female = coalesce(
-        source_female, reviewed_female,
-        if_else(status == "no_record", listed_female, NA_real_)
-      ),
+      row_id, district_code, block_code, unit_code = gp_no,
+      gram_panchayat_2016 = gram_panchayat, reservation = reserved_raw,
+      current_quota = reserved_woman, winner_basis,
+      female = as.numeric(winner_woman),
       outcome_source = case_when(
-        !is.na(source_female) ~ "Candidate result",
-        !is.na(reviewed_female) ~ "Reviewed vote dominance",
-        status == "no_record" & !is.na(listed_female) ~ "Official winner list",
-        TRUE ~ "Missing"
+        is.na(female) ~ "Missing",
+        !is.na(winner_source) ~ "Official winner list",
+        !is.na(winner_ruling) ~ "Reviewed vote dominance",
+        TRUE ~ "Candidate result"
       ),
       cluster = paste(district_code, block_code, sep = "_")
     )
-  stopifnot(
-    nrow(d) == nrow(links), !anyDuplicated(d$record_id_2011),
-    !anyDuplicated(d[keys]), all(na.omit(d$female) %in% 0:1),
-    all(d$winner_basis[d$tied %in% TRUE] == "lot")
-  )
-  write_csv(d, "data/additional_evidence/bihar_2011_2016.csv")
+  prior <- function(year) {
+    heads |>
+      filter(year == !!year) |>
+      transmute(
+        from_row_id = row_id, prior_quota = reserved_woman,
+        # the source's own category: the pooled one folds Bihar's EBC into BC
+        prior_caste = coalesce(reserved_caste_local, "Unknown"), prior_reservation = reserved_raw,
+        gram_panchayat_prior = gram_panchayat
+      ) |>
+      inner_join(filter(links, from_year == !!year), by = "from_row_id", relationship = "one-to-one") |>
+      inner_join(current, by = "row_id", relationship = "one-to-one") |>
+      select(-from_year)
+  }
+  stopifnot(!anyNA(current$current_quota), all(na.omit(current$female) %in% 0:1))
+  prior
+}
+
+bihar_comparison <- function(d, specifications) {
   eligible <- d |> filter(prior_quota %in% 0:1, current_quota == 0)
   observed <- eligible |> filter(!is.na(female))
   arms <- eligible |>
@@ -210,22 +200,68 @@ appendix_bihar <- function() {
       observed, female ~ prior_quota + factor(cluster) + factor(prior_caste),
       "Block and prior caste"
     ),
-    appendix_cluster(filter(observed, name_score == 1), female ~ prior_quota, "Name score = 1"),
-    appendix_cluster(
-      filter(observed, outcome_source == "Candidate result"), female ~ prior_quota,
-      "Candidate results only"
-    )
+    lapply(names(specifications), \(label) {
+      appendix_cluster(filter(observed, !!specifications[[label]]), female ~ prior_quota, label)
+    })
   )
-  a0 <- filter(arms, prior_quota == 0)
-  a1 <- filter(arms, prior_quota == 1)
+  list(arms = arms, estimates = estimates)
+}
+
+appendix_bihar <- function() {
+  prior <- bihar_offices()
+  d <- prior(2011L)
+  stopifnot(!anyDuplicated(d$from_row_id), !anyDuplicated(d$row_id))
+  write_csv(d, "data/additional_evidence/bihar_2011_2016.csv")
+  result <- bihar_comparison(d, list(
+    "Name score = 1" = quote(name_score == 1),
+    "Candidate results only" = quote(outcome_source == "Candidate result")
+  ))
+  a0 <- filter(result$arms, prior_quota == 0)
+  a1 <- filter(result$arms, prior_quota == 1)
   bounds <- tibble(
     low = a1$women / a1$eligible - (a0$women + a0$eligible - a0$observed) / a0$eligible,
     high = (a1$women + a1$eligible - a1$observed) / a1$eligible - a0$women / a0$eligible
   )
-  write_csv(arms, "tabs/additional_bihar_counts.csv")
-  write_csv(estimates, "tabs/additional_bihar_persistence.csv")
+  write_csv(result$arms, "tabs/additional_bihar_counts.csv")
+  write_csv(result$estimates, "tabs/additional_bihar_persistence.csv")
   write_csv(bounds, "tabs/additional_bihar_bounds.csv")
-  list(data = d, arms = arms, estimates = estimates, bounds = bounds)
+  c(list(data = d, bounds = bounds, roster = appendix_bihar_roster(prior(2006L), d)), result)
+}
+
+# The 2006 reservation roster as the 2011 status. Section 4 of the 2009 amendment
+# rotates a Mukhiya office's reservation only after two consecutive general elections,
+# counted from 2006, so an office's 2006 reservation is its 2011 reservation. The
+# roster is M. R. Sharan's research file, which the pooled corpus holds beside the
+# 2006 result workbooks and links by name to the 2016 offices; it covers all 38
+# districts, where the 2011 winner reports print a women's label in only some. It is a
+# second measurement of the same exposure and is reported beside the primary
+# comparison, which it does not replace.
+appendix_bihar_roster <- function(roster, printed) {
+  roster <- roster |>
+    left_join(printed |> select(row_id, printed_quota = prior_quota), by = "row_id", relationship = "one-to-one")
+  stopifnot(
+    !anyDuplicated(roster$from_row_id), !anyDuplicated(roster$row_id),
+    all(roster$prior_quota %in% 0:1)
+  )
+  write_csv(roster, "data/additional_evidence/bihar_2006_2016.csv")
+  both <- roster |> filter(!is.na(printed_quota))
+  agreement <- tibble(
+    offices = nrow(both), agree = sum(both$prior_quota == both$printed_quota),
+    share = mean(both$prior_quota == both$printed_quota),
+    random_pairing = mean(both$prior_quota) * mean(both$printed_quota) +
+      (1 - mean(both$prior_quota)) * (1 - mean(both$printed_quota))
+  )
+  result <- bihar_comparison(roster, list(
+    "Name score = 1" = quote(name_score == 1),
+    "Linked within block" = quote(link_pass == "block"),
+    "Candidate results only" = quote(outcome_source == "Candidate result"),
+    "Printed 2011 label available" = quote(!is.na(printed_quota)),
+    "No printed 2011 label" = quote(is.na(printed_quota))
+  ))
+  write_csv(agreement, "tabs/additional_bihar_roster_agreement.csv")
+  write_csv(result$arms, "tabs/additional_bihar_roster_counts.csv")
+  write_csv(result$estimates, "tabs/additional_bihar_roster_persistence.csv")
+  c(list(data = roster, agreement = agreement), result)
 }
 
 appendix_delhi <- function() {
@@ -446,6 +482,8 @@ build_additional_evidence <- function(root = getwd()) {
     "Urban variance correction = 1")
   add_meta(bind_rows(meta_inputs, forest |> filter(setting == "Bihar") |>
     select(setting, period, estimate, standard_error)), "Include Bihar's two-election regime")
+  add_meta(meta_inputs |> filter(!(setting == "Rajasthan" & period == "2010--2015")),
+    "Exclude Rajasthan's 2015 outcome")
   for (setting in unique(meta_inputs$setting)) {
     add_meta(filter(meta_inputs, .data$setting != .env$setting), paste("Omit", setting))
   }
@@ -630,6 +668,15 @@ build_additional_evidence <- function(root = getwd()) {
   macro("appMetaInterval", interval(100 * primary_meta$summary$conf_low, 100 * primary_meta$summary$conf_high))
   macro("appMetaSettings", primary_meta$summary$settings)
   macro("appMetaTau", fmt(100 * sqrt(primary_meta$summary$tau_squared)))
+  without_schooling_outcome <- meta_results |> filter(specification == "Exclude Rajasthan's 2015 outcome")
+  without_schooling_gap <- gap_results |> filter(specification == "Exclude Rajasthan's 2015 outcome")
+  stopifnot(nrow(without_schooling_outcome) == 1L, nrow(without_schooling_gap) == 1L)
+  macro("appMetaNoRajFifteen", fmt(100 * without_schooling_outcome$estimate))
+  macro("appMetaNoRajFifteenInterval", interval(100 * without_schooling_outcome$conf_low,
+    100 * without_schooling_outcome$conf_high))
+  macro("appGapNoRajFifteen", fmt(100 * without_schooling_gap$estimate))
+  macro("appGapNoRajFifteenInterval", interval(100 * without_schooling_gap$conf_low,
+    100 * without_schooling_gap$conf_high))
   omitted <- meta_results |> filter(grepl("^Omit", specification))
   macro("appMetaOmitRange", interval(100 * min(omitted$estimate), 100 * max(omitted$estimate)))
   macro("appMetaOmitLow", fmt(100 * min(omitted$estimate)))

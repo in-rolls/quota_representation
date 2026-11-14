@@ -14,15 +14,17 @@ scripts <- c(
   "05c_short_term_treatment_rotation.R", "05d_short_term_placebo.R",
   "05e_short_term_covariates.R", "05f_short_term_het_effects.R",
   "06a_long_term_main.R", "06b_long_term_treatment_rotation.R",
-  "06c_long_term_random_rotation.R", "09a_model_validation.R", "05g_short_term_pooling.R",
-  "04f_power_analysis.R", "07a_raj_contesting_candidates.R",
+  "06c_long_term_random_rotation.R", "09a_model_validation.R", "09b_history_pairs.R", "05g_short_term_pooling.R",
+  "04f_power_analysis.R", "07a_contesting_candidates.R",
   "07b_candidate_quality.R",
   "09_weaver_replication.R", "13_up_urban.R", "10_additional_evidence.R", "11_persistence_horizons.R",
-  "12_recontesting.R", "14_bihar_recontesting.R",
+  "12_recontesting.R", "14_bihar_recontesting.R", "15_raj_name_sex_sensitivity.R",
+  "16_up_allocation_sensitivity.R",
   "97_manuscript_numbers.R", "98_validate.R", "98b_validate_additional_evidence.R",
   "98c_validate_persistence.R", "98d_validate_recontesting.R", "98e_validate_pooling.R",
   "98f_validate_characteristics.R", "98g_validate_descriptives.R", "98h_validate_up_urban.R",
-  "98i_validate_bihar_recontesting.R"
+  "98i_validate_bihar_recontesting.R", "98k_validate_history_pairs.R", "98l_validate_name_sex.R",
+  "98m_validate_up_allocation.R"
 )
 args <- commandArgs(trailingOnly = TRUE)
 stopifnot(all(args %in% "--from-panels"))
@@ -34,6 +36,7 @@ for (script in scripts) {
   message("Running ", script)
   env <- new.env(parent = globalenv())
   source(here("scripts", script), local = env)
+  if (script == "09b_history_pairs.R") env$build_history_pairs()
   if (script == "05g_short_term_pooling.R") env$build_short_term_pooling()
   if (script == "10_additional_evidence.R") {
     source(here("wb/run.R"), local = env)
@@ -46,5 +49,7 @@ for (script in scripts) {
   if (script == "12_recontesting.R") env$build_recontesting()
   if (script == "13_up_urban.R") env$build_up_urban()
   if (script == "14_bihar_recontesting.R") env$build_bihar_recontesting()
+  if (script == "15_raj_name_sex_sensitivity.R") env$build_name_sex_sensitivity()
+  if (script == "16_up_allocation_sensitivity.R") env$build_up_allocation()
 }
 message("Analysis and validation complete.")

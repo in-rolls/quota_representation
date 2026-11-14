@@ -212,7 +212,7 @@ aer_etable(models,
   headers = list(sub(" (No FE|FE)$", "", names(models)), sub(".* ", "", sub(" No FE$", " NoFE", names(models)))),
   notes = paste(
     "Outcome: woman elected Mukhiya in the later election, among seats not reserved for women in that election. Effects are estimated for 2011-2016 only; quotas carried over from 2016 to 2021.",
-    "Restricted samples keep districts whose descriptive independence test for consecutive quotas has p > 0.05; non-rejection does not establish random assignment.",
+    "Restricted samples keep districts whose descriptive independence test for consecutive quotas has p > 0.05.",
     "Inclusive reads bare 2011 category labels as not reserved for women. Standard errors clustered by district-block."
   )
 )

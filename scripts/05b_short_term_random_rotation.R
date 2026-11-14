@@ -49,7 +49,7 @@ aer_etable(models,
   notes = paste(
     "Outcome: woman elected in the next election, among seats open in that election.",
     "Districts are selected when the descriptive independence test for consecutive quota assignments has p > 0.05.",
-    "Non-rejection does not establish random assignment. No UP districts qualify for 2015-2021.",
+    "No UP districts qualify for 2015-2021.",
     "Standard errors are clustered by district-samiti or district-block; singleton groups are retained."
   )
 )

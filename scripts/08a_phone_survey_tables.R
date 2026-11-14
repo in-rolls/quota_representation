@@ -225,6 +225,31 @@ open_linkage_counts <- open_linked |>
       respondent_gender == "male", na.rm = TRUE), .by = female_winner_2020
   )
 write_csv(open_linkage_counts, here("tabs/open_seat_phone_linkage.csv"))
+phone_by_sex <- reviewed |>
+  filter(survey %in% c("phone_survey", "phone_survey_openseats")) |>
+  mutate(group = case_when(
+    survey == "phone_survey" ~ "Quota-seat woman",
+    female_winner_2020 == 1 ~ "Non-quota woman",
+    female_winner_2020 == 0 ~ "Non-quota man",
+    TRUE ~ "Non-quota, sex unavailable"
+  )) |>
+  summarise(
+    sampled = n(), answered = sum(any_answered == "yes"),
+    recorded = sum(any_answered == "yes" & any_officeholder_contact == "yes"),
+    definite = sum(any_answered == "yes" & contact_sensitivity == "yes"),
+    unknown = sum(any_answered == "yes" & contact_sensitivity == "unknown"),
+    disputed_recorded = sum(any_answered == "yes" & any_officeholder_contact == "yes" & identity_disputed),
+    .by = group
+  ) |>
+  arrange(match(group, c("Quota-seat woman", "Non-quota woman", "Non-quota man", "Non-quota, sex unavailable"))) |>
+  mutate(share = recorded / answered, lower = definite / answered, upper = (definite + unknown) / answered)
+write_csv(phone_by_sex, here("tabs/phone_contact_by_sex.csv"))
+phone_by_sex |>
+  transmute(Officeholder = group, Sampled = sampled, Answered = answered,
+    `Contact: N (\\%)` = sprintf("%d (%.1f)", recorded, 100 * share),
+    `Range (\\%)` = sprintf("[%.1f, %.1f]", 100 * lower, 100 * upper)) |>
+  kbl(format = "latex", booktabs = TRUE, escape = FALSE, align = c("l", "r", "r", "r", "r")) |>
+  save_kable(here("tabs/phone_contact_by_sex.tex"))
 write_parquet(open_linked |> select(
   survey_row, female_winner_2020, phone_answered = any_answered,
   phone_answered_by, respondent_gender, any_officeholder_contact, contact_sensitivity

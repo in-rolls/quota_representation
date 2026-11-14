@@ -103,3 +103,17 @@ second stage retains REML and modified Knapp–Hartung inference (six degrees of
 freedom overall, five for the rural–urban coefficient). Export every election's
 weight and the setting estimate and variance for each specification. The compact
 comparison does not replace or select among results according to significance.
+
+
+## Rajasthan's 2015 schooling requirement (November 10, 2026)
+
+Added after the manuscript audit identified the eligibility change. Exclude only
+Rajasthan's 2010-to-2015 contrast from the next-election meta-analysis. Average
+Rajasthan's remaining 2005-to-2010 and 2015-to-2020 contrasts equally, preserving
+all other settings and the reference correlation-one, REML, and modified
+Knapp–Hartung specifications. Report both the overall estimate and rural-minus-
+urban coefficient. This removes a 2015 outcome, not all exposure to the schooling
+rule: the 2015-to-2020 comparison still concerns leaders elected under it. It is
+an influence check, not an estimate of the law's effect. The main two-state pool
+already reports the same exclusion as `Omit raj_10_15`, retaining equal state
+weights; its existing estimate and interval are now named in the manuscript.

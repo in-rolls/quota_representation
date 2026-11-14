@@ -148,6 +148,14 @@ build_recontesting <- function() {
     rules <- if (st == "raj") c("primary", "compact", "generous") else c("primary", "compact", "name_only", "fuzzy_supported", "generous")
     map_dfr(rules, ~ fit_recontesting(filter(analysis, state == st), .x))
   })
+  women_estimates <- map_dfr(c("raj", "up"), function(st) {
+    cohort <- filter(analysis, state == st)
+    map_dfr(c("primary", "generous"), function(rule) {
+      fit_recontesting(filter(cohort, prior_female == 1), rule) |>
+        mutate(quota_recorded_male = sum(cohort$quota == 1 & cohort$prior_female == 0, na.rm = TRUE),
+          quota_sex_missing = sum(cohort$quota == 1 & is.na(cohort$prior_female)))
+    })
+  })
   coverage <- base |> summarise(linked = n(), fully_open = sum(eligible, na.rm = TRUE),
     roster = sum(eligible & roster_ok, na.rm = TRUE),
     baseline = sum(eligible & roster_ok & source_ok, na.rm = TRUE),
@@ -155,6 +163,7 @@ build_recontesting <- function() {
     included = sum(included), .by = c(state, quota))
   write_parquet(base, here("data/recontesting_analysis.parquet"))
   write_csv(estimates, here("tabs/recontesting_estimates.csv"))
+  write_csv(women_estimates, here("tabs/recontesting_women_estimates.csv"))
   write_csv(coverage, here("tabs/recontesting_coverage.csv"))
   sources <- tibble(source = names(paths), path = unname(paths),
     sha256 = map_chr(paths, ~ digest::digest(.x, algo = "sha256", file = TRUE)))
@@ -175,12 +184,19 @@ build_recontesting <- function() {
   fmt <- function(x) sprintf("%.1f", 100 * x)
   lab <- c(raj = "Rajasthan", up = "Uttar Pradesh")
   main <- estimates |> filter(rule == "primary")
-  rows <- map_chr(seq_len(nrow(main)), function(i) {
-    r <- main[i, ]
-    paste0(lab[[r$state]], " & ", r$quota_matches, "/", r$quota_n, " (", fmt(r$quota_rate), ") & ",
-      r$nonquota_matches, "/", r$nonquota_n, " (", fmt(r$nonquota_rate), ") & ", fmt(r$estimate),
-      " & [", fmt(r$conf_low), ", ", fmt(r$conf_high), "] \\\\")
-  })
+  table_rows <- function(data) {
+    map_chr(seq_len(nrow(data)), function(i) {
+      r <- data[i, ]
+      paste0(lab[[r$state]], " & ", r$quota_matches, "/", r$quota_n, " (", fmt(r$quota_rate), ") & ",
+        r$nonquota_matches, "/", r$nonquota_n, " (", fmt(r$nonquota_rate), ") & ", fmt(r$estimate),
+        " & [", fmt(r$conf_low), ", ", fmt(r$conf_high), "] \\\\")
+    })
+  }
+  rows <- c("\\multicolumn{5}{l}{\\textit{A. All winners: strict matching}} \\\\", table_rows(main),
+    "\\addlinespace", "\\multicolumn{5}{l}{\\textit{B. Women winners: strict matching}} \\\\",
+    table_rows(filter(women_estimates, rule == "primary")),
+    "\\addlinespace", "\\multicolumn{5}{l}{\\textit{C. Women winners: generous matching}} \\\\",
+    table_rows(filter(women_estimates, rule == "generous")))
   writeLines(c("\\begin{tabular}{lrrrr}", "\\toprule", " & \\multicolumn{2}{c}{Matched / prior winners (\\%)} & \\multicolumn{2}{c}{Adjusted difference (pp)} \\\\",
     "Cohort & Quota & Non-quota & Estimate & 95\\% interval \\\\", "\\midrule", rows, "\\bottomrule", "\\end{tabular}"),
     here("tabs/recontesting.tex"))
@@ -196,6 +212,10 @@ build_recontesting <- function() {
     vals <- c(N = format(r$n, big.mark = ",", trim = TRUE), QuotaRate = fmt(r$quota_rate), NonquotaRate = fmt(r$nonquota_rate),
       Difference = fmt(r$estimate), Low = fmt(r$conf_low), High = fmt(r$conf_high), Clusters = as.character(r$clusters))
     macros <- c(macros, paste0("\\newcommand{\\recontest", ifelse(st == "raj", "Raj", "Up"), names(vals), "}{", vals, "}"))
+    w <- filter(women_estimates, state == st, rule == "primary")
+    vals <- c(NonquotaN = as.character(w$nonquota_n), MixedBlocks = as.character(w$mixed_clusters),
+      QuotaRecordedMale = as.character(w$quota_recorded_male))
+    macros <- c(macros, paste0("\\newcommand{\\recontest", ifelse(st == "raj", "Raj", "Up"), "Women", names(vals), "}{", vals, "}"))
   }
   for (rule in c("compact", "name_only", "fuzzy_supported", "generous")) {
     for (st in unique(estimates$state[estimates$rule == rule])) {
