@@ -78,17 +78,17 @@ stopifnot(
   !anyNA(del_07_12$female_winner_2012), !anyNA(del_07_12$treat_2007)
 )
 
-deposit <- read_tsv(
-  pooled_path("data/maharashtra/raw/mumbai/dataverse_IO9SLQ/mumbai_full.tab"),
+ratings <- read_csv(
+  pooled_path("data/maharashtra/release/mumbai/praja_ward_ratings_2011_2018.csv"),
   col_types = cols(.default = col_character())
 )
 council <- function(row_year, y) {
-  deposit |>
-    filter(year == row_year) |>
+  ratings |>
+    filter(survey_year == row_year) |>
     transmute(
-      ward = as.integer(ward),
-      deposit_category = na_if(reservation_status, ""),
-      female_winner = case_when(sex == "Female" ~ 1, sex == "Male" ~ 0)
+      ward = as.integer(ward_no),
+      deposit_category = na_if(reservation_raw, ""),
+      female_winner = case_when(councillor_sex_raw == "Female" ~ 1, councillor_sex_raw == "Male" ~ 0)
     ) |>
     rename_with(~ paste0(.x, "_", y), -ward)
 }

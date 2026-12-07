@@ -226,7 +226,7 @@ sibling_path <- function(file, source = "local_elections_up") {
     }
     temporary <- tempfile("source-", tmpdir = dirname(dest))
     on.exit(unlink(temporary), add = TRUE)
-    url <- paste(spec$raw, spec$ref, file, sep = "/")
+    url <- paste(spec$raw, spec$ref, utils::URLencode(file), sep = "/")
     message("Fetching ", file, " from ", source, "@", spec$ref)
     utils::download.file(url, temporary, mode = "wb", quiet = TRUE)
     received <- digest::digest(temporary, algo = "sha256", file = TRUE)
@@ -429,7 +429,7 @@ election_panel_path <- function(state, file) {
 }
 
 additional_source_path <- function(path) {
-  for (provider in c("local_elections", "local_elections_delhi")) {
+  for (provider in c("local_elections", "local_elections_delhi", "local_elections_maharashtra")) {
     prefix <- paste0("../", provider, "/")
     if (startsWith(path, prefix)) {
       return(sibling_path(substring(path, nchar(prefix) + 1L), source = provider))

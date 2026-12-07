@@ -64,19 +64,25 @@ upstream:
       data/reference/weaver/nw_elections_analysis.dta.gz: be188ed096e8771836991534bafceb7429dcb5a13a9bb0a28de2790df5b4232c
       data/reference/weaver/nw_up_nregs.dta.gz: 02401e2a879bbe5c887f4c6dc14c899e6aa684dc3f958695ffcc56ea76332fdf
       data/release/linkage/gp_head_election_records.parquet: 4d8652a1947a5d5b687ef10acaf8a45ce371f22e59a92f62bb8ef7f93bf3c195
+  local_elections_maharashtra:
+    repo: in-rolls/local_elections_maharashtra
+    pooled_source: local_elections_maharashtra
+    raw: https://raw.githubusercontent.com/in-rolls/local_elections_maharashtra
+    sibling: ../local_elections_maharashtra
+    files:
+      data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication data.dta: 051a36514e9906cd9f060068362d1e156211c44a9715da107b6d46036983f56f
+      data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication code.do: 6bf54345d2f4a0445c778dc444a0ea1f206210b1aef9948463414beb95965fef
   local_elections:
     repo: in-rolls/local_elections
-    ref: v0.9.0
+    ref: 2ee6e3b21012222cb647dd31c274b55dc2963e78
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
-      data/sources.json: d8fbf1bce662ad3bf6e597d1089c4dcc35d144093677d4fe44a1a65e790caedc
+      data/sources.json: 5a790d9df461f4686fd8743cc5c73236223259779931e9f916a7f161cca610c1
       data/chandigarh/release/ward_panel_2006_2011.parquet: 95463d8fd4acec7fc1d299a46077a429ce67c250b36fecd56b61da4d3b171f79
       data/chandigarh/release/ward_panel_2011_2016.parquet: 3709c530b1e339f0d7f90697b7eedad300e66af70165de14a20d03c56e683d0d
       data/karnataka/build/urban_expansion/ward_panel_2010_2015.parquet: 09faa1e554f9f77100668bc0b49288f65321ddbe7ae19f648e5a59200309f034
-      data/maharashtra/release/mumbai/bhavnani_comparison_1997_2002.parquet: 865af63472ce67d88be5a617bcdc882e66f37bcb9b143ca7749cdcda669fc8c1
-      data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication data.dta: 051a36514e9906cd9f060068362d1e156211c44a9715da107b6d46036983f56f
-      data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication code.do: 6bf54345d2f4a0445c778dc444a0ea1f206210b1aef9948463414beb95965fef
+      data/maharashtra/release/mumbai/bhavnani_comparison_1997_2002.parquet: 7e4d9ff1e90dcbc317c3200ec698132bcc0ec247efed229b4c26e2e2806511f3
       data/delhi/interim/sex_review.csv: 9ac27ace6e221fc615c0d8b10ca6e8c4ce8665764c7adf6ca1937404020790c8
       data/delhi/raw/sex_validation/sources.json: b034f37320b4af9a5fceca7d643fb6f314214489e6346286df4ba96cc1b3f09c
       data/delhi/raw/sex_validation/adr_women_winners_1.html: 9f0f128c09979498589604530b2f49863960f81ef42a9c53eeb703d1ee5bfc44
@@ -99,7 +105,7 @@ upstream:
       data/master/candidates_rajasthan.parquet: fdcd416c4e7ea24a9f5504e387a91fa692f05ac8f9e7a5b6a359c1a793899381
       data/master/master_haryana.parquet: 82aab1c25b7c08cc607a089f90c9c592579b887dcbb213e3ed82d4701ca8383c
       data/delhi/interim/qualification_audit/sources/goyal_mapping.tab: 1e2056da3318c7a052c12caf46dd304e9f4900fcbfbd4d075d66651d18a9fd40
-      data/maharashtra/raw/mumbai/dataverse_IO9SLQ/mumbai_full.tab: 84e22d9a14809a17a8ce0af5c4e65d0c27250bebc9b6261a813607ead9e17dbb
+      data/maharashtra/release/mumbai/praja_ward_ratings_2011_2018.csv: c01d8989787d771ee54181fab55727fb0663e623e2dfb8820ec5e1585ec732bf
       data/maharashtra/release/ulb_ward_2012.csv: adcecd27cd514944de5740e45360f63ef60ce2867bb04c02aed8e6fbfca7899c
       data/reference/opencity/kolkata_kmc_2010_candidates.csv: f5d7560894a548f190181e5f3f8a06c990f73a0276ed6ee66b5eb40c688a68ad
       data/reference/opencity/kolkata_kmc_2015_candidates.csv: aeccd83343c50a7d615dba6ee24795d74a19647ac2933f84ea2997b67f796491

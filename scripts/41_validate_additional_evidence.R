@@ -11,7 +11,7 @@ chandigarh <- appendix_chandigarh()
 chandigarh_later <- appendix_chandigarh_later()
 bengaluru <- appendix_bengaluru()
 mumbai <- haven::read_dta(additional_source_path(paste0(
-  "../local_elections/data/maharashtra/raw/mumbai/bhavnani_2009/",
+  "../local_elections_maharashtra/data/maharashtra/raw/mumbai/bhavnani_2009/",
   "Bhavnani APSR 2009 replication data.dta"
 )))
 
