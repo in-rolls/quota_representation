@@ -106,7 +106,7 @@ pool_mumbai <- function(d, sample_label) {
   margin <- qt(.975, cluster_count - 1) * se
   tibble(
     sample = sample_label, elections = nlevels(d$period),
-    observations = nrow(d), wards = cluster_count, estimate = gap,
+    observations = nrow(d), wards = cluster_count, estimate = gap, ward_cluster_se = se,
     inference = c("ward-clustered t", "ward wild bootstrap"),
     conf_low = c(gap - margin, boot_ci[1]),
     conf_high = c(gap + margin, boot_ci[2])
