@@ -1,7 +1,7 @@
 # Data this repository uses but does not own.
 #
 # Each entry pins a version and a sha256. `up_path()` and `ref_path()` in
-# scripts/00_config.R resolve these: they look in the local cache, fall back to a
+# scripts/lib/config.R resolve these: they look in the local cache, fall back to a
 # sibling clone, otherwise download -- and always verify the checksum before
 # handing back a path. A mismatch is an error, never a silent substitution.
 #

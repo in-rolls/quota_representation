@@ -48,3 +48,8 @@ ms/main.ptc
 /.claude/
 /local_elections_review/
 /local_elections_validation/
+
+/logs/
+/pipeline_run.log
+/ms/quota-paper-overleaf.zip
+/ms/.build/
