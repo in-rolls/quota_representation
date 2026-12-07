@@ -12,17 +12,18 @@ citywide <- read_csv(pooled_path("data/maharashtra/release/mumbai/ward_crosswalk
   col_select = c(ward_no, prior_ward_no, prior_quota, current_quota, prior_caste,
                  current_caste, female_reviewed, female_sec), show_col_types = FALSE)
 stopifnot(nrow(citywide) == 227L, !anyDuplicated(citywide$ward_no), !anyDuplicated(citywide$prior_ward_no))
+citywide_geography <- "all wards; best matching official boundary description"
 citywide <- citywide |>
   tidyr::pivot_longer(c(female_reviewed, female_sec), names_to = "outcome_source", values_to = "female") |>
   mutate(prior_year = 2017L, year = 2026L,
-    geography = "all wards; best matching official boundary description",
+    geography = citywide_geography,
     outcome_source = recode(outcome_source, female_reviewed = "reviewed winner",
                             female_sec = "SEC Statement 7 as reported"))
 panel <- bind_rows(panel, citywide)
 stopifnot(!anyDuplicated(panel[c("year", "ward_no", "geography", "outcome_source")]))
 results <- here::here("data/results")
-estimates <- panel |>
-  filter(current_quota == 0, !is.na(female)) |>
+open_wards <- filter(panel, current_quota == 0, !is.na(female))
+estimates <- open_wards |>
   group_by(prior_year, year, geography, outcome_source) |>
   group_modify(function(d, key) {
     fit <- appendix_binary(d, "Mumbai")
@@ -61,8 +62,8 @@ assignment_tests <- assignments |>
 write_csv(assignment_tests, file.path(results, "mumbai_assignment_checks.csv"))
 
 # Compare wards subject to the same caste reservation in the earlier (treatment) election.
-adjusted <- panel |>
-  filter(current_quota == 0, !is.na(female), !is.na(prior_caste)) |>
+adjusted <- open_wards |>
+  filter(!is.na(prior_caste)) |>
   group_by(prior_year, year, geography, outcome_source, prior_caste) |>
   filter(n_distinct(prior_quota) == 2) |>
   group_by(prior_year, year, geography, outcome_source) |>
@@ -76,12 +77,13 @@ adjusted <- panel |>
 write_csv(adjusted, file.path(results, "mumbai_prior_caste_sensitivity.csv"))
 
 # Repeated ward numbers identify clusters; historical boundary continuity varies by year.
-primary <- panel |>
-  filter(current_quota == 0, !is.na(female),
+primary <- open_wards |>
+  filter(
     outcome_source %in% c("replication data", "winner matched to 2011 profile",
       "2013 councilor profile", "winner matched to 2018 profile") |
-      (outcome_source == "reviewed winner" & !is.na(prior_ward_no)))
-stopifnot(!anyDuplicated(primary[c("year", "ward_no")]),
+      (outcome_source == "reviewed winner" & geography == citywide_geography))
+stopifnot(setequal(primary$year, c(2002, 2007, 2012, 2017, 2026)),
+  !anyDuplicated(primary[c("year", "ward_no")]),
   all(primary$prior_ward_no[primary$year == 2026] == primary$ward_no[primary$year == 2026]))
 
 pool_mumbai <- function(d, sample_label) {
@@ -99,22 +101,16 @@ pool_mumbai <- function(d, sample_label) {
   dqrng::dqset.seed(2026)
   boot <- fwildclusterboot::boottest(pooled, param = "prior_quota", clustid = "ward_no",
     B = 9999, engine = "R", nthreads = 1, conf_int = TRUE)
-  # Singletons have no within-ward variation. Report the actual fixed-effects sample.
-  repeated <- d |> group_by(ward_no) |> filter(n() > 1) |> ungroup()
-  within <- fixest::feols(female ~ prior_quota | year + ward_no, data = repeated,
-    vcov = ~ward_no, ssc = MODEL_SSC)
-  ci <- as.numeric(unlist(confint(within, "prior_quota")))
   boot_ci <- as.numeric(unlist(boot$conf_int))
-  stopifnot(length(ci) == 2L, length(boot_ci) == 2L, all(is.finite(c(ci, boot_ci, se))))
-  switchers <- repeated |> group_by(ward_no) |> summarise(switches = n_distinct(prior_quota) == 2)
-  tibble(sample = sample_label,
-    model = c("equal election weights", "equal election weights", "ward and election fixed effects"),
-    inference = c("ward-clustered t", "ward wild bootstrap", "ward-clustered t"),
-    observations = c(nrow(d), nrow(d), nobs(within)),
-    wards = c(cluster_count, cluster_count, nrow(switchers)), switching_wards = sum(switchers$switches),
-    estimate = c(gap, gap, unname(coef(within)["prior_quota"])),
-    conf_low = c(gap - qt(.975, cluster_count - 1) * se, boot_ci[1], ci[1]),
-    conf_high = c(gap + qt(.975, cluster_count - 1) * se, boot_ci[2], ci[2]))
+  stopifnot(length(boot_ci) == 2L, all(is.finite(c(boot_ci, se))))
+  margin <- qt(.975, cluster_count - 1) * se
+  tibble(
+    sample = sample_label, elections = nlevels(d$period),
+    observations = nrow(d), wards = cluster_count, estimate = gap,
+    inference = c("ward-clustered t", "ward wild bootstrap"),
+    conf_low = c(gap - margin, boot_ci[1]),
+    conf_high = c(gap + margin, boot_ci[2])
+  )
 }
 pooled_estimates <- bind_rows(pool_mumbai(primary, "all five transitions"),
   pool_mumbai(filter(primary, year > 2002), "four later transitions"))
