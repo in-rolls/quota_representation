@@ -608,4 +608,25 @@ test_that("joint missing-outcome analysis includes all binary completions", {
   expect_equal(range(observed$estimate), c(-3 / 76, 1 / 25 - 3 / 76), tolerance = 1e-12)
 })
 
+test_that("later urban boundaries retain competing predecessors", {
+  overlaps <- read_csv(pooled_path("data/delhi/release/ward_area_overlaps.csv"),
+    col_types = cols(ward = col_character(), prior_ward = col_character()))
+  ranks <- overlaps |>
+    group_by(year, ward) |>
+    summarise(best = max(share_of_later), second = nth(sort(share_of_later, decreasing = TRUE),
+      2L, default = 0), .groups = "drop")
+  by_year <- ranks |> group_by(year) |>
+    summarise(wards = n(), median_best = median(best), close_pairs = sum(best - second < .05))
+  expect_equal(by_year$wards, c(272L, 250L))
+  expect_equal(round(100 * by_year$median_best), c(53, 53))
+  expect_equal(by_year$close_pairs, c(29L, 28L))
+
+  links <- read_csv(pooled_path("data/chandigarh/release/ward_links_2016_2021.csv"),
+    show_col_types = FALSE)
+  expect_equal(n_distinct(links$ward_2021), 35L)
+  expect_equal(n_distinct(links$ward_2021[links$relation == "multiple"]), 17L)
+  expect_equal(filter(links, relation == "same listed extent") |> select(ward_2021, ward_2016),
+    tibble(ward_2021 = 11, ward_2016 = 17))
+})
+
 message("Additional persistence estimates, synthesis, sample exclusions, covariance, and bounds validated.")
