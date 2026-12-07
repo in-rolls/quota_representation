@@ -19,19 +19,18 @@ compare <- function(d, label, y = "score", prior = "primary_reserved_woman") {
     mean_open = mean(d$y[d$prior == 0]), mean_reserved = mean(d$y[d$prior == 1]),
     difference = unname(coef(fit)[1]), low = limits[1, 1], high = limits[1, 2])
 }
-fits <- bind_rows(compare(open, "Exact district, block and GP"),
+fits <- bind_rows(compare(open, "Pooled seat links"),
   compare(filter(open, winner_latin_method == "source"), "Names printed in Latin script"),
   compare(filter(open, score < .4 | score > .6), "Exclude scores from 0.4 to 0.6"),
-  compare(filter(seats, !reserved_2026), "Allow district changes in uniquely named blocks",
-    prior = "prior_district_sensitivity"),
-  compare(open, "Exact district, block and GP", "candidate_count"),
-  compare(open, "Exact district, block and GP", "unopposed"))
+  compare(filter(open, same_geography), "Same district and block labels"),
+  compare(open, "Pooled seat links", "candidate_count"),
+  compare(open, "Pooled seat links", "unopposed"))
 readr::write_csv(fits, here::here("data/results/raj_2026_comparisons.csv"))
 print(as.data.frame(fits), digits = 4, row.names = FALSE)
 
 shown <- filter(fits, outcome == "score")
-labels <- c("Exact district, block, and GP", "\\quad Names printed in Latin script",
-  "\\quad Exclude scores from 0.4 to 0.6", "Allow district name to change")
+labels <- c("Pooled seat links", "\\quad Names printed in Latin script",
+  "\\quad Exclude scores from 0.4 to 0.6", "Same district and block labels")
 rows <- sprintf("%s & %s & %d & $%.1f$ & $[%.1f, %.1f]$ \\\\", labels,
   format(shown$n, big.mark = ",", trim = TRUE), shown$mixed_blocks, 100 * shown$difference,
   100 * shown$low, 100 * shown$high)
