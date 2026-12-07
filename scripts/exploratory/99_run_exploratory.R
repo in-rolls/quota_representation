@@ -5,7 +5,7 @@ scripts <- c(
   "exploratory/04_uttarakhand_panels.R", "28_tamil_nadu_panels.R", "exploratory/06_jharkhand_panels.R",
   "exploratory/07_telangana_panels.R", "exploratory/08_bihar.R", "exploratory/09_haryana.R", "exploratory/10_cities.R",
   "exploratory/11_uttarakhand.R", "29_tamil_nadu.R", "exploratory/13_jharkhand.R", "exploratory/14_telangana.R",
-  "exploratory/15_validate_exploratory.R"
+  "exploratory/15_validate_exploratory.R", "exploratory/16_appendix_tables.R"
 )
 for (script in scripts) {
   message("Running ", script)

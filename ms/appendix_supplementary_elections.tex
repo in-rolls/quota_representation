@@ -1,0 +1,40 @@
+\clearpage
+\section{Additional Elections for Village Heads and Municipal Councilors}\label{sec:supplementary_elections}
+
+Table~\ref{tab:supplementary_elections} compares open seats by prior reservation in four additional states and two municipal elections. Winner sex is inferred from names except in Mumbai, where the uncertainty concerns ward boundaries.
+
+\begin{table}[htbp]
+\centering
+\caption{Women's Electoral Success in Additional Open Elections}\label{tab:supplementary_elections}
+\input{../tabs/supplementary_elections.tex}
+\par\smallskip
+\begin{minipage}{.93\textwidth}\footnotesize
+\emph{Notes:} The rural outcome is the average probability, inferred from the winner's name, that a woman won. Estimates compare seats within administrative blocks (mandals in Telangana), with wild cluster bootstrap intervals. The municipal estimates are unadjusted differences in proportions with Newcombe--Wilson intervals, as in Appendix~\ref{sec:additional_evidence}. Intervals treat the outcome coding and seat links as given.
+\end{minipage}
+\end{table}
+
+\paragraph{Village council heads.} Haryana and Telangana show little difference. Both Uttarakhand estimates are negative. Accounting for each seat's previous and current caste category gives differences of $-3.5$ and $-4.6$ points. Jharkhand has the largest positive rural estimate and the widest interval. Name classification is less reliable for women in seats reserved for Scheduled Tribes there. Excluding those seats gives a within-block estimate of 5.6 points (95\% interval $[-3.4,14.9]$).
+
+\paragraph{Municipal councilors.} In Mumbai in 2002, women won 8 of 37 previously reserved wards (21.6\%) and 3 of 81 other wards (3.7\%). In 2012, the corresponding counts were 5 of 75 (6.7\%) and 2 of 37 (5.4\%). Only seven women won in the later sample. The \href{https://doi.org/10.7910/DVN/IO9SLQ}{Karekurve-Ramachandra and Lee replication data} record winner sex. The uncertainty concerns geography and eligibility: the two councils link by ward number, but we could not verify that their boundaries were unchanged, and 75 of the 76 wards reserved in 2007 were open in 2012.
+
+In Kolkata, we linked 2010 and 2015 ward numbers and coded open-seat winners from their names. Among wards with classified winners, women won 10 of 27 previously reserved wards and 9 of 64 other wards. One winner in the first group and two in the second had ambiguous names. Assigning those three outcomes in either direction gives differences from 19.0 to 25.6 points across the full 94 wards. Those bounds address the three ambiguous names; errors among classified names could also affect the comparison.
+
+\subsection{Rajasthan's 2026 Village Council Election}\label{sec:raj_2026}
+
+Rajasthan's 2026 election offers a further test of whether women win more often in open GP head seats that were previously reserved. The \href{https://chunavdata.com/rajasthan/panchayat-elections/2026/results/sarpanch}{provisional results} cover 14,199 of the 14,403 announced offices. They give the winner's name and the seat reservation for each reported office. We can identify the 7,342 offices open to women and men in 2026 directly from the returns. Estimating the electoral gain requires two further steps: establishing the 2020 reservation of the same office and identifying women among the 2026 winners.
+
+We first link offices whose GP, block, and district names agree after standardizing case and spacing and removing the common block-name suffix. We require the match to be unique in each election. This yields 1,429 open seats with known prior reservation, or 19.5\% of the open seats in the returns. Of these, 941 had been reserved in 2020 and 488 had been open. Allowing the district name to change when a block name identifies a single district statewide in each year adds 190 open seats. Matching place names does not establish that GP boundaries remained fixed.
+
+We estimate the probability that a winner is a woman from the printed name. We train a logistic regression on sequences of two to five characters in the names of 36,156 candidates with recorded sex in open seats in 2020. We transliterate names printed in Devanagari before scoring. To check the method, we set aside all candidates sharing a first name before predicting outcomes for 2020 winners with that first name. Across 5,716 open-seat winners, the model predicts a women's share of 11.6\%; the recorded share is 13.1\%. In the 2026 seats reserved for women, where eligibility gives us a further check, the mean predicted probability is only 80.9\%. These discrepancies make the predicted shares a fallible measure of women's electoral success.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Prior Reservation and Name-Based Estimates of Women's Electoral Success in Rajasthan, 2026}\label{tab:raj_2026}
+\input{../tabs/raj_2026_comparisons.tex}
+\par\smallskip
+\begin{minipage}{.95\textwidth}\footnotesize
+\emph{Notes:} Sample counts refer to GP head seats open to women and men in 2026. The difference compares the mean predicted probability of a woman winning, in percentage points, within 2026 blocks. The 95\% intervals cluster by block and condition on seat links and name scores.
+\end{minipage}
+\end{table}
+
+In the strict sample, the raw predicted shares are 9.9\% in previously reserved seats and 9.6\% in previously open seats. Comparing seats within the same block gives a difference of 1.6 points (95\% interval $[-1.9,5.1]$). The wider geographic match yields a difference of 0.1 points ($[-3.2,3.3]$). Both comparisons leave room for a modest gain or loss. Limited linkage and uncertainty about winner sex preclude a precise statewide conclusion.

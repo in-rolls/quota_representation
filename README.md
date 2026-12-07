@@ -19,7 +19,7 @@ Rscript -e 'renv::restore()'
 Rscript --vanilla scripts/99_run_all.R --from-panels
 ```
 
-The [numbered scripts](scripts/) run in order. Steps 01 through 06 prepare the main election and survey data. Steps 07 through 37 estimate the electoral effects, examine potential explanations, and compare results across settings. Steps 38 and 39 prepare the numbers and tables for the manuscript. Steps 40 through 51 check the results. The [estimates and diagnostics](data/results/) are also available directly. A [separate runner](scripts/exploratory/99_run_exploratory.R) reproduces the exploratory state and city analyses.
+The [numbered scripts](scripts/) run in order. Steps 01 through 06 prepare the main election and survey data. Steps 07 through 37 estimate the electoral effects, examine potential explanations, and compare results across settings. Steps 38 and 39 prepare the numbers and tables for the manuscript. Steps 40 through 51 check the results. The [estimates and diagnostics](data/results/) are also available directly. A [separate runner](scripts/exploratory/99_run_exploratory.R) reproduces the supplementary state and city comparisons. To reproduce the 2020–2026 Rajasthan comparison from the [pinned state release](https://github.com/in-rolls/local_elections_rajasthan/tree/9a00724ff69f7f3677427681fc20bd9d7a337e55/data/release), run `uv run scripts/exploratory/17_rajasthan_2026.py` followed by `Rscript --vanilla scripts/exploratory/18_rajasthan_2026_estimates.R`. The Python script verifies the input checksums and keeps name-based estimates separate from recorded outcomes.
 
 ## Rebuild from source data
 
