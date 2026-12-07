@@ -129,18 +129,27 @@ build_persistence_horizons <- function() {
         stopifnot(abs(expected - actual) < 1e-10)
       }
     }
-    for (j in 2:4) {
-      selected <- rowSums(d[paste0("q", 2:j)]) == 0L
-      sample <- d[selected, ] |> mutate(exposed = q1)
-      retention[[length(retention) + 1L]] <- d |>
-        mutate(selected = selected, observed = selected & !is.na(.data[[paste0("y", j)]])) |>
-        summarise(panel_n = n(), eligible = sum(selected), observed = sum(observed), .by = q1) |>
-        rename(exposed = q1) |> mutate(state, horizon = j - 1L, year = panel$years[j])
-      results[[length(results) + 1L]] <- fit_persistence(sample, paste0("y", j)) |>
-        mutate(state, profile = "quota2005", sample = "through_followup", horizon = j - 1L, year = panel$years[j])
-      records[[length(records) + 1L]] <- sample |> filter(!is.na(.data[[paste0("y", j)]])) |>
-        transmute(state, profile = "quota2005", sample = "through_followup", id, block, history,
-          exposed, horizon = j - 1L, year = panel$years[j], y = .data[[paste0("y", j)]])
+    for (i in seq_len(nrow(persistence_specs))) {
+      spec <- persistence_specs[i, ]
+      for (j in spec$first_index:4L) {
+        prefix <- substr(spec$history, 1L, j)
+        observed_history <- substr(d$history, 1L, j)
+        selected <- observed_history %in% c(prefix, strrep("0", j))
+        exposed <- as.integer(observed_history == prefix)
+        sample <- d[selected, ] |> mutate(exposed = exposed[selected])
+        h <- j - spec$first_index + 1L
+        retention[[length(retention) + 1L]] <- d |>
+          mutate(selected = selected, exposed = exposed,
+            observed = selected & !is.na(.data[[paste0("y", j)]])) |>
+          filter(selected) |>
+          summarise(eligible = n(), observed = sum(observed), .by = exposed) |>
+          mutate(state, profile = spec$profile, horizon = h, year = panel$years[j])
+        results[[length(results) + 1L]] <- fit_persistence(sample, paste0("y", j)) |>
+          mutate(state, profile = spec$profile, sample = "through_followup", horizon = h, year = panel$years[j])
+        records[[length(records) + 1L]] <- sample |> filter(!is.na(.data[[paste0("y", j)]])) |>
+          transmute(state, profile = spec$profile, sample = "through_followup", id, block, history,
+            exposed, horizon = h, year = panel$years[j], y = .data[[paste0("y", j)]])
+      }
     }
   }
   results <- bind_rows(results)
@@ -196,7 +205,7 @@ write_persistence_exhibits <- function(results, differences) {
       cursor <- cursor - length(selected) - 2
     }
     headings <- bind_rows(headings)
-    data <- data |> mutate(display = paste0(pp(estimate), " ", ci_text(bootstrap_low, bootstrap_high)))
+    data <- data |> mutate(display = fig_minus(paste0(pp(estimate), " ", ci_text(bootstrap_low, bootstrap_high))))
     stopifnot(all(100 * data$bootstrap_low > left), all(100 * data$bootstrap_high < right))
     plot <- ggplot(data, aes(x = 100 * estimate, y = position)) +
       geom_vline(xintercept = 0, color = FIG_STYLE$reference,
@@ -213,7 +222,7 @@ write_persistence_exhibits <- function(results, differences) {
         size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
       annotate("text", x = right, y = max(headings$position), label = "Estimate [95% CI]",
         hjust = 0, size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
-      scale_x_continuous(limits = limits, breaks = breaks, expand = c(0, 0)) +
+      scale_x_continuous(limits = limits, breaks = breaks, labels = axis_minus, expand = c(0, 0)) +
       scale_y_continuous(breaks = NULL, expand = expansion(add = .6)) +
       labs(x = "Difference in women winning (percentage points)", y = NULL, subtitle = subtitle) +
       theme_pub() + theme(axis.ticks.y = element_blank(), plot.margin = margin(5, 3, 5, 3))
@@ -260,8 +269,11 @@ write_persistence_exhibits <- function(results, differences) {
     kbl(format = "latex", booktabs = TRUE, escape = FALSE) |>
     kable_styling(font_size = 8, latex_options = "scale_down") |>
     save_fragment(here("tabs/persistence_horizon_changes.tex"))
-  results |> filter(profile == "quota2005") |>
-    transmute(State = state_labels[state], Sample = recode(sample, fixed = "Same GPs", available = "Available outcomes", through_followup = "Open through followup"),
+  results |> filter(profile == "quota2005" | year == 2015L) |>
+    arrange(state, match(profile, persistence_specs$profile), year,
+      match(sample, c("fixed", "available", "through_followup"))) |>
+    transmute(State = state_labels[state],
+      History = paste0(persistence_specs$history[match(profile, persistence_specs$profile)], "--0000"), Sample = recode(sample, fixed = "Same GPs", available = "Available outcomes", through_followup = "Open through followup"),
       Election = year, `N (T/C)` = paste0(treated_n, "/", control_n),
       `Estimate (pp)` = pp(estimate), `Cluster 95\\% interval` = ci_text(conf_low, conf_high)) |>
     kbl(format = "latex", booktabs = TRUE, escape = FALSE) |>
@@ -285,6 +297,14 @@ write_persistence_exhibits <- function(results, differences) {
         numbers[paste0(prefix, "Interval")] <- ci_text(row$bootstrap_low, row$bootstrap_high)
       }
       row <- differences |> filter(.data$state == .env$state, .data$profile == .env$profile)
+      for (sampling in c("available", "through_followup")) {
+        sensitivity_row <- results |> filter(.data$state == .env$state, .data$profile == .env$profile,
+          sample == sampling, year == 2015L)
+        sensitivity_prefix <- paste0("persist", if (state == "raj") "Raj" else "Up", profile_name,
+          if (sampling == "available") "Available" else "Through")
+        numbers[sensitivity_prefix] <- pp(sensitivity_row$estimate)
+        numbers[paste0(sensitivity_prefix, "Interval")] <- ci_text(sensitivity_row$conf_low, sensitivity_row$conf_high)
+      }
       prefix <- paste0("persist", if (state == "raj") "Raj" else "Up", profile_name, "Change")
       numbers[prefix] <- pp(row$estimate)
       numbers[paste0(prefix, "Interval")] <- ci_text(row$bootstrap_low, row$bootstrap_high)

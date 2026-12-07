@@ -17,7 +17,7 @@ manual_fe <- function(d) {
 }
 
 test_that("follow-up eligibility and outcomes reproduce from source panels", {
-  expect_equal(nrow(estimates), 34L)
+  expect_equal(nrow(estimates), 42L)
   expect_equal(anyDuplicated(analysis[c("state", "profile", "sample", "horizon", "id")]), 0L)
   for (state in c("raj", "up")) {
     period <- if (state == "raj") "05_20" else "05_21"
@@ -33,6 +33,18 @@ test_that("follow-up eligibility and outcomes reproduce from source panels", {
       rows <- analysis |> filter(.data$state == .env$state, profile == spec$profile, sample == "fixed")
       expect_setequal(unique(rows$id), id[(treated | controls) & observed])
       expect_true(all(table(rows$id) == 5 - spec$first_index))
+      for (j in spec$first_index:4L) {
+        through_treated <- Reduce(`&`, lapply(seq_len(j), function(k) raw[[paste0("treat_", years[k])]] == history[k]))
+        through_controls <- Reduce(`&`, lapply(seq_len(j), function(k) raw[[paste0("treat_", years[k])]] == 0))
+        current_outcome <- raw[[paste0("female_winner_", years[j])]]
+        through <- analysis |> filter(.data$state == .env$state, profile == spec$profile,
+          sample == "through_followup", year == years[j])
+        expect_setequal(through$id, id[(through_treated | through_controls) & !is.na(current_outcome)])
+        expect_equal(through$exposed, as.integer(through_treated[match(through$id, id)]))
+        available <- analysis |> filter(.data$state == .env$state, profile == spec$profile,
+          sample == "available", year == years[j])
+        expect_setequal(available$id, id[(treated | controls) & !is.na(current_outcome)])
+      }
       for (year in unique(rows$year)) {
         current <- rows |> filter(.data$year == .env$year)
         idx <- match(current$id, id)
@@ -41,7 +53,7 @@ test_that("follow-up eligibility and outcomes reproduce from source panels", {
       }
     }
     primary <- analysis |> filter(.data$state == .env$state, profile == "quota2005", sample == "fixed", horizon == 1)
-    expect_equal(nrow(primary), if (state == "raj") 329L else 6825L)
+    expect_equal(nrow(primary), if (state == "raj") 371L else 6825L)
   }
 })
 

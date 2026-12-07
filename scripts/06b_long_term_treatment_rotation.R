@@ -1,6 +1,6 @@
 # 06b_long_term_treatment_rotation.R
 # Long-term treatment rotation analysis: Tests rotation across all transitions
-# Uses 4-way panels to validate rotation mandate over longer periods
+# Uses 4-way panels to measure dependence between successive quota assignments
 # Includes: 05→10, 10→15, 15→20 (Raj) and 05→10, 10→15, 15→21 (UP)
 # Output: tabs/long_term_treatment_rotation.tex
 
@@ -18,7 +18,7 @@ message("=== Long-Term Treatment Rotation Analysis ===")
 # Load 4-way panels (contains GPs present in all 4 election years)
 # =============================================================================
 
-raj_05_20 <- read_raj(raj_product_path("raj_05_20.parquet"))
+raj_05_20 <- read_parquet(election_panel_path("raj", "raj_05_20.parquet"))
 up_05_21 <- read_parquet(here("data/up/up_05_21.parquet"))
 
 message("\nLoaded 4-way panels:")
@@ -182,7 +182,7 @@ notes_text <- paste0(
   "$^{***}$p$<$0.01; $^{**}$p$<$0.05; $^{*}$p$<$0.1. ",
   "Outcome: quota status in election $t$. Treatment: quota status in election $t-1$. ",
   "Sample includes GPs present in all four election years (4-way panel). ",
-  "A negative coefficient indicates rotation away from previously reserved GPs, consistent with the rotation mandate. ",
+  "A negative coefficient indicates that previously reserved GPs are less likely to be reserved again. ",
   "Standard errors clustered by district-samiti (Rajasthan) or district-block (UP)."
 )
 

@@ -103,3 +103,33 @@ second stage retains REML and modified Knapp–Hartung inference (six degrees of
 freedom overall, five for the rural–urban coefficient). Export every election's
 weight and the setting estimate and variance for each specification. The compact
 comparison does not replace or select among results according to significance.
+
+
+## Rajasthan's 2015 schooling requirement (November 10, 2026)
+
+Added after the manuscript audit identified the eligibility change. Exclude only
+Rajasthan's 2010-to-2015 contrast from the next-election meta-analysis. Average
+Rajasthan's remaining 2005-to-2010 and 2015-to-2020 contrasts equally, preserving
+all other settings and the reference correlation-one, REML, and modified
+Knapp–Hartung specifications. Report both the overall estimate and rural-minus-
+urban coefficient. This removes a 2015 outcome, not all exposure to the schooling
+rule: the 2015-to-2020 comparison still concerns leaders elected under it. It is
+an influence check, not an estimate of the law's effect. The main two-state pool
+already reports the same exclusion as `Omit raj_10_15`, retaining equal state
+weights; its existing estimate and interval are now named in the manuscript.
+
+
+## Tamil Nadu extension (November 17, 2026)
+
+Added at the author's request after inspecting the saved exploratory result.
+Retain the original seven-setting primary synthesis, and report Tamil Nadu's
+2011-to-2019/2021 village-president comparison separately in the next-election
+figure, sample counts, and manuscript discussion. Its next ordinary election was
+delayed and the 2011 treatment does not resolve earlier reservation history.
+Use the existing within-union fixed-effects estimate, union-clustered sampling
+standard error, and wild cluster bootstrap interval without choosing among
+specifications by significance. Add the state as one rural setting in a separate
+overall and rural–urban sensitivity, using the same reference pooling procedure.
+The bootstrap interval is displayed; the source sampling standard error determines
+the sensitivity's weight. Unadjusted and caste-transition-adjusted models remain
+sensitivity specifications rather than independent estimates.

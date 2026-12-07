@@ -1,0 +1,21 @@
+key: banerjee2026voters
+pdf: banerjee_duflo_imbert_pande_2026_voters.pdf
+pdf_version: January 26, 2026 author manuscript
+checks:
+  - claim: 35 percent of surveyed 2010 sarpanches had fewer than eight years of schooling
+    status: confirmed
+    source: Section 4.1.2, page 15, footnote 15
+    note: Survey sample in Bharatpur, Dholpur, and Karauli. Not a statewide estimate or an estimate for this manuscript's sample. The exact statement concerns schooling rather than independently adjudicated legal ineligibility. The user's 2024 reference had footnote 17; the archived and cited revision is 2026, footnote 15.
+  - claim: Previously quota-elected incumbents recontest less often in the no-campaign controls
+    status: confirmed
+    source: Table 3, page 31, columns 1 and 3, Panels A and B; text on pages 13 and 16
+    note: Control-group incumbent-entry rates are .15 after a 2005 women's quota versus .46 without it. Spouse-entry rates are .33 versus .04, a 29-point difference. The table includes 152 surveyed GPs whose incumbents could run in 2010, a subset of the 382 experimental GPs. Counts 92 and 60 include all campaign arms, not only controls. Outcomes describe running, not winning. The suggested older-version 7 percent and 36-point figures are not used.
+  - claim: Reservation in 2000 raised the female candidate share in 2010 by 5.4 points
+    status: not_verified_in_cited_version
+    source: January 26, 2026 manuscript
+    note: Not imported. The current manuscript's campaign effects and reservation balance coefficients cannot be substituted for this proposed prior-reservation estimate.
+publication_status:
+  status: Forthcoming in Journal of Political Economy Microeconomics
+  verified_on: '2026-11-10'
+  source_url: https://economics.mit.edu/people/faculty/esther-duflo/published-papers
+  note: This is distinct from the AEJ Applied paper on Delhi by Banerjee, Enevoldsen, Pande, and Walton.

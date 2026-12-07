@@ -93,6 +93,32 @@ Election coverage counts distinct offices with complete geographic identities, u
 
 Characteristic comparisons treat ages outside 21–110 as unavailable for age only; raw ages and the exclusion counts remain in `tabs/candidate_age_screening.csv`. Twenty-one is the minimum age for office; 110 is a plausibility screen. The recorded children totals include apparent entry errors and are retained in diagnostic CSVs but omitted from manuscript tables. These measurement checks do not change the electoral outcome or treatment coding.
 
+## UP allocation sensitivity
+
+The 2015–2021 check reads the Chaturvedi–Das–Mahajan replication file directly
+from the sibling quota_sanitation repository, with its checksum pinned in
+data/manifest.yaml. The original file is available from the
+[replication archive](https://doi.org/10.7910/DVN/Z6RRUE); it is not copied here.
+Study links, source identifiers, allocation variables, and selection indicators
+are saved in data/up/allocation_linkage.parquet. Its manifest records input
+hashes and package versions.
+
+The build retains all source rows and requires mutually unique exact Hindi GP
+names within districts and blocks harmonized using existing upstream crosswalks.
+Quota status, GP number, and caste category are checked after linkage, not used
+to choose links. Unlinked 2021 outcomes remain missing; inclusion in the study
+is zero for unlinked records.
+
+The sensitivity compares the same linked sample before and after population
+adjustment. Cutoff diagnostics use the supplied normalized score and assess
+linkage and later openness. They do not identify an electoral effect among
+selected open seats. Both scripts are included in the full runner:
+
+~~~sh
+Rscript --vanilla scripts/16_up_allocation_sensitivity.R
+Rscript --vanilla scripts/98m_validate_up_allocation.R
+~~~
+
 ## Earlier pooled-corpus explorations
 
-The separate `scripts/99_run_exploratory.R` driver preserves the state and city explorations previously published on the remote branch. Their original pooled-corpus snapshot is pinned separately as `local_elections_exploratory`; the existing cache is reused. `scripts/98j_validate_exploratory.R` retains their numerical reproduction checks. These explorations include name-inferred outcomes and other measurement or assignment limitations; they are outside the manuscript synthesis. The main `99_run_all.R` driver generates and validates the reviewed manuscript results, including the additional urban comparisons documented in [the evidence README](data/additional_evidence/README.md).
+The separate `scripts/99_run_exploratory.R` driver preserves the state and city explorations previously published on the remote branch. Their original pooled-corpus snapshot is pinned separately as `local_elections_exploratory`; the existing cache is reused. `scripts/98j_validate_exploratory.R` retains their numerical reproduction checks. These explorations include name-inferred outcomes and other measurement or assignment limitations. Tamil Nadu's recorded-sex GP-head comparison is now included in the manuscript appendix and a pooling sensitivity; the other explorations remain outside the manuscript synthesis. The main `99_run_all.R` driver generates and validates the reviewed manuscript results, including the additional urban comparisons documented in [the evidence README](data/additional_evidence/README.md).

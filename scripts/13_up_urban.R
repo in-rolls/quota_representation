@@ -103,8 +103,8 @@ build_up_urban <- function() {
   results <- bind_rows(
     urban_fit(d, "All linked heads"),
     urban_fit(d, "District, office type and prior caste adjusted", TRUE),
-    urban_fit(filter(d, office == "municipal_council_chair"), "Municipal council heads"),
-    urban_fit(filter(d, office == "nagar_panchayat_chair"), "Town council heads"),
+    urban_fit(filter(d, office == "municipal_council_chair"), "Municipal council chairpersons"),
+    urban_fit(filter(d, office == "nagar_panchayat_chair"), "Town council chairpersons"),
     urban_fit(filter(d, identical_spelling), "Identical source body spelling"),
     urban_fit(filter(d, same_caste), "Unchanged caste category"),
     urban_fit(d, "District-cluster uncertainty", cluster = "district")

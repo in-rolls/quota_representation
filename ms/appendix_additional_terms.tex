@@ -2,22 +2,44 @@
 \section{Additional Reserved Terms}\label{sec:app_additional_terms}
 \suppressfloats[t]
 
-Adding a second reserved term yields small, imprecise estimated increments. Larger full-sample estimates for three terms rather than one are sensitive to the districts included. We distinguish these additional-term comparisons from three terms versus no observed reservation, which also includes the immediately preceding reserved term.
+Table~\ref{tab:additional_term_main} compares two consecutive reserved terms with one in every eligible election. Here we hold all three prior assignments fixed and examine which earlier term is added to reservation in 2015. In these final-election comparisons, the estimated increments from a second term are small and imprecise. Larger full-sample estimates for three terms rather than one are sensitive to the districts included. These comparisons hold the most recent reserved term fixed. Comparing three reserved terms with none does not, because that contrast also includes the effect of the most recent term.
 
-\subsection{History contrasts, sample support, and precision}
+\begin{table}[!htbp]
+    \centering
+    \caption{Women's Winning Rates after Two Consecutive Reserved Terms versus One}
+    \label{tab:additional_term_main}
+    \small
+    \input{../tabs/consecutive_term_gain.tex}
+    \par\smallskip
+    \begin{minipage}{\textwidth}\footnotesize
+    \emph{Notes:} Counts are open GP head elections with an observed winner. The difference is the percentage-point difference in women's winning rates between seats reserved in both preceding elections and seats reserved only in the immediately preceding election, comparing GPs within 2010 blocks. Each election receives equal weight in the average. The 95\% intervals resample 2010 blocks jointly across elections within each state.
+    \end{minipage}
+\end{table}
+\FloatBarrier
+
+\subsection{History Contrasts, Sample Support, and Precision}
 
 Table~\ref{tab:cumulative_contrasts} combines the contrasts, history counts, shared blocks, inference, and approximate minimum detectable effects. The three digits encode reservation in 2005, 2010, and 2015: 1 indicates a women's quota and 0 its absence. Thus 001 denotes reservation only in 2015 and 000 denotes no reservation in the three observed prior elections. Outcomes are Rajasthan's 2020 and UP's 2021 elections. Contrasts use the full covariance of the reservation-history model. Bootstrap intervals use 9,999 null-imposed wild cluster draws; the minimum detectable effects use a normal approximation at 80\% power and two-sided 5\% size.
 
 \input{../tabs/cumulative_contrasts}
 \FloatBarrier
 
-\subsection{Sensitivity to district restrictions}
+\subsection{Comparisons Using Only Two Histories}
 
-The restricted rows retain districts where tests do not detect dependence between quota assignments in either 2005--2010 or 2010--2015. The samples fall to \rajRestrictedAlwaysN{} GPs in Rajasthan and \upRestrictedAlwaysN{} in UP. No UP districts satisfy the stricter restriction covering all three transitions. Nonrejection does not establish random assignment; the restriction probes sensitivity to the observed rotation pattern.
+A regression including several treatment histories can mix effects of other histories when effects vary across blocks \citep{goldsmithpinkham2024contamination}. Table~\ref{tab:history_pair_contrasts} reestimates each contrast using only its two histories, with the same outcome-year block fixed effects, clustering, and district restrictions. Each estimate is a weighted average of within-block differences between those histories; blocks containing only one history receive zero weight. The weights vary across contrasts, so differences from the original model can reflect both the removal of other histories and a change in weighting.
+
+For three reserved terms rather than one, Rajasthan's full-sample estimate falls from \rajFullExtra{} to \pairRajFull{} percentage points (95\% interval [\pairRajFullLow{}, \pairRajFullHigh{}]); UP's changes from \upFullExtra{} to \pairUpFull{} ([\pairUpFullLow{}, \pairUpFullHigh{}]). Under the district restriction, the two-history estimates are \pairRajRestricted{} points in Rajasthan ([\pairRajRestrictedLow{}, \pairRajRestrictedHigh{}]) and \pairUpRestricted{} in UP ([\pairUpRestrictedLow{}, \pairUpRestrictedHigh{}]). The evidence for larger gains from extended reservation therefore remains sensitive to specification and sample.
+
+\input{../tabs/history_pair_contrasts}
+\FloatBarrier
+
+\subsection{Sensitivity to District Restrictions}
+
+The restricted rows retain districts where tests do not detect dependence between quota assignments in either 2005--2010 or 2010--2015. The samples fall to \rajRestrictedAlwaysN{} GPs in Rajasthan and \upRestrictedAlwaysN{} in UP. No UP districts satisfy the stricter restriction covering all three transitions. The restriction probes sensitivity to the observed rotation pattern.
 
 The separate comparison of three reserved terms with no observed reservation yields \rajFullAlways{} percentage points in Rajasthan (95\% interval [\rajFullAlwaysLow{}, \rajFullAlwaysHigh{}]) and \upFullAlways{} in UP ([\upFullAlwaysLow{}, \upFullAlwaysHigh{}]). Under the district restriction, the estimates are \rajRestrictedAlways{} points in Rajasthan ([\rajRestrictedAlwaysLow{}, \rajRestrictedAlwaysHigh{}]) and \upRestrictedAlways{} in UP ([\upRestrictedAlwaysLow{}, \upRestrictedAlwaysHigh{}]). These contrasts include the immediately preceding reservation, so they do not isolate the gain from extending reservation beyond one term.
 
-\subsection{Replication with independent UP data}
+\subsection{Replication with Independent UP Data}
 
 The independent UP panel described in Appendix~\ref{sec:weaver} supports comparisons of 2010 and 2015 reservation histories at the 2021 election (Table~\ref{tab:weaver_long}). Its shorter coverage does not permit the three-prior-term comparison.
 

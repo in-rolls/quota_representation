@@ -30,7 +30,7 @@ test_that("normalization preserves Hindi names and fuzzy rules reject short coll
 test_that("the cohort uses all prior winners and fully open follow-up seats", {
   expect_equal(anyDuplicated(d[c("state", "id")]), 0L)
   for (st in c("raj", "up")) {
-    p <- if (st == "raj") read_raj(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
+    p <- if (st == "raj") read_parquet(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
     observed <- d[d$state == st, ]
     ids <- if (st == "raj") as.character(p$source_id_2015) else p$key_2015
     q <- if (st == "raj") p$treat_2015 else p$women_reserved_2015
@@ -51,8 +51,8 @@ test_that("the cohort uses all prior winners and fully open follow-up seats", {
 
 test_that("source candidate rosters independently reproduce match numerators", {
   for (st in c("raj", "up")) {
-    raw <- if (st == "raj") read_raj(paths[["raj_candidates"]]) else read_parquet(paths[["up_candidates"]])
-    p <- if (st == "raj") read_raj(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
+    raw <- if (st == "raj") read_parquet(paths[["raj_candidates"]]) else read_parquet(paths[["up_candidates"]])
+    p <- if (st == "raj") read_parquet(paths[["raj_panel"]]) else read_up(paths[["up_panel"]])
     rows <- d[d$state == st & d$included, ]
     if (st == "raj") {
       gp <- raw$match_key
@@ -61,7 +61,7 @@ test_that("source candidate rosters independently reproduce match numerators", {
       sex <- raw$candidate_female
       age <- as.numeric(raw$age)
       expect_true(all(raw$gp_event_unique[gp %in% rows$gp]))
-      w <- read_raj(paths[["raj_winners"]])
+      w <- read_parquet(paths[["raj_winners"]])
       roster_count <- table(gp)
       expect_equal(as.integer(roster_count[rows$gp]),
         as.integer(w$total_no_of_contesting_candidate[match(rows$gp, w$match_key)]))
@@ -125,4 +125,37 @@ test_that("rates and block-clustered estimates reproduce independently", {
     expect_equal(r$conf_high, r$estimate + qt(.975, r$df) * r$standard_error)
   }
   for (st in c("raj", "up")) expect_equal(n_distinct(e$n[e$state == st]), 1L)
+})
+
+test_that("women-only comparisons retain common samples and reproduce independently", {
+  women <- read_csv(here("tabs/recontesting_women_estimates.csv"), show_col_types = FALSE)
+  expect_equal(nrow(women), 4L)
+  expect_equal(anyDuplicated(women[c("state", "rule")]), 0L)
+  expect_setequal(women$rule, c("primary", "generous"))
+  for (i in seq_len(nrow(women))) {
+    row <- women[i, ]
+    cohort <- d |> filter(included, state == row$state)
+    x <- cohort |> filter(prior_female == 1)
+    y <- x[[row$rule]]
+    expect_true(all(x$eligible))
+    expect_equal(nrow(x), row$n)
+    expect_equal(sum(x$quota == 1), row$quota_n)
+    expect_equal(sum(x$quota == 0), row$nonquota_n)
+    expect_equal(sum(y[x$quota == 1]), row$quota_matches)
+    expect_equal(sum(y[x$quota == 0]), row$nonquota_matches)
+    expect_equal(mean(y[x$quota == 1]), row$quota_rate)
+    expect_equal(mean(y[x$quota == 0]), row$nonquota_rate)
+    expect_equal(sum(cohort$quota == 1 & cohort$prior_female == 0, na.rm = TRUE), row$quota_recorded_male)
+    expect_equal(sum(cohort$quota == 1 & is.na(cohort$prior_female)), row$quota_sex_missing)
+    expect_equal(as.integer(sum(tapply(x$quota, x$block, function(q) any(q == 0) && any(q == 1)))), row$mixed_clusters)
+    manual <- manual_recontest(x, row$rule)
+    expect_equal(unname(manual[1]), row$estimate, tolerance = 1e-10)
+    expect_equal(unname(manual[2]), row$standard_error, tolerance = 1e-10)
+    expect_equal(row$df, n_distinct(x$block) - 1)
+    expect_equal(row$conf_low, row$estimate - qt(.975, row$df) * row$standard_error)
+    expect_equal(row$conf_high, row$estimate + qt(.975, row$df) * row$standard_error)
+  }
+  for (st in c("raj", "up")) {
+    expect_equal(n_distinct(women$n[women$state == st]), 1L)
+  }
 })

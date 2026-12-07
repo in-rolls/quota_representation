@@ -1,0 +1,8 @@
+key: goldsmithpinkham2024contamination
+pdf: goldsmith_pinkham_hull_kolesar_2024_contamination.pdf
+source_url: https://par.nsf.gov/servlets/purl/10574892
+checks:
+  - claim: Multiple-treatment regressions can combine effects of other treatments under heterogeneity
+    status: confirmed
+    source: Published article, page 4018 and Section IV.B
+    note: Pairwise regressions remove other treatment arms but generally use different covariate weights for each contrast. With a binary treatment and saturated block controls, weights are proportional to nL*nR/(nL+nR), with zero weight outside common blocks. Differences from the original model need not measure contamination bias alone.

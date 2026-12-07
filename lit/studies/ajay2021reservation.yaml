@@ -1,0 +1,9 @@
+key: ajay2021reservation
+text: ajay_kumar_2021_reservation.txt
+source_url: https://indiankanoon.org/doc/137485666/
+version: Judgment transcript retrieved through the web reader, 11 November 2026
+checks:
+  - claim: The 2021 allocation exercise used 2015 as its base year following the High Court order
+    status: confirmed
+    source: Final paragraphs of the judgment, 15 March 2021, PIL Civil 6929 of 2021
+    note: The court records the state's agreement to take 2015 as the first allocation round and quashes the 11 February 2021 order. This verifies the base-year change, not every category-specific eligibility or ranking detail in the 2021 implementation.

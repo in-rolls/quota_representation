@@ -1,5 +1,7 @@
 # 00_pooled.R
 # Readers for the pooled local_elections release (pinned in data/manifest.yaml).
+# `path` chooses the pin: the exploratory snapshot by default, the manuscript's
+# through manuscript_pooled_path.
 #
 # The pooled master holds one row per seat. State-specific and derived columns -
 # recorded winner sex, the name-based probability, Bihar's repeated-code flag -
@@ -14,12 +16,13 @@ library(tidyr)
 
 # GP-head rows for one state, with the requested extras as columns. reserved_woman
 # is integer 0/1 with NA where the source does not state it.
-pooled_heads <- function(state_slug, extras = character()) {
-  heads <- open_dataset(pooled_path(paste0("data/master/master_", state_slug, ".parquet"))) |>
+pooled_heads <- function(state_slug, extras = character(), path = pooled_path) {
+  heads <- open_dataset(path(paste0("data/master/master_", state_slug, ".parquet"))) |>
     filter(tier == "gp_head") |>
     select(
-      row_id, year, district, block, gp_no, gram_panchayat, reserved_caste,
-      reserved_woman, reserved_raw, winner, quality_flags
+      row_id, year, election_type, election_duration, district, block, gp_no, gram_panchayat, reserved_caste, reserved_caste_local,
+      reserved_woman, reserved_raw, winner, winner_basis, votes, runner_up, runner_up_votes,
+      quality_flags
     ) |>
     collect() |>
     mutate(
@@ -28,7 +31,7 @@ pooled_heads <- function(state_slug, extras = character()) {
       reserved_caste = na_if(as.character(reserved_caste), "")
     )
   if (length(extras)) {
-    wide <- open_dataset(pooled_path("data/master/master_extras.parquet")) |>
+    wide <- open_dataset(path("data/master/master_extras.parquet")) |>
       filter(column %in% extras) |>
       collect() |>
       filter(row_id %in% heads$row_id) |>
@@ -39,8 +42,8 @@ pooled_heads <- function(state_slug, extras = character()) {
   heads
 }
 
-pooled_links <- function(state) {
-  read_parquet(pooled_path("data/master/supplemental_seat_links.parquet")) |>
+pooled_links <- function(state, path = pooled_path) {
+  read_parquet(path("data/master/supplemental_seat_links.parquet")) |>
     filter(state == !!state, tier == "gp_head") |>
     mutate(across(c(from_year, to_year), as.integer), name_score = as.numeric(name_score))
 }

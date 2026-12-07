@@ -15,22 +15,27 @@ pool_geography <- function(data, state, year, level) {
   ifelse(is.na(district) | is.na(block), NA_character_, tolower(paste(district, block, sep = "_")))
 }
 
+# Places joined by any seat link share one cluster, so a district carved out of
+# several others (Pratapgarh, 2008) clusters with all of them. A cluster takes
+# the name no link leads away from, the latest spelling of a renamed place.
 pool_aliases <- function(edges) {
   edges <- unique(edges[complete.cases(edges), ])
-  aliases <- unique(edges[edges$old != edges$new, c("old", "new")])
-  stopifnot(!anyDuplicated(aliases$old))
-  lookup <- setNames(aliases$new, aliases$old)
-  canonical <- function(x) {
-    for (iteration in seq_len(nrow(aliases) + 1L)) {
-      replacement <- unname(lookup[x])
-      next_x <- ifelse(is.na(replacement), x, replacement)
-      if (identical(x, next_x)) return(x)
-      x <- next_x
-    }
-    stop("Cyclic geographic aliases")
-  }
   nodes <- sort(unique(c(edges$old, edges$new)))
-  data.frame(original = nodes, canonical = canonical(nodes))
+  group <- setNames(seq_along(nodes), nodes)
+  repeat {
+    updated <- group
+    for (k in seq_len(nrow(edges))) {
+      updated[c(edges$old[k], edges$new[k])] <- min(updated[c(edges$old[k], edges$new[k])])
+    }
+    if (identical(updated, group)) break
+    group <- updated
+  }
+  renamed <- edges$old[edges$old != edges$new]
+  canonical <- vapply(split(nodes, group), function(members) {
+    final <- setdiff(members, renamed)
+    if (length(final)) final[1] else members[1]
+  }, character(1))
+  data.frame(original = nodes, canonical = unname(canonical[as.character(group)]))
 }
 
 load_pool_panels <- function() {
@@ -49,9 +54,7 @@ load_pool_panels <- function() {
           old = pool_geography(raw[[j]], state, years[j], level),
           new = pool_geography(raw[[j]], state, years[j + 1L], level)
         ))
-        pairs <- pairs[complete.cases(pairs), ]
-        stopifnot(!anyDuplicated(pairs$old), !anyDuplicated(pairs$new))
-        pairs
+        pairs[complete.cases(pairs), ]
       }))
       pool_aliases(edges)
     })
@@ -219,10 +222,10 @@ build_short_term_pooling <- function() {
     geom_segment(aes(x = 100 * conf_low, xend = 100 * conf_high, yend = position),
       linewidth = FIG_STYLE$interval_width, color = FIG_STYLE$interval) +
     geom_point(aes(shape = pooled), size = FIG_STYLE$point_size, color = FIG_STYLE$estimate) +
-    geom_text(aes(label = display), x = 6.2, hjust = 0, size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
+    geom_text(aes(label = fig_minus(display)), x = 6.2, hjust = 0, size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
     scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 18), guide = "none") +
     scale_y_continuous(breaks = plot_data$position, labels = plot_data$label, expand = expansion(add = .6)) +
-    scale_x_continuous(breaks = seq(-6, 6, 2), limits = c(-6, 10.7)) +
+    scale_x_continuous(breaks = seq(-6, 6, 2), labels = axis_minus, limits = c(-6, 10.7)) +
     labs(x = "Effect on women winning the next open election (percentage points)", y = NULL) +
     theme_pub() +
     theme(panel.border = element_blank(), axis.ticks.y = element_blank(),

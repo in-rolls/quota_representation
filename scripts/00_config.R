@@ -21,6 +21,18 @@ format_number <- function(x, digits = 1) {
   ifelse(is.na(rounded), "--", sprintf(paste0("%.", digits, "f"), rounded))
 }
 
+## A hyphen before a number prints as a hyphen in LaTeX text mode, not a minus.
+## \ensuremath works in text and in math, so number macros stay usable in both.
+## Lengths (\\[-2pt], \vspace{-1em}) and ranges (2-3, 2005--2010) are left alone.
+tex_minus <- function(lines) {
+  gsub("(?<![0-9A-Za-z\\\\}$-])-(?=[0-9]*[.]?[0-9]+(?![0-9.]*(pt|em|ex|cm|mm|in|\\\\[A-Za-z])))",
+    "\\\\ensuremath{-}", lines, perl = TRUE)
+}
+
+## Figures are drawn by cairo, so they take the Unicode minus directly.
+fig_minus <- function(x) gsub("(?<![0-9A-Za-z])-(?=[0-9.])", "\u2212", x, perl = TRUE)
+axis_minus <- scales::label_number(style_negative = "minus", big.mark = "")
+
 screen_characteristic_age <- function(age) {
   # Panchayat eligibility starts at 21; 110 is a plausibility screen, not a legal maximum.
   age <- as.numeric(age)
@@ -305,18 +317,11 @@ shrug_path <- function(rel) reference_path(rel, "shrug")
 
 raj_path <- function(file) sibling_path(file, source = "local_elections_rajasthan")
 
+## The 2020 contest and candidate tables that 02a_raj_panels.R builds from the
+## pooled corpus.
 raj_product_path <- function(file) {
-  products <- c(
-    "raj_05_10.parquet" = "linkage/sarpanch_2005_2010.parquet",
-    "raj_10_15.parquet" = "linkage/sarpanch_2010_2015.parquet",
-    "raj_15_20.parquet" = "linkage/sarpanch_2015_2020.parquet",
-    "raj_05_20.parquet" = "linkage/sarpanch_2005_2020.parquet",
-    "gp_lgd_crosswalk.parquet" = "linkage/gp_lgd_crosswalk.parquet",
-    "candidates_2020_events.parquet" = "2020/sarpanch_candidate_events.parquet",
-    "winners_2020_events.parquet" = "2020/sarpanch_winner_events.parquet"
-  )
-  if (!file %in% names(products)) stop("Unknown Rajasthan analysis product: ", file)
-  raj_path(file.path("data/release", products[[file]]))
+  stopifnot(file %in% c("candidates_2020_events.parquet", "winners_2020_events.parquet"))
+  here::here("data/raj", file)
 }
 
 ## Rajasthan publishes NAMING.md names (reserved_woman_2015, winner_woman_2020,
@@ -405,20 +410,20 @@ read_raj <- function(path) {
 }
 
 read_election_panel <- function(state, file) {
-  path <- election_panel_path(state, file)
-  if (state == "raj") read_raj(path) else read_parquet(path)
+  read_parquet(election_panel_path(state, file))
 }
 
 ## The pooled corpus: state repositories' seats in one schema, with recorded and
 ## name-inferred winner sex in separate columns and the states' seat links.
 pooled_path <- function(file) sibling_path(file, source = "local_elections_exploratory")
+manuscript_pooled_path <- function(file) sibling_path(file, source = "local_elections")
 
 election_panel_path <- function(state, file) {
-  if (state == "raj") raj_product_path(file) else here::here("data", state, file)
+  here::here("data", state, file)
 }
 
 additional_source_path <- function(path) {
-  for (provider in c("local_elections", "local_elections_bihar", "local_elections_delhi")) {
+  for (provider in c("local_elections", "local_elections_delhi")) {
     prefix <- paste0("../", provider, "/")
     if (startsWith(path, prefix)) {
       return(sibling_path(substring(path, nchar(prefix) + 1L), source = provider))

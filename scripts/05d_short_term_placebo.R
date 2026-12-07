@@ -18,9 +18,9 @@ message("=== Combined Placebo Tests ===")
 # Load all panels
 # =============================================================================
 
-raj_05_10 <- read_raj(raj_product_path("raj_05_10.parquet"))
-raj_10_15 <- read_raj(raj_product_path("raj_10_15.parquet"))
-raj_15_20 <- read_raj(raj_product_path("raj_15_20.parquet"))
+raj_05_10 <- read_parquet(election_panel_path("raj", "raj_05_10.parquet"))
+raj_10_15 <- read_parquet(election_panel_path("raj", "raj_10_15.parquet"))
+raj_15_20 <- read_parquet(election_panel_path("raj", "raj_15_20.parquet"))
 
 up_05_10 <- read_parquet(here("data/up/up_05_10.parquet"))
 up_10_15 <- read_parquet(here("data/up/up_10_15.parquet"))
@@ -237,7 +237,7 @@ aer_etable(all_models,
     )
   ),
   keep = c("(Intercept)", "%treat_"),
-  notes = "$^{***}$p$<$0.01; $^{**}$p$<$0.05; $^{*}$p$<$0.1. Placebo test: FUTURE quota status predicting PAST outcomes. Outcome: woman elected in open seat at $t-1$. Treatment: quota status at $t$. Sample restricted to GPs where seat was open in the outcome election. Non-rejection is a limited temporal diagnostic and does not establish random quota assignment. Standard errors clustered by district-samiti (Rajasthan) or district-block (UP).",
+  notes = "$^{***}$p$<$0.01; $^{**}$p$<$0.05; $^{*}$p$<$0.1. Placebo test: FUTURE quota status predicting PAST outcomes. Outcome: woman elected in open seat at $t-1$. Treatment: quota status at $t$. Sample restricted to GPs where seat was open in the outcome election. Standard errors clustered by district-samiti (Rajasthan) or district-block (UP).",
   dict = dict_placebo
 )
 

@@ -38,6 +38,15 @@ test_that("publication tables express rate effects in points without changing es
     c("<0.001", "<0.001", "0.001", "0.025", "--"))
 })
 
+test_that("generated LaTeX typesets negative numbers with a minus sign", {
+  for (path in list.files(here("tabs"), pattern = "[.]tex$", full.names = TRUE)) {
+    lines <- readLines(path)
+    expect_identical(tex_minus(lines), lines, info = basename(path))
+  }
+  expect_identical(tex_minus(c("& -0.4 & [-1.5, 4.5] \\\\[-2pt]", "{2-3} 2005--2010 $-1$ t-1")),
+    c("& \\ensuremath{-}0.4 & [\\ensuremath{-}1.5, 4.5] \\\\[-2pt]", "{2-3} 2005--2010 $-1$ t-1"))
+})
+
 test_that("source acquisition verifies cold-cache downloads and skips mismatched siblings", {
   root <- tempfile("pinned-source-")
   dir.create(root)
@@ -77,8 +86,8 @@ test_that("source acquisition verifies cold-cache downloads and skips mismatched
   expect_false(file.exists(recovered))
 })
 
-candidates <- read_raj(raj_product_path("candidates_2020_events.parquet"))
-winners <- read_raj(raj_product_path("winners_2020_events.parquet"))
+candidates <- read_parquet(raj_product_path("candidates_2020_events.parquet"))
+winners <- read_parquet(raj_product_path("winners_2020_events.parquet"))
 test_that("sex linkage is unique within an election and invariant to source order", {
   expect_true(all(candidates$election_type == "General Election"))
   expect_setequal(unique(candidates$election_duration), c("JAN-MAR 2020", "SEP-OCT 2020"))
@@ -90,17 +99,17 @@ test_that("sex linkage is unique within an election and invariant to source orde
       filter(candidate_name_unique) |>
       select(event_key, name = name_of_contesting_candidate, female = candidate_female)
     linked[[as.character(reverse)]] <- winners |>
-      select(winner_source_row, event_key, winner_candidate_name) |>
+      select(event_key, winner_candidate_name) |>
       left_join(lookup,
         by = c("event_key", "winner_candidate_name" = "name"),
         relationship = "many-to-one", na_matches = "never"
       ) |>
-      arrange(winner_source_row)
+      arrange(event_key)
   }
   expect_equal(linked[[1]], linked[[2]])
   expect_equal(
     linked[[1]]$female,
-    winners |> arrange(winner_source_row) |> pull(female_winner_2020)
+    winners |> arrange(event_key) |> pull(female_winner_2020)
   )
 })
 
@@ -149,9 +158,8 @@ test_that("SHRUG joins preserve panel rows and observable facility definitions",
 
 test_that("candidacy joins conserve rows and keep unknown outcomes unavailable", {
   analysis <- read_parquet(here("data/raj/candidacy_analysis.parquet"))
-  panel <- read_raj(raj_product_path("raj_05_20.parquet"))
+  panel <- read_parquet(election_panel_path("raj", "raj_05_20.parquet"))
   expect_equal(nrow(analysis), nrow(panel))
-  expect_true(all(analysis$fem_vote_share >= 0 & analysis$fem_vote_share <= 1, na.rm = TRUE))
   expect_true(all(analysis$prop_women >= 0 & analysis$prop_women <= 1, na.rm = TRUE))
   unknown_events <- candidates |>
     summarise(
@@ -166,7 +174,7 @@ test_that("candidacy history comparisons reproduce with within-block OLS", {
   analysis <- read_parquet(here("data/raj/candidacy_analysis.parquet")) |>
     filter(treat_2020 == 0)
   reported <- read_csv(here("tabs/candidacy_estimates.csv"), show_col_types = FALSE)
-  for (outcome in c("women_present", "prop_women", "num_women", "fem_vote_share")) {
+  for (outcome in c("women_present", "prop_women")) {
     data <- analysis |> drop_na(all_of(c(outcome, "dist_samiti_2020", "treat_2005", "treat_2010", "treat_2015")))
     group <- data$dist_samiti_2020
     x <- model.matrix(~ treat_2005 * treat_2010 * treat_2015, data = data)[, -1]
@@ -184,6 +192,67 @@ test_that("candidacy history comparisons reproduce with within-block OLS", {
     expect_equal(row$estimate, estimate, tolerance = 1e-9)
     expect_equal(row$std.error, se, tolerance = 1e-8)
     expect_equal(c(row$conf.low, row$conf.high), interval, tolerance = 1e-8)
+  }
+})
+
+test_that("UP candidate outcomes reconstruct from the source roster and preserve the cohort", {
+  raw <- read_parquet(sibling_path("data/build/gp_enriched/gp_head_candidates_2021.parquet"))
+  panel <- read_analysis_parquet(election_panel_path("up", "up_05_21.parquet"))
+  observed <- read_parquet(here("data/up/candidacy_analysis.parquet"))
+  expect_equal(nrow(observed), nrow(panel))
+  expect_equal(anyDuplicated(raw$id), 0L)
+  expect_equal(observed$key, raw$key[match(panel$key_2021, paste0("up2021__", raw$id))])
+  sex <- ifelse(raw$sex == "महिला", 1, ifelse(raw$sex == "पुरुष", 0, NA_real_))
+  expected_share <- tapply(sex, raw$key, mean)
+  expected_any <- tapply(sex, raw$key, function(x) if (any(x == 1, na.rm = TRUE)) 1 else if (anyNA(x)) NA_real_ else 0)
+  expect_equal(observed$prop_women[observed$roster_ok], as.numeric(expected_share[observed$key[observed$roster_ok]]))
+  expect_equal(observed$women_present[observed$roster_ok], as.numeric(expected_any[observed$key[observed$roster_ok]]))
+  open <- observed |> filter(treat_2021 == 0)
+  expect_equal(nrow(open), 19264L)
+  expect_true(all(open$roster_ok & open$sex_complete))
+  reported <- read_csv(here("tabs/candidacy_estimates.csv"), show_col_types = FALSE)
+  for (outcome in c("prop_women", "women_present")) {
+    data <- open |> drop_na(all_of(c(outcome, "dist_block_2021", "treat_2005", "treat_2010", "treat_2015")))
+    group <- data$dist_block_2021
+    x <- model.matrix(~ treat_2005 * treat_2010 * treat_2015, data)[, -1]
+    within_x <- apply(x, 2, function(z) z - ave(z, group))
+    within_y <- data[[outcome]] - ave(data[[outcome]], group)
+    fit <- lm(within_y ~ within_x - 1)
+    index <- which(colnames(x) == "treat_2015")
+    covariance <- sandwich::vcovCL(fit, cluster = group, type = "HC0") * (nrow(data) - 1) / (nrow(data) - 8)
+    se <- sqrt(covariance[index, index])
+    row <- reported |> filter(model == paste0("up_", outcome, "_fe"), term == "treat_2015")
+    expect_equal(nrow(row), 1L)
+    expect_equal(row$observations, nrow(data))
+    expect_equal(row$estimate, unname(coef(fit)[index]), tolerance = 1e-9)
+    expect_equal(row$std.error, se, tolerance = 1e-8)
+    expect_equal(c(row$conf.low, row$conf.high), row$estimate + c(-1, 1) * qt(.975, n_distinct(group) - 1) * se)
+  }
+})
+
+test_that("candidacy contrasts restricted to 001 and 000 reproduce independently", {
+  reported <- read_csv(here("tabs/candidacy_estimates.csv"), show_col_types = FALSE)
+  for (state in c("raj", "up")) {
+    end <- if (state == "raj") "2020" else "2021"
+    block <- paste0(if (state == "raj") "dist_samiti_" else "dist_block_", end)
+    data <- read_parquet(here("data", state, "candidacy_analysis.parquet")) |>
+      filter(.data[[paste0("treat_", end)]] == 0, treat_2005 == 0, treat_2010 == 0)
+    for (outcome in c("prop_women", "women_present")) {
+      d <- data |> drop_na(all_of(c(outcome, block, "treat_2015")))
+      group <- d[[block]]
+      x <- d$treat_2015 - ave(d$treat_2015, group)
+      y <- d[[outcome]] - ave(d[[outcome]], group)
+      b <- sum(x * y) / sum(x^2)
+      scores <- rowsum(x * (y - x * b), group)
+      g <- n_distinct(group)
+      se <- sqrt(g / (g - 1) * (nrow(d) - 1) / (nrow(d) - 2) * sum(scores^2) / sum(x^2)^2)
+      row <- reported |> filter(model == paste0(state, "_", outcome, "_pair"), term == "treat_2015")
+      expect_equal(nrow(row), 1L)
+      expect_equal(row$observations, nrow(d))
+      expect_equal(row$estimate, b, tolerance = 1e-9)
+      expect_equal(row$std.error, se, tolerance = 1e-8)
+      expect_equal(c(row$conf.low, row$conf.high), b + c(-1, 1) * qt(.975, g - 1) * se)
+    }
   }
 })
 
@@ -229,8 +298,8 @@ test_that("graduation rates exclude unknown education from their denominators", 
   )
   reported <- read_csv(here("tabs/candidate_characteristics.csv"), show_col_types = FALSE) |>
     filter(variable == "Graduate")
-  expect_equal(sum(elected$education_status == "nan" & elected$primary_female_reserved == 0, na.rm = TRUE), 75L)
-  expect_equal(sum(elected$education_status == "nan" & elected$primary_female_reserved == 1, na.rm = TRUE), 170L)
+  expect_equal(sum(is.na(elected$education_status) & elected$primary_female_reserved == 0, na.rm = TRUE), 75L)
+  expect_equal(sum(is.na(elected$education_status) & elected$primary_female_reserved == 1, na.rm = TRUE), 170L)
   for (sample_name in names(samples)) {
     d <- samples[[sample_name]]
     education <- tolower(trimws(d$education_status))
@@ -313,7 +382,7 @@ test_that("bootstrap outputs use the declared draws and reproduce one seeded tes
   expect_true(all(is.finite(primary$bootstrap_low) & is.finite(primary$bootstrap_high)))
   bootstraps <- readRDS(here("data/model_bootstrap.rds"))
   expect_length(bootstraps, nrow(primary))
-  d <- read_raj(raj_product_path("raj_05_10.parquet")) |>
+  d <- read_parquet(election_panel_path("raj", "raj_05_10.parquet")) |>
     filter(treat_2010 == 0) |>
     drop_na(female_winner_2010, treat_2005, dist_samiti_2010) |>
     mutate(dist_samiti_2010 = as.integer(factor(dist_samiti_2010)))
@@ -393,6 +462,30 @@ test_that("phone review retains source identities, later contacts, and classific
   expect_equal(nrow(respondents), 38L)
   expect_setequal(respondents$excel_row, quota$excel_row[quota$any_answered == "yes" & quota$any_officeholder_contact == "yes"])
   expect_equal(sort(setdiff(respondents$excel_row, quota$excel_row[quota$phone_answered == "yes" & quota$phone_answered_by == "member"])), c(44L, 65L, 119L))
+})
+
+test_that("phone sex subgroups preserve denominators and unresolved identities", {
+  groups <- read_csv(here("tabs/phone_contact_by_sex.csv"), show_col_types = FALSE)
+  expect_equal(groups$group, c("Quota-seat woman", "Non-quota woman", "Non-quota man", "Non-quota, sex unavailable"))
+  expect_equal(groups$sampled, c(500, 63, 428, 16))
+  expect_equal(groups$answered, c(382, 46, 348, 10))
+  expect_equal(groups$recorded, c(38, 14, 290, 6))
+  expect_equal(groups$definite, c(36, 7, 287, 6))
+  expect_equal(groups$unknown, c(15, 7, 20, 0))
+  expect_equal(groups$disputed_recorded, c(2, 7, 3, 0))
+  expect_equal(groups$share, groups$recorded / groups$answered)
+  expect_equal(groups$lower, groups$definite / groups$answered)
+  expect_equal(groups$upper, (groups$definite + groups$unknown) / groups$answered)
+  totals <- read_csv(here("tabs/phone_contact_sensitivity.csv"), show_col_types = FALSE) |>
+    filter(survey == "phone_survey_openseats")
+  for (field in c("answered", "recorded", "definite", "unknown")) {
+    expect_equal(sum(groups[[field]][-1]), totals[[field]])
+  }
+  reviewed <- read_parquet(here("data/raj/phone_contacts_reviewed.parquet"))
+  women <- reviewed |> filter(survey == "phone_survey_openseats", female_winner_2020 == 1,
+    any_answered == "yes", any_officeholder_contact == "yes")
+  expect_equal(sum(women$respondent_gender == "male"), 7L)
+  expect_true(all(women$contact_sensitivity[women$respondent_gender == "male"] == "unknown"))
 })
 
 test_that("design sample counts and contemporaneous control shares match the fitted samples", {

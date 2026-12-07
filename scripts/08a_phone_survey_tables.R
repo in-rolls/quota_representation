@@ -42,7 +42,7 @@ stopifnot(nrow(urban) == 248, !anyNA(urban$treat_status),
 
 # Only unique election-phase/district/samiti/winner records identify a rural seat.
 lookup_columns <- c("election_type", "election_duration", "district", "panchayat_samiti", "winner_candidate_name")
-winner_lookup <- read_raj(raj_product_path("winners_2020_events.parquet")) |>
+winner_lookup <- read_parquet(raj_product_path("winners_2020_events.parquet")) |>
   mutate(across(all_of(lookup_columns), ~ str_to_lower(str_squish(.x)))) |>
   add_count(across(all_of(lookup_columns)), name = "survey_key_records") |>
   filter(survey_key_records == 1, winner_key_unique, gp_event_unique) |>
@@ -54,7 +54,7 @@ link_winners <- function(survey) {
   stopifnot(nrow(linked) == nrow(survey))
   linked
 }
-quota_lookup <- read_raj(raj_product_path("winners_2020_events.parquet")) |>
+quota_lookup <- read_parquet(raj_product_path("winners_2020_events.parquet")) |>
   mutate(survey_key = str_to_lower(str_squish(paste0(
     district, panchayat_samiti, name_of_gram_panchyat, winner_candidate_name
   )))) |>
@@ -225,6 +225,31 @@ open_linkage_counts <- open_linked |>
       respondent_gender == "male", na.rm = TRUE), .by = female_winner_2020
   )
 write_csv(open_linkage_counts, here("tabs/open_seat_phone_linkage.csv"))
+phone_by_sex <- reviewed |>
+  filter(survey %in% c("phone_survey", "phone_survey_openseats")) |>
+  mutate(group = case_when(
+    survey == "phone_survey" ~ "Quota-seat woman",
+    female_winner_2020 == 1 ~ "Non-quota woman",
+    female_winner_2020 == 0 ~ "Non-quota man",
+    TRUE ~ "Non-quota, sex unavailable"
+  )) |>
+  summarise(
+    sampled = n(), answered = sum(any_answered == "yes"),
+    recorded = sum(any_answered == "yes" & any_officeholder_contact == "yes"),
+    definite = sum(any_answered == "yes" & contact_sensitivity == "yes"),
+    unknown = sum(any_answered == "yes" & contact_sensitivity == "unknown"),
+    disputed_recorded = sum(any_answered == "yes" & any_officeholder_contact == "yes" & identity_disputed),
+    .by = group
+  ) |>
+  arrange(match(group, c("Quota-seat woman", "Non-quota woman", "Non-quota man", "Non-quota, sex unavailable"))) |>
+  mutate(share = recorded / answered, lower = definite / answered, upper = (definite + unknown) / answered)
+write_csv(phone_by_sex, here("tabs/phone_contact_by_sex.csv"))
+phone_by_sex |>
+  transmute(Officeholder = group, Sampled = sampled, Answered = answered,
+    `Contact: N (\\%)` = sprintf("%d (%.1f)", recorded, 100 * share),
+    `Range (\\%)` = sprintf("[%.1f, %.1f]", 100 * lower, 100 * upper)) |>
+  kbl(format = "latex", booktabs = TRUE, escape = FALSE, align = c("l", "r", "r", "r", "r")) |>
+  save_kable(here("tabs/phone_contact_by_sex.tex"))
 write_parquet(open_linked |> select(
   survey_row, female_winner_2020, phone_answered = any_answered,
   phone_answered_by, respondent_gender, any_officeholder_contact, contact_sensitivity

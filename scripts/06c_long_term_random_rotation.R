@@ -75,15 +75,14 @@ aer_etable(models,
   notes = paste(
     "Outcome and full treatment-history specification match the main 2020/2021 analysis.",
     "Districts must have p > 0.05 in both 2005-2010 and 2010-2015 descriptive independence tests.",
-    "Requiring all three transitions leaves no UP districts; this is unavailable evidence, not a null estimate.",
-    "Selection on test results does not establish random assignment.",
+    "Requiring all three transitions leaves no UP districts.",
     "Standard errors clustered by district-samiti or district-block; singleton groups retained."
   )
 )
 
 aer_etable(historical_models,
   file = here("tabs/long_term_restricted_2015.tex"),
-  title = "Historical restricted-sample comparison: 2015 outcomes",
+  title = "Historical Restricted-Sample Comparison: 2015 Outcomes",
   label = "tab:long_term_restricted_2015", headers = list(rep(c("Rajasthan 2015", "Uttar Pradesh 2015"), each = 2), rep(c("No FE", "FE"), 2)),
   dict = c(DICT_RAJ, DICT_UP), keep = "%treat_",
   notes = paste(

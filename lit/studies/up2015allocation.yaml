@@ -1,0 +1,9 @@
+key: up2015allocation
+pdf: up_2015_allocation_order.pdf
+pdf_version: Official four-page order dated 16 September 2015
+source_url: https://panchayatiraj.up.nic.in/pblc_pg/DocFileForms/GOFile.ashx?download=1&id=336
+checks:
+  - claim: UP reset reservation allocations for GP heads in 2015 after delimitation
+    status: confirmed
+    source: PDF page 2, paragraphs 3 and 4
+    note: Paragraph 3 explicitly covers pradhan offices and both caste and women's reservation; paragraph 4 applies the fresh allocation to 2015 without taking previous allocations into account. The population-ranking details are separately sourced to Chaturvedi, Das, and Mahajan (2025), page 760.

@@ -193,11 +193,12 @@ test_that("West Bengal saved estimates and missing-outcome bounds rederive", {
 
 test_that("comparison plot selects six main estimates without counting sensitivities twice", {
   plotted <- read_csv("tabs/additional_persistence_comparison.csv", show_col_types = FALSE)
-  expect_equal(nrow(plotted), 12L)
+  expect_equal(nrow(plotted), 13L)
   expect_equal(anyDuplicated(plotted[c("setting", "period")]), 0L)
   expect_equal(sum(plotted$evidence == "Main paper: election winners"), 6L)
   expect_equal(sum(plotted$evidence == "Urban election winners"), 5L)
   expect_equal(sum(plotted$evidence == "Two-term quota regime"), 1L)
+  expect_equal(sum(plotted$evidence == "Additional GP-head comparison"), 1L)
   expect_true(all(plotted$conf_low < plotted$estimate & plotted$conf_high > plotted$estimate))
   source <- read_csv("tabs/model_inference.csv", show_col_types = FALSE) |>
     filter(sample == "full", fixed_effects, variance == "cluster", grepl("^treat_", contrast))
@@ -207,12 +208,54 @@ test_that("comparison plot selects six main estimates without counting sensitivi
   expect_equal(existing$conf_high, source$bootstrap_high)
 })
 
+test_that("Tamil Nadu preserves recorded outcomes and rederives the within-union comparison", {
+  panel <- arrow::read_parquet("data/tn/tn_11_later.parquet")
+  expect_equal(anyDuplicated(panel$gp_id), 0L)
+  source <- pooled_heads("tamil_nadu", extras = "winner_woman")
+  earlier <- match(panel$row_id_2011, source$row_id)
+  later <- match(panel$row_id_later, source$row_id)
+  expect_false(anyNA(earlier))
+  expect_false(anyNA(later))
+  expect_equal(panel$treat_2011, source$reserved_woman[earlier])
+  expect_equal(panel$treat_later, source$reserved_woman[later])
+  expect_equal(panel$female_winner_later, as.numeric(source$winner_woman[later]))
+  d <- panel |> filter(treat_later == 0, !is.na(female_winner_later))
+  expect_equal(sum(panel$treat_later == 0), 6109L)
+  expect_equal(sum(panel$treat_later == 0 & is.na(panel$female_winner_later)), 1L)
+  expect_true(all(d$female_winner_later %in% 0:1))
+  expect_equal(as.numeric(table(d$treat_2011)), c(2010, 4098))
+  expect_equal(as.numeric(tapply(d$female_winner_later, d$treat_2011, sum)), c(263, 586))
+  expect_equal(as.numeric(table(d$later_year)), c(4742, 1366))
+  x <- d$treat_2011 - ave(d$treat_2011, d$dist_block_later)
+  y <- d$female_winner_later - ave(d$female_winner_later, d$dist_block_later)
+  estimate <- sum(x * y) / sum(x^2)
+  residual <- y - estimate * x
+  scores <- rowsum(x * residual, d$dist_block_later)
+  g <- nrow(scores)
+  n <- nrow(d)
+  variance <- sum(scores^2) / sum(x^2)^2 * g / (g - 1) * (n - 1) / (n - 2)
+  inference <- read_csv("tabs/tamil_nadu_inference.csv", show_col_types = FALSE)
+  row <- inference |> filter(specification == "Block FE", variance == "cluster")
+  expect_equal(row$estimate, estimate, tolerance = 1e-12)
+  expect_equal(row$standard_error, sqrt(variance), tolerance = 1e-10)
+  expect_equal(row$clusters, g)
+  shown <- read_csv("tabs/additional_all_estimates.csv", show_col_types = FALSE) |>
+    filter(setting == "Tamil Nadu")
+  expect_equal(shown$estimate, row$estimate)
+  expect_equal(shown$conf_low, row$bootstrap_low)
+  expect_equal(shown$conf_high, row$bootstrap_high)
+  expect_equal(shown$n, n)
+  expect_false("Tamil Nadu" %in% read_csv("tabs/additional_meta_inputs.csv", show_col_types = FALSE)$setting)
+})
+
 
 test_that("Bihar preserves known outcomes and admits only documented recoveries", {
   d <- read_csv("data/additional_evidence/bihar_2011_2016.csv", show_col_types = FALSE)
-  expect_equal(nrow(d), 3342L)
-  expect_equal(anyDuplicated(d$record_id_2011), 0L)
-  expect_equal(d$female[!is.na(d$source_female)], d$source_female[!is.na(d$source_female)])
+  expect_equal(nrow(d), 3272L)
+  expect_equal(anyDuplicated(d$from_row_id), 0L)
+  expect_equal(anyDuplicated(d$row_id), 0L)
+  expect_false(anyNA(d$current_quota))
+  expect_equal(d$outcome_source == "Missing", is.na(d$female))
   eligible <- d |> filter(prior_quota %in% 0:1, current_quota == 0)
   observed <- eligible |> filter(!is.na(female))
   expect_equal(nrow(eligible), 1310L)
@@ -222,13 +265,50 @@ test_that("Bihar preserves known outcomes and admits only documented recoveries"
   expect_equal(sum(eligible$outcome_source == "Reviewed vote dominance"), 5L)
   expect_equal(sum(eligible$outcome_source == "Official winner list"), 1L)
   expect_equal(sum(is.na(eligible$female)), 15L)
-  expect_false(any(observed$tied %in% TRUE))
+  expect_false(any(observed$winner_basis %in% "lot"))
   primary <- read_csv("tabs/additional_bihar_persistence.csv", show_col_types = FALSE) |>
     filter(specification == "Unadjusted")
   expect_equal(primary$estimate, 128 / 768 - 72 / 527, tolerance = 1e-12)
   bounds <- read_csv("tabs/additional_bihar_bounds.csv", show_col_types = FALSE)
   expect_equal(bounds$low, 128 / 776 - 79 / 534, tolerance = 1e-12)
   expect_equal(bounds$high, 136 / 776 - 72 / 534, tolerance = 1e-12)
+})
+
+test_that("Bihar 2006 roster comparison rederives from its records", {
+  d <- read_csv("data/additional_evidence/bihar_2006_2016.csv", show_col_types = FALSE)
+  expect_equal(nrow(d), 7578L)
+  expect_equal(anyDuplicated(d$from_row_id), 0L)
+  expect_equal(anyDuplicated(d$row_id), 0L)
+  expect_equal(anyDuplicated(d[c("district_code", "block_code", "unit_code")]), 0L)
+  # The printed 2011 label, where one exists, is the roster's 2006 status.
+  both <- d |> filter(!is.na(printed_quota))
+  expect_equal(nrow(both), 2160L)
+  expect_equal(sum(both$prior_quota == both$printed_quota), 2117L)
+  eligible <- d |> filter(current_quota == 0)
+  observed <- eligible |> filter(!is.na(female))
+  expect_equal(nrow(eligible), 4299L)
+  expect_equal(as.numeric(table(observed$prior_quota)), c(1935, 2298))
+  expect_equal(as.numeric(tapply(observed$female, observed$prior_quota, sum)), c(264, 400))
+  results <- read_csv("tabs/additional_bihar_roster_persistence.csv", show_col_types = FALSE)
+  row <- results |> filter(specification == "Unadjusted")
+  expect_equal(row$estimate, 400 / 2298 - 264 / 1935, tolerance = 1e-12)
+  # Cluster covariance from cluster score sums, independently of sandwich.
+  x <- cbind(1, observed$prior_quota)
+  residual <- observed$female - x %*% solve(crossprod(x), crossprod(x, observed$female))
+  scores <- rowsum(x * drop(residual), observed$cluster)
+  g <- nrow(scores)
+  n <- nrow(x)
+  covariance <- solve(crossprod(x)) %*% crossprod(scores) %*% solve(crossprod(x)) *
+    g / (g - 1) * (n - 1) / (n - 2)
+  expect_equal(row$clusters, g)
+  expect_equal(row$standard_error, sqrt(covariance[2, 2]), tolerance = 1e-10)
+  # Both comparisons read the same 2016 offices.
+  primary <- read_csv("data/additional_evidence/bihar_2011_2016.csv", show_col_types = FALSE)
+  shared <- inner_join(d, primary, by = "row_id", suffix = c("", "_printed"))
+  expect_equal(nrow(shared), 3131L)
+  expect_equal(shared$printed_quota, shared$prior_quota_printed)
+  expect_equal(shared$female, shared$female_printed)
+  expect_equal(shared$current_quota, shared$current_quota_printed)
 })
 
 test_that("Bihar cluster covariance rederives from cluster score sums", {
@@ -279,9 +359,9 @@ test_that("published West Bengal results remain distinct from the survey reanaly
 
 test_that("the synthesis overview retains all distinct primary contrasts", {
   all <- read_csv("tabs/additional_all_estimates.csv", show_col_types = FALSE)
-  expect_equal(nrow(all), 26L)
+  expect_equal(nrow(all), 27L)
   expect_equal(anyDuplicated(all$label), 0L)
-  expect_equal(as.numeric(table(all$panel)), c(12, 14))
+  expect_equal(as.numeric(table(all$panel)), c(12, 15))
   urban <- all |> filter(setting == "UP urban")
   urban_source <- read_csv("tabs/up_urban_estimates.csv", show_col_types = FALSE) |>
     filter(specification == "All linked heads")
@@ -349,6 +429,9 @@ test_that("REML and modified Knapp-Hartung rederive without the meta-analysis pa
   bihar <- read_csv("tabs/additional_bihar_persistence.csv", show_col_types = FALSE) |>
     filter(specification == "Unadjusted") |>
     transmute(setting = "Bihar", period = "2011--2016", estimate, standard_error)
+  tamil_nadu <- read_csv("tabs/tamil_nadu_inference.csv", show_col_types = FALSE) |>
+    filter(specification == "Block FE", variance == "cluster") |>
+    transmute(setting = "Tamil Nadu", period = "2011--2019/2021", estimate, standard_error)
   for (i in seq_len(nrow(results))) {
     label <- results$specification[i]
     d <- inputs
@@ -361,8 +444,14 @@ test_that("REML and modified Knapp-Hartung rederive without the meta-analysis pa
         if (!is.na(k)) d$standard_error[j] <- corrected$se[k]
       }
     }
+    if (label == "Exclude Rajasthan's 2015 outcome") {
+      d <- filter(d, !(setting == "Rajasthan" & period == "2010--2015"))
+      expect_equal(nrow(d), 12L)
+      expect_setequal(d$period[d$setting == "Rajasthan"], c("2005--2010", "2015--2020"))
+    }
     if (startsWith(label, "Omit ")) d <- filter(d, setting != sub("Omit ", "", label))
     if (startsWith(label, "Include Bihar")) d <- bind_rows(d, bihar)
+    if (startsWith(label, "Include Tamil Nadu")) d <- bind_rows(d, tamil_nadu)
     if (startsWith(label, "Earliest")) {
       d <- d |>
         group_by(setting) |>
@@ -492,7 +581,7 @@ test_that("alternative pooling preserves samples and accounts for estimated depe
 
 test_that("harmonized sample counts preserve missing outcomes", {
   samples <- read_csv("tabs/additional_samples.csv", show_col_types = FALSE)
-  expect_equal(nrow(samples), 16L)
+  expect_equal(nrow(samples), 18L)
   urban <- samples |> filter(setting == "UP urban 2012--2017") |> arrange(prior_quota)
   source <- read_csv("tabs/up_urban_estimates.csv", show_col_types = FALSE) |>
     filter(specification == "All linked heads")
@@ -511,8 +600,8 @@ test_that("joint missing-outcome analysis includes all binary completions", {
   expect_equal(nrow(completed), 4L)
   expect_equal(anyDuplicated(completed$completion), 0L)
   expect_true(all(completed$urban_settings == 4L & completed$rural_settings == 3L))
-  expect_equal(range(completed$estimate), c(-.0421205854, -.0080245276), tolerance = 1e-7)
-  expect_equal(range(completed$p_value), c(.2654122173, .8435744490), tolerance = 1e-7)
+  expect_equal(range(completed$estimate), c(-.0427385825, -.0088322804), tolerance = 1e-7)
+  expect_equal(range(completed$p_value), c(.2614939637, .8292117376), tolerance = 1e-7)
   expect_true(all(completed$conf_low < 0 & completed$conf_high > 0))
   observed <- read_csv("tabs/additional_urban_missing_outcomes.csv", show_col_types = FALSE) |>
     filter(setting == "Bengaluru 2010--2015")

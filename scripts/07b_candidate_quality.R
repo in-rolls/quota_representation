@@ -5,7 +5,7 @@ library(here)
 library(kableExtra)
 source(here("scripts/00_config.R"))
 
-candidates <- read_raj(raj_product_path("candidates_2020_events.parquet")) |>
+candidates <- read_parquet(raj_product_path("candidates_2020_events.parquet")) |>
   filter(candidate_key_unique, gp_event_unique) |>
   mutate(
     treat = primary_female_reserved,
@@ -23,7 +23,7 @@ candidates <- read_raj(raj_product_path("candidates_2020_events.parquet")) |>
     assets = as.numeric(total_value_of_capital_assets),
     log_assets = log1p(psych::winsor(assets, trim = 0.1, na.rm = TRUE))
   )
-winner_keys <- read_raj(raj_product_path("winners_2020_events.parquet")) |>
+winner_keys <- read_parquet(raj_product_path("winners_2020_events.parquet")) |>
   filter(winner_key_unique, gp_event_unique) |>
   select(event_key, name_of_contesting_candidate = winner_candidate_name)
 winners <- candidates |>
@@ -81,7 +81,7 @@ for (women_only in c(FALSE, TRUE)) {
   displayed |>
     kbl(
       format = "latex", booktabs = TRUE, digits = 2,
-      caption = if (women_only) "Candidate Characteristics Among Women: Quota vs. Open Seats" else "Candidate Characteristics: Quota vs. Open Seats (Rajasthan 2020)",
+      caption = if (women_only) "Candidate Characteristics among Women: Quota vs. Open Seats" else "Candidate Characteristics: Quota vs. Open Seats (Rajasthan 2020)",
       label = if (women_only) "candidate_women" else "main_cand_char",
       col.names = c("Characteristic", rep(c("Open", "Quota", "Difference"), 2))
     ) |>
@@ -96,8 +96,7 @@ for (women_only in c(FALSE, TRUE)) {
         "Graduation and unemployment are percentages; their differences are percentage points. Other rows use their stated units.",
         "Graduation rates exclude records with missing education.",
         "Age means exclude recorded ages outside 21--110 years; other outcomes retain those records.",
-        "Assets winsorized at the 10th and 90th percentiles of the candidate sample before taking logs.",
-        "These comparisons do not identify a causal effect on candidate quality."
+        "Assets winsorized at the 10th and 90th percentiles of the candidate sample before taking logs."
       ),
       threeparttable = TRUE
     ) |>

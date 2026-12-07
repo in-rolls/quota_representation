@@ -17,12 +17,22 @@ for (name in c("estimate", "conf_low", "conf_high", "control_mean")) {
   macro <- c(estimate = "poolEstimate", conf_low = "poolLow", conf_high = "poolHigh", control_mean = "poolControl")[[name]]
   numbers[macro] <- format_number(100 * pool_primary[[name]])
 }
+# The abstract says "about one percentage point" in words; fail if that stops being true.
+stopifnot(round(100 * pool_primary$estimate) == 1)
+numbers["abstractPoolControl"] <- sprintf("%.0f", 100 * pool_primary$control_mean)
 numbers["poolSampleWeighted"] <- format_number(100 * pooled$estimate[pooled$specification == "Analysis-sample weights"])
 leave_election <- pooled |> filter(grepl("^Omit (raj|up)_", specification))
 numbers["poolOmitMin"] <- format_number(100 * min(leave_election$estimate))
 numbers["poolOmitMax"] <- format_number(100 * max(leave_election$estimate))
 numbers["poolRaj"] <- format_number(100 * pooled$estimate[pooled$specification == "Omit Uttar Pradesh"])
 numbers["poolUp"] <- format_number(100 * pooled$estimate[pooled$specification == "Omit Rajasthan"])
+pool_no_raj_fifteen <- pooled |> filter(specification == "Omit raj_10_15")
+stopifnot(nrow(pool_no_raj_fifteen) == 1L)
+for (name in c("estimate", "conf_low", "conf_high")) {
+  macro <- c(estimate = "poolNoRajFifteen", conf_low = "poolNoRajFifteenLow",
+    conf_high = "poolNoRajFifteenHigh")[[name]]
+  numbers[macro] <- format_number(100 * pool_no_raj_fifteen[[name]])
+}
 linked_gp_counts <- c(raj = 0L, up = 0L)
 for (state in names(linked_gp_counts)) {
   period <- if (state == "raj") "05_20" else "05_21"
@@ -158,16 +168,45 @@ for (i in c(2L, 4L)) {
 }
 
 candidacy <- read_csv(here("tabs/candidacy_estimates.csv"), show_col_types = FALSE)
-candidate_prefix <- c(women_present = "candAny", prop_women = "candShare",
-  num_women = "candCount", fem_vote_share = "candVotes")
+candidate_prefix <- c(women_present = "candAny", prop_women = "candShare")
 for (outcome in names(candidate_prefix)) {
   row <- candidacy |> filter(model == paste0(outcome, "_fe"), term == "treat_2015")
   stopifnot(nrow(row) == 1L)
-  factor <- if (outcome == "num_women") 1 else 100
   prefix <- candidate_prefix[[outcome]]
-  numbers[prefix] <- format_number(factor * row$estimate)
-  numbers[paste0(prefix, "Low")] <- format_number(factor * row$conf.low)
-  numbers[paste0(prefix, "High")] <- format_number(factor * row$conf.high)
+  numbers[prefix] <- format_number(100 * row$estimate)
+  numbers[paste0(prefix, "Low")] <- format_number(100 * row$conf.low)
+  numbers[paste0(prefix, "High")] <- format_number(100 * row$conf.high)
+}
+
+
+for (outcome in c("prop_women", "women_present")) {
+  row <- candidacy |> filter(model == paste0("up_", outcome, "_fe"), term == "treat_2015")
+  stopifnot(nrow(row) == 1L)
+  prefix <- if (outcome == "prop_women") "candUpShare" else "candUpAny"
+  numbers[prefix] <- format_number(100 * row$estimate)
+  numbers[paste0(prefix, "Low")] <- format_number(100 * row$conf.low)
+  numbers[paste0(prefix, "High")] <- format_number(100 * row$conf.high)
+}
+for (state in c("raj", "up")) {
+  for (outcome in c("prop_women", "women_present")) {
+    row <- candidacy |> filter(model == paste0(state, "_", outcome, "_pair"), term == "treat_2015")
+    stopifnot(nrow(row) == 1L)
+    prefix <- paste0("candPair", if (state == "raj") "Raj" else "Up", if (outcome == "prop_women") "Share" else "Any")
+    numbers[prefix] <- format_number(100 * row$estimate)
+    numbers[paste0(prefix, "Low")] <- format_number(100 * row$conf.low)
+    numbers[paste0(prefix, "High")] <- format_number(100 * row$conf.high)
+  }
+}
+pairs <- read_csv(here("tabs/history_pair_contrasts.csv"), show_col_types = FALSE)
+for (state in c("raj", "up")) {
+  for (sample in c("full", "restricted")) {
+    row <- pairs |> filter(.data$state == .env$state, .data$sample == .env$sample, contrast == "111-001")
+    stopifnot(nrow(row) == 1L)
+    prefix <- paste0("pair", if (state == "raj") "Raj" else "Up", if (sample == "full") "Full" else "Restricted")
+    numbers[prefix] <- format_number(100 * row$estimate)
+    numbers[paste0(prefix, "Low")] <- format_number(100 * row$bootstrap_low)
+    numbers[paste0(prefix, "High")] <- format_number(100 * row$bootstrap_high)
+  }
 }
 
 quality <- read_csv(here("tabs/candidate_characteristics.csv"), show_col_types = FALSE)
@@ -197,8 +236,20 @@ for (survey in names(phone_prefix)) {
   numbers[paste0(prefix, "Lower")] <- sprintf("%.1f", 100 * contact$lower)
   numbers[paste0(prefix, "Upper")] <- sprintf("%.1f", 100 * contact$upper)
 }
+phone_by_sex <- read_csv(here("tabs/phone_contact_by_sex.csv"), show_col_types = FALSE)
+for (sex in c("Women", "Men")) {
+  group_name <- if (sex == "Women") "Non-quota woman" else "Non-quota man"
+  row <- phone_by_sex |> filter(group == group_name)
+  stopifnot(nrow(row) == 1L)
+  prefix <- paste0("phoneOpen", sex)
+  numbers[paste0(prefix, "Lower")] <- sprintf("%.0f", 100 * row$lower)
+  numbers[paste0(prefix, "Upper")] <- sprintf("%.0f", 100 * row$upper)
+  numbers[paste0(prefix, "Answered")] <- as.character(row$answered)
+  numbers[paste0(prefix, "Recorded")] <- as.character(row$recorded)
+  numbers[paste0(prefix, "Disputed")] <- as.character(row$disputed_recorded)
+}
 rural_contacts <- phone |> filter(survey %in% c("phone_survey", "phone_survey_openseats"), category == "Answered")
-numbers["abstractPhoneN"] <- format(round(sum(rural_contacts$denominator), -3), big.mark = ",", trim = TRUE)
+numbers["abstractPhoneN"] <- format(sum(rural_contacts$denominator), big.mark = ",", trim = TRUE)
 quota <- phone |> filter(survey == "phone_survey")
 answered_n <- quota$n[quota$category == "Answered"]
 male_n <- unique(quota$denominator[quota$section == "Recorded male non-members"])

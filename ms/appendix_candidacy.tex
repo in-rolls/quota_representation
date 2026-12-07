@@ -1,8 +1,14 @@
 \clearpage
-\section{Women's Candidacy and Electoral Support}\label{sec:app_outcomes}
+\section{Women's Candidacy}\label{sec:app_outcomes}
 \suppressfloats[t]
 
-Table~\ref{tab:candidacy_combined} reports candidacy and electoral-support outcomes for Rajasthan GPs open to women and men in 2020. The models include quota assignments in 2005, 2010, and 2015 and all their interactions; even-numbered columns add block fixed effects. The main-text comparison uses these columns to contrast reservation only in 2015 with no reservation in the three observed prior elections. The coefficient on the 2015 assignment identifies that contrast because the two earlier assignments are zero in both histories. Its estimates provide no clear evidence of increased candidacy or electoral support, but the intervals permit meaningful gains. Comparisons involving multiple reserved terms require sums of the relevant coefficients, rather than interpreting individual interaction coefficients as effects of those histories. The vote outcome includes only votes received by women among the winner and runner-up, divided by all valid votes.
+Table~\ref{tab:candidacy_combined} reports candidacy outcomes for Rajasthan GPs open to women and men in 2020 and UP GPs open in 2021. All columns include quota assignments in 2005, 2010, and 2015, their interactions, and outcome-year block fixed effects, with standard errors clustered by block. The main-text comparison contrasts reservation only in 2015 with no reservation in the three observed prior elections. The coefficient on the 2015 assignment identifies that contrast because the two earlier assignments are zero in both histories. Comparisons involving multiple reserved terms require sums of the relevant coefficients.
 
-\input{../tabs/raj_candidacy_combined.tex}
+Rajasthan's estimates provide no clear evidence of increased candidacy, although the intervals permit meaningful gains. UP's estimates indicate increases in both women's share of observed candidates and the probability that any woman appears in the candidate roster. These outcomes show greater entry alongside UP's electoral gains.
+
+For UP, candidate IDs link the panel's 2021 winners to their GP rosters. We require one declared winner consistent with the linked panel and complete candidate names. Women's share requires sex for every observed candidate; ``any woman'' can equal one if at least one woman is observed, but equals zero only when no candidate's sex is missing. All open GPs in the linked history panel pass these checks. UP has no independent contestant total against which to verify roster completeness. Missing candidates could affect both the share and the any-woman outcome, so both describe the observed rosters.
+
+Restricting the regressions to histories 001 and 000, as in Appendix~\ref{sec:app_additional_terms}, gives similar conclusions. UP's estimates are \candPairUpShare{} points for women's share (95\% interval [\candPairUpShareLow{}, \candPairUpShareHigh{}]) and \candPairUpAny{} for any woman ([\candPairUpAnyLow{}, \candPairUpAnyHigh{}]). Rajasthan's corresponding estimates are \candPairRajShare{} ([\candPairRajShareLow{}, \candPairRajShareHigh{}]) and \candPairRajAny{} ([\candPairRajAnyLow{}, \candPairRajAnyHigh{}]).
+
+\input{../tabs/candidacy_combined.tex}
 \FloatBarrier

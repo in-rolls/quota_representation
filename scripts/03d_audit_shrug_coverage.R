@@ -149,29 +149,6 @@ message("\nRandom sample of unmatched GPs (2 per district):")
 print(sample_unmatched, n = 50)
 
 # ============================================================================
-# STEP 7: Compare with Rajasthan for context
-# ============================================================================
-
-message("\n=== Comparison with Rajasthan ===")
-
-raj_shrug <- shrug_lgd %>%
-  filter(tolower(state_name) == "rajasthan")
-
-lgd_raj <- read_csv(raj_path("data/reference/geography/lgd_raj_block_gp.csv"),
-  show_col_types = FALSE
-)
-
-raj_in_shrug <- lgd_raj$gp_code %in% raj_shrug$LGD_code
-raj_coverage <- mean(raj_in_shrug) * 100
-
-message("Rajasthan LGD GPs: ", nrow(lgd_raj))
-message("Rajasthan in SHRUG: ", sum(raj_in_shrug))
-message("Rajasthan coverage: ", round(raj_coverage, 1), "%")
-
-message("\nUP coverage: ", round(coverage_rate, 1), "%")
-message("Gap: ", round(raj_coverage - coverage_rate, 1), "percentage points")
-
-# ============================================================================
 # STEP 8: Generate findings report
 # ============================================================================
 
@@ -181,8 +158,6 @@ findings <- c(
   "## Executive Summary",
   "",
   sprintf("- **UP LGD→SHRUG coverage rate: %.1f%%**", coverage_rate),
-  sprintf("- Rajasthan LGD→SHRUG coverage rate: %.1f%%", raj_coverage),
-  sprintf("- Gap: %.1f percentage points", raj_coverage - coverage_rate),
   "",
   "## Key Finding",
   "",

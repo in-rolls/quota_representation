@@ -13,9 +13,9 @@ test_that("age screening excludes impossible entries and retains boundary ages",
   expect_equal(length(screen_characteristic_age(raw)), length(raw))
 })
 
-candidates <- read_raj(raj_product_path("candidates_2020_events.parquet")) |>
+candidates <- read_parquet(raj_product_path("candidates_2020_events.parquet")) |>
   filter(candidate_key_unique, gp_event_unique)
-winner_ids <- read_raj(raj_product_path("winners_2020_events.parquet")) |>
+winner_ids <- read_parquet(raj_product_path("winners_2020_events.parquet")) |>
   filter(winner_key_unique, gp_event_unique) |>
   select(event_key, name_of_contesting_candidate = winner_candidate_name)
 winners <- candidates |>

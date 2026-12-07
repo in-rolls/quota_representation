@@ -28,8 +28,7 @@ write_precision <- function(rows, name, caption) {
     kableExtra::kable_styling(font_size = 8, latex_options = "scale_down") %>%
     kableExtra::footnote(general = paste(
       "Normal-approximation MDEs use 80% power and two-sided 5% size,",
-      "computed from each fitted model or full-covariance linear contrast.",
-      "They are precision summaries, not evidence of a zero effect or exact bootstrap power."
+      "computed from each fitted model or full-covariance linear contrast."
     ), threeparttable = TRUE)
   writeLines(gsub("[[:blank:]]+\\n", "\n", as.character(tex)), here("tabs", paste0(name, ".tex")))
 }

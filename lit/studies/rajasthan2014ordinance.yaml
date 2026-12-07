@@ -1,0 +1,12 @@
+key: rajasthan2014ordinance
+pdf: rajasthan_panchayati_raj_compilation.pdf
+source: Government of Rajasthan statutory compilation hosted by the Ministry of Panchayati Raj
+checks:
+  - claim: Minimum schooling for sarpanch eligibility
+    status: confirmed
+    source: Ordinance No. 2 of 2014, sections 1-2; PDF pages 105-106
+    note: Promulgated December 20, 2014, effective immediately. Class V in Scheduled Areas; Class VIII elsewhere. Clause (r) requires secondary school for Zila Parishad and Panchayat Samiti members. These clauses do not impose a schooling requirement on ward panches.
+  - claim: Rotation requires exclusion of all previously women-reserved sarpanch offices
+    status: not_established
+    source: Section 16(6), PDF page 12; quota_assignment legal_and_external.json
+    note: The Act prescribes rotation in the prescribed manner. Rule 7(13) concerns wards and constituencies; it cannot automatically be transferred to women's sarpanch reservations under Rule 9(3). Negative transition coefficients do not establish compliance with a legal exclusion rule.
