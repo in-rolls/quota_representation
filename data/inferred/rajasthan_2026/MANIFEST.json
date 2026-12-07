@@ -1,10 +1,11 @@
 {
   "source_repository": "in-rolls/local_elections",
+  "source_release": "v0.9.0",
   "sha256": {
     "master_rajasthan": "ccedaeccad81bc3da2b137e2f7542d059f11c3d51b6b808d08bc09c44b33047e",
     "candidates_rajasthan": "fdcd416c4e7ea24a9f5504e387a91fa692f05ac8f9e7a5b6a359c1a793899381",
     "master_extras": "4d1ce248c796ee2b17929e740c7146def2022dbea94d6a9de38ae25b342c8cc5",
-    "supplemental_seat_links": "e1a4543fc894f51bc4170f50dc673a1c9bbfd02fc6f6b20f20b7ca808df110cc"
+    "supplemental_seat_links": "8ba99c0b2683b76e7ec6f5ecede9120211c3f54271630fff2145a406fd35db25"
   },
   "training_open_candidates": 36242,
   "validated_open_winners": 5725,
@@ -14,7 +15,7 @@
   "validation_observed_share": 0.13065502183406114,
   "rows_2020": 11300,
   "rows_2026": 14199,
-  "matched": 3793,
+  "matched": 4088,
   "scorable": 14199,
   "reserved_2026_mean_score": 0.8101720108020527
 }

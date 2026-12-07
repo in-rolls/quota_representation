@@ -21,8 +21,8 @@
 # are the 2007 council and its 2013 rows the 2012 council, sex as the authors
 # coded it. 2007 caste categories are not in it, so the 2007 treatment is a
 # women's seat of any caste. The 2012 categories come from local_elections'
-# ulb_ward_2012, which agrees with the deposit's 2012 flag on 226 of 227 wards.
-# Mumbai rotates: 75 of the 76 wards reserved in 2007 are open in 2012, so the
+# ulb_ward_2012.
+# Mumbai rotates: all 76 wards reserved in 2007 are open in 2012, so the
 # 37 wards open in both years were chosen by the rotation, not by a draw. The
 # 2002 categories, which probably decided that choice, are not held.
 #
@@ -110,7 +110,7 @@ stopifnot(nrow(mum_07_12) == 227, sum(mum_07_12$treat_2007) == 76, !anyNA(mum_07
 
 kmc <- function(y) {
   candidates <- read_csv(
-    pooled_path(paste0("data/opencity/kolkata_kmc_", y, "_candidates.csv")),
+    pooled_path(paste0("data/reference/opencity/kolkata_kmc_", y, "_candidates.csv")),
     col_types = cols(.default = col_character())
   )
   wards <- candidates |>
@@ -120,7 +120,7 @@ kmc <- function(y) {
       electors = as.numeric(first(Total_Electors)), .groups = "drop"
     )
   sex <- read_csv(
-    pooled_path("data/opencity/kolkata_winner_sex.csv"),
+    pooled_path("data/reference/opencity/kolkata_winner_sex.csv"),
     col_types = cols(.default = col_character())
   ) |>
     filter(year == as.character(y)) |>

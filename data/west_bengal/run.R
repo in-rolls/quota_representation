@@ -2,6 +2,11 @@
 build_wb <- function(root = here::here("data/west_bengal"), prepare_only = FALSE) {
   root <- normalizePath(root, mustWork = TRUE)
   source_root <- Sys.getenv("WB_LOCAL_ELECTIONS", unset = file.path(root, "../../../local_elections"))
+  release <- yaml::read_yaml(file.path(root, "../manifest.yaml"))$upstream$local_elections
+  registry <- file.path(source_root, "data/sources.json")
+  if (!identical(digest::digest(file = registry, algo = "sha256"), release$files[["data/sources.json"]])) {
+    stop("West Bengal inputs require the local_elections checkout for ", release$ref)
+  }
   shared_root <- Sys.getenv("WB_QUOTA", unset = file.path(root, "../../../quota_spending/wb"))
   packages <- c("haven", "arrow", "dplyr", "digest", "jsonlite", "estimatr", "broom", "knitr", "ggplot2")
   missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]

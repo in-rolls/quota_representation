@@ -1,7 +1,5 @@
 # lib/pooled.R
 # Readers for the pooled local_elections release (pinned in data/manifest.yaml).
-# `path` chooses the pin: the exploratory snapshot by default, the manuscript's
-# through manuscript_pooled_path.
 #
 # The pooled master holds one row per seat. State-specific and derived columns -
 # recorded winner sex, the name-based probability, Bihar's repeated-code flag -

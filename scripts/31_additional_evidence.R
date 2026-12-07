@@ -154,7 +154,7 @@ bihar_offices <- function() {
     filter(to_year == 2016L) |>
     select(from_year, from_row_id, row_id = to_row_id, name_score, link_pass)
   current <- heads |>
-    filter(year == 2016L, !code_repeated %in% "1") |>
+    filter(year == 2016L, !is.na(reserved_woman), !code_repeated %in% "1") |>
     transmute(
       row_id, district_code, block_code, unit_code = gp_no,
       gram_panchayat_2016 = gram_panchayat, reservation = reserved_raw,
@@ -169,6 +169,21 @@ bihar_offices <- function() {
       cluster = paste(district_code, block_code, sep = "_")
     )
   prior <- function(year) {
+    if (year == 2006L) {
+      # The research roster is archived separately from the official 2006 returns.
+      state_file <- function(file) arrow::read_parquet(sibling_path(
+        paste0("data/release/", file), "local_elections_bihar"))
+      roster <- state_file("2006/gp_head_reservations.parquet") |>
+        transmute(ugp, from_row_id = paste0("sharan:", ugp), prior_quota = reserved_woman,
+          prior_caste = reserved_caste, prior_reservation = NA_character_,
+          gram_panchayat_prior = gram_panchayat)
+      return(state_file("linkage/mukhiya_2006_2016.parquet") |>
+        select(ugp, district_code, block_code, unit_code, name_score, link_pass) |>
+        inner_join(roster, by = "ugp", relationship = "one-to-one") |>
+        inner_join(current, by = c("district_code", "block_code", "unit_code"),
+          relationship = "one-to-one") |>
+        select(-ugp))
+    }
     heads |>
       filter(year == !!year) |>
       transmute(
@@ -231,7 +246,7 @@ appendix_bihar <- function() {
 # The 2006 reservation roster as the 2011 status. Section 4 of the 2009 amendment
 # rotates a Mukhiya office's reservation only after two consecutive general elections,
 # counted from 2006, so an office's 2006 reservation is its 2011 reservation. The
-# roster is M. R. Sharan's research file, which the pooled corpus holds beside the
+# roster is M. R. Sharan's research file, which the state repository holds beside the
 # 2006 result workbooks and links by name to the 2016 offices; it covers all 38
 # districts, where the 2011 winner reports print a women's label in only some. It is a
 # second measurement of the same exposure and is reported beside the primary

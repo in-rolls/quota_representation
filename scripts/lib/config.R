@@ -193,6 +193,12 @@ sibling_path <- function(file, source = "local_elections_up") {
     stop("no manifest entry for source '", source, "'", call. = FALSE)
   }
 
+  if (!is.null(spec$pooled_source)) {
+    registry <- jsonlite::read_json(sibling_path("data/sources.json", "local_elections"))
+    spec$ref <- registry[[spec$pooled_source]]$ref
+    if (is.null(spec$ref)) stop("State missing from pooled release: ", spec$pooled_source)
+  }
+
   want <- spec$files[[file]]
   if (is.null(want)) {
     stop(file, " is not pinned in data/manifest.yaml for ", source, ".\n",
@@ -415,8 +421,8 @@ read_election_panel <- function(state, file) {
 
 ## The pooled corpus: state repositories' seats in one schema, with recorded and
 ## name-inferred winner sex in separate columns and the states' seat links.
-pooled_path <- function(file) sibling_path(file, source = "local_elections_exploratory")
-manuscript_pooled_path <- function(file) sibling_path(file, source = "local_elections")
+pooled_path <- function(file) sibling_path(file, source = "local_elections")
+manuscript_pooled_path <- pooled_path
 
 election_panel_path <- function(state, file) {
   here::here("data", state, file)

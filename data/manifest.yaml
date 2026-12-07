@@ -26,7 +26,7 @@ upstream:
       data/final election caste sbm.dta: 8b825fadb35094e8ac6a91259615d7f52c3bb8c38d90ed43dea24cac090f6ee8
   local_elections_rajasthan:
     repo: in-rolls/local_elections_rajasthan
-    ref: 854c415c9a4bf3beef393c170419b1bf8f41b189
+    pooled_source: local_elections_rajasthan
     raw: https://raw.githubusercontent.com/in-rolls/local_elections_rajasthan
     sibling: ../local_elections_rajasthan
     local_only_files:
@@ -40,7 +40,7 @@ upstream:
       data/manual/sarpanch/sarpanch_2015_manual_sex.csv: 4b787ccd8115cbdf4edcf22ae38aa2b7b02e8e9be48dd3e6c696e69965901cc0
   local_elections_up:
     repo: in-rolls/local_elections_up
-    ref: 05209a52b48d0726c00450bc94d6079cfddbf4ed
+    pooled_source: local_elections_up
     raw: https://raw.githubusercontent.com/in-rolls/local_elections_up
     sibling: ../local_elections_up
     files:
@@ -66,10 +66,11 @@ upstream:
       data/release/linkage/gp_head_election_records.parquet: 4d8652a1947a5d5b687ef10acaf8a45ce371f22e59a92f62bb8ef7f93bf3c195
   local_elections:
     repo: in-rolls/local_elections
-    ref: 8326acf957a96a75769f973a096169f80c270270
+    ref: v0.9.0
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
+      data/sources.json: d8fbf1bce662ad3bf6e597d1089c4dcc35d144093677d4fe44a1a65e790caedc
       data/chandigarh/release/ward_panel_2006_2011.parquet: 95463d8fd4acec7fc1d299a46077a429ce67c250b36fecd56b61da4d3b171f79
       data/chandigarh/release/ward_panel_2011_2016.parquet: 3709c530b1e339f0d7f90697b7eedad300e66af70165de14a20d03c56e683d0d
       data/karnataka/build/urban_expansion/ward_panel_2010_2015.parquet: 09faa1e554f9f77100668bc0b49288f65321ddbe7ae19f648e5a59200309f034
@@ -91,11 +92,22 @@ upstream:
       data/delhi/interim/qualification_audit/sources/goyal_codebook.pdf: a0e0074b76eaa9af93b1901e06a56c43fd257aeaced3daf4a8cf994f0d4fde7b
       data/delhi/interim/qualification_audit/sources/goyal_readme.txt: 7d66801712cb28c6742f8ce05118abbc4aef0e08d555830679499c2eac1b6d6e
       data/delhi/raw/reservation_order_municipal_corporation_of_delhi_election_2007.pdf: b993e228efc62397cf7d7cdd65aebbcdf13ae71274b40aa194cb74098a13f781
-      data/master/master_bihar.parquet: da5e4443c15a5290d8616dda842e0d660fc2ba0fb33c5cb8ed4bc4ddeec0626c
-      data/master/master_extras.parquet: 4bbc9b06178e33b7f2e079b47ceda69dbb21345bd6b62866e068a5395d3e5895
-      data/master/supplemental_seat_links.parquet: ac60a03adf9e6420a44154638efa80143485a734453399b8eec78aaed7b2f7be
-      data/master/master_rajasthan.parquet: 4f5cb625dad8331c07d63e4e3eebd254844afdee32b815429c78803fa13f7c72
+      data/master/master_bihar.parquet: 7d2ecebdad014abfd0db80861f1205d8ba85800dfa927d65420c4e303bacb673
+      data/master/master_extras.parquet: 4d1ce248c796ee2b17929e740c7146def2022dbea94d6a9de38ae25b342c8cc5
+      data/master/supplemental_seat_links.parquet: 8ba99c0b2683b76e7ec6f5ecede9120211c3f54271630fff2145a406fd35db25
+      data/master/master_rajasthan.parquet: ccedaeccad81bc3da2b137e2f7542d059f11c3d51b6b808d08bc09c44b33047e
       data/master/candidates_rajasthan.parquet: fdcd416c4e7ea24a9f5504e387a91fa692f05ac8f9e7a5b6a359c1a793899381
+      data/master/master_haryana.parquet: 82aab1c25b7c08cc607a089f90c9c592579b887dcbb213e3ed82d4701ca8383c
+      data/delhi/interim/qualification_audit/sources/goyal_mapping.tab: 1e2056da3318c7a052c12caf46dd304e9f4900fcbfbd4d075d66651d18a9fd40
+      data/maharashtra/raw/mumbai/dataverse_IO9SLQ/mumbai_full.tab: 84e22d9a14809a17a8ce0af5c4e65d0c27250bebc9b6261a813607ead9e17dbb
+      data/maharashtra/release/ulb_ward_2012.csv: adcecd27cd514944de5740e45360f63ef60ce2867bb04c02aed8e6fbfca7899c
+      data/reference/opencity/kolkata_kmc_2010_candidates.csv: f5d7560894a548f190181e5f3f8a06c990f73a0276ed6ee66b5eb40c688a68ad
+      data/reference/opencity/kolkata_kmc_2015_candidates.csv: aeccd83343c50a7d615dba6ee24795d74a19647ac2933f84ea2997b67f796491
+      data/reference/opencity/kolkata_winner_sex.csv: f7c499caf25860d73792220b0258896d349bda52d42b465ceab99966f265d483
+      data/master/master_uttarakhand.parquet: 856c533acc27c5d9847979c9079784f5e074e6aa7c089b0e4d54cb065ecc0a01
+      data/master/master_tamil_nadu.parquet: 254491875de9f729cf3751c2ccbb571d2b5793dbca00466e7f5896ec35178378
+      data/master/master_jharkhand.parquet: e0b2ae4acd0802cb9d3ce94f02bbb0078a831a0cdd43ed08d06c06d736d0c555
+      data/master/master_telangana.parquet: 97d16b6decbde7f215f82d0b16f88896a5c4c5a99770f0c27fb4dcb696f9f5ee
 
   local_elections_delhi:
     sibling: ../local_elections_delhi
@@ -108,10 +120,12 @@ upstream:
 
   local_elections_bihar:
     repo: in-rolls/local_elections_bihar
-    ref: ee5463819d8c39e88e8b344809b25a473ea33b24
+    pooled_source: local_elections_bihar
     raw: https://raw.githubusercontent.com/in-rolls/local_elections_bihar
     sibling: ../local_elections_bihar
     files:
+      data/release/2006/gp_head_reservations.parquet: 12e8f3c8fa31003db4d1c71a74d5092381865e742dab5c75d107e51fce35b328
+      data/release/linkage/mukhiya_2006_2016.parquet: d12c83be64678532bbe1bca0ebca165efa1298aac6cd8b97f76e4a60fb92b9e2
       data/release/linkage/mukhiya_2016_2021.parquet: 5efb645e7a87e8eb6ae214527778ca4bed7869be4fbd6fda39554ccfcd0daa8c
       data/release/2021/candidates.parquet: e5679156c18bd8ae44d8983484f27fac26fcda1d658d17bf1aff67a8c14f5768
       data/release/2021/seats.parquet: 690f4e18e5e73558bb578f539b1c957c09dd17469b49726f69961c636b3d1fab
@@ -121,7 +135,7 @@ upstream:
 
   local_elections_up_urban:
     repo: in-rolls/local_elections_up
-    ref: 05209a52b48d0726c00450bc94d6079cfddbf4ed
+    pooled_source: local_elections_up
     raw: https://raw.githubusercontent.com/in-rolls/local_elections_up
     sibling: ../local_elections_up
     files:
@@ -131,28 +145,6 @@ upstream:
       data/release/2017/nagar_panchayat_chair_declared_winner.parquet: e5f57cb3b2f6402bc404510ffa9b6c2dc68fe8853c3d79554fa28e1dcd31325f
       data/collections/sec_historical_results/ulb2012/parsed/20260911T113301294231Z/winner_reservations.parquet: 6ad6787d389fa3afdce4b0b5a0fa1a4a4bf2ef40e15618c513955126f39e9edd
       data/collections/sec_historical_results/ulb2017/combined/20260911/winner_reservations.parquet: 02d9b090096b803c5435a1f702ec45d69bf6188eb32142a8a5b997525be1411f
-
-  local_elections_exploratory:
-    repo: in-rolls/local_elections
-    ref: 300139de3ee3c76d56a621a4227eff159a9a1f0c
-    raw: https://raw.githubusercontent.com/in-rolls/local_elections
-    sibling: ../local_elections
-    files:
-      data/master/master_bihar.parquet: 6d012f13a7bffc7ddfb88b2048a14ae04c0a6aa133048f772bc46df765c49564
-      data/master/master_haryana.parquet: f0432ad58cac811836d2fde821502a71574d16f7e1d05e96dd5eb68b180e2223
-      data/master/master_extras.parquet: f7cbcc9f6f9f3d9331d215c22d5cc64cf5ddb8f04080f2df749dde16659cc2c8
-      data/master/supplemental_seat_links.parquet: 3f0f3c9d5718796d4e5344d8f503db7f91fbca40e32b6c3bea2c5b5d3e372b16
-      data/delhi/interim/qualification_audit/sources/goyal_mapping.tab: 1e2056da3318c7a052c12caf46dd304e9f4900fcbfbd4d075d66651d18a9fd40
-      data/maharashtra/raw/mumbai/dataverse_IO9SLQ/mumbai_full.tab: 84e22d9a14809a17a8ce0af5c4e65d0c27250bebc9b6261a813607ead9e17dbb
-      data/maharashtra/release/ulb_ward_2012.csv: 2a3efe26109358564cc0697d972749b8261add3f39bf8c5f70e4b2db518b4816
-      data/opencity/kolkata_kmc_2010_candidates.csv: f5d7560894a548f190181e5f3f8a06c990f73a0276ed6ee66b5eb40c688a68ad
-      data/opencity/kolkata_kmc_2015_candidates.csv: aeccd83343c50a7d615dba6ee24795d74a19647ac2933f84ea2997b67f796491
-      data/opencity/kolkata_winner_sex.csv: f7c499caf25860d73792220b0258896d349bda52d42b465ceab99966f265d483
-      data/master/master_uttarakhand.parquet: 2a80d229bc1e2e9cb30401657c10dd19847e64a5d37c583000fc9704b23c9324
-      data/master/master_tamil_nadu.parquet: 9ef05efb9f1ecebf4a4917ccf7422f85b03dc5573c3e95c7352841041c2c07ae
-      data/master/master_jharkhand.parquet: 147627d9d4fdd667554a3787c7c65e01e439ac8ef91f55990c1d6978035fd9a9
-      data/master/master_telangana.parquet: 7d7a6b52a47cdc5416b94197575ed50fa6b7f42260873eb3d019568327ed02aa
-    cache_namespace: local_elections
 
 reference:
   shrug:

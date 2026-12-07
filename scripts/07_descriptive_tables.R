@@ -23,6 +23,7 @@ raj_seats <- pooled_heads(
   extras = c("gram_panchayat_standardized", "source_record_id"),
   path = manuscript_pooled_path
 ) |>
+  filter(year <= 2022L) |>
   mutate(
     cycle = coalesce(
       as.integer(sub("^source_([0-9]{4}):.*$", "\\1", source_record_id)),

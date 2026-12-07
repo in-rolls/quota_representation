@@ -10,7 +10,7 @@
 #   data/results/cities_short_term.tex, data/results/cities_placebo.tex, data/results/cities_inference.csv,
 #   data/results/cities_candidates.tex, figs/cities_short_term_coefplot.pdf
 #
-# Few women win open council seats in Delhi (6 of 134) and Mumbai (7 of 112), so
+# Few women win open council seats in Delhi (6 of 134) and Mumbai (7 of 113), so
 # those estimates are imprecise. Fisher's exact test is reported beside every
 # regression because counts this small are where the normal approximation behind
 # a regression standard error is least trustworthy.

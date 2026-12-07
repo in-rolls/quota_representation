@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = [
 #   "pandas==2.3.3", "pyarrow==23.0.1", "scikit-learn==1.8.0",
-#   "indic-transliteration==2.3.82",
+#   "indic-transliteration==2.3.82", "PyYAML==6.0.3",
 # ]
 # ///
 """Link 2026 GP-head returns and score names for aggregate comparisons."""
@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
 from indic_transliteration import sanscript
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -26,19 +27,10 @@ from sklearn.pipeline import make_pipeline
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data/inferred/rajasthan_2026"
 RELEASE = ROOT.parent / "local_elections/data/master"
+SOURCE = yaml.safe_load((ROOT / "data/manifest.yaml").read_text())["upstream"]["local_elections"]
 HASHES = {
-    "master_rajasthan": (
-        "ccedaeccad81bc3da2b137e2f7542d05" "9f11c3d51b6b808d08bc09c44b33047e"
-    ),
-    "candidates_rajasthan": (
-        "fdcd416c4e7ea24a9f5504e387a91fa6" "92f05ac8f9e7a5b6a359c1a793899381"
-    ),
-    "master_extras": (
-        "4d1ce248c796ee2b17929e740c7146de" "f2022dbea94d6a9de38ae25b342c8cc5"
-    ),
-    "supplemental_seat_links": (
-        "e1a4543fc894f51bc4170f50dc673a1c" "9bbfd02fc6f6b20f20b7ca808df110cc"
-    ),
+    name: SOURCE["files"][f"data/master/{name}.parquet"]
+    for name in ("master_rajasthan", "candidates_rajasthan", "master_extras", "supplemental_seat_links")
 }
 
 
@@ -217,6 +209,7 @@ def run(release):
     ).to_csv(OUT / "calibration.csv")
     stats = dict(
         source_repository="in-rolls/local_elections",
+        source_release=SOURCE["ref"],
         sha256=HASHES,
         training_open_candidates=len(train),
         validated_open_winners=len(check),

@@ -30,7 +30,7 @@ rows <- function(d) {
     sub("-", "--", d$period), format(d$n, big.mark = ",", trim = TRUE),
     100 * d$estimate, 100 * d$low, 100 * d$high)
 }
-stopifnot(nrow(rural) == 5L, identical(wards$n, c(112L, 91L)))
+stopifnot(nrow(rural) == 5L, identical(wards$n, c(113L, 91L)))
 writeLines(c("\\begin{tabular}{llrrr}\\toprule",
   "Setting & Elections & Open seats & Difference (pp) & 95\\% interval \\\\",
   "\\midrule\\multicolumn{5}{l}{\\emph{Village council heads}} \\\\", rows(rural),
