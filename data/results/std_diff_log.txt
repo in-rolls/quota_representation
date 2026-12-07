@@ -1,6 +1,6 @@
 Standardized Differences for Balance Covariates
 ================================================
-Generated: 2026-11-14 07:31:58.581691
+Generated: 2026-12-06 23:29:30.604699
 
 Formula: |mean_quota - mean_open| / sqrt((sd_quota^2 + sd_open^2) / 2)
 Threshold for concern: 0.20 (Austin 2009)

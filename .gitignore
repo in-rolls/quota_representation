@@ -1,6 +1,7 @@
-.Rhistory*
+**/.Rhistory*
 .DS_Store
-.Rproj.user
+**/.Rproj.user/
+Rplots.pdf
 .Rapp.history*
 data/up/up_gram_panchayat_pradhan_2021.csv
 .RDataTmp*

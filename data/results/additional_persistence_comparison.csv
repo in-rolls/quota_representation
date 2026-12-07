@@ -1,7 +1,7 @@
 setting,period,estimate,standard_error,conf_low,conf_high,n,evidence,inference
 Rajasthan,2005--2010,0.0156886244906364,0.0088522438466445,-0.00157723171915905,0.032970692079923,4377,Main paper: election winners,"Wild cluster bootstrap, 9999 draws"
 Rajasthan,2010--2015,-0.0271807894023616,0.0110261847202255,-0.048694946050033,-0.00560607441811347,4095,Main paper: election winners,"Wild cluster bootstrap, 9999 draws"
-Rajasthan,2015--2020,-4.8350831478861e-4,0.010940977063407,-0.0219043007037703,0.0209800897359976,4214,Main paper: election winners,"Wild cluster bootstrap, 9999 draws"
+Rajasthan,2015--2020,-3.1128967792615e-4,0.0108143095961059,-0.021399762125329,0.020876898930749,4282,Main paper: election winners,"Wild cluster bootstrap, 9999 draws"
 Uttar Pradesh,2005--2010,0.0205073114435645,0.00437310341685992,0.0119397189333901,0.0290828867681876,28002,Main paper: election winners,"Wild cluster bootstrap, 9999 draws"
 Uttar Pradesh,2010--2015,0.0164656531881598,0.00469378836843037,0.0071395545967702,0.025786964197014,25963,Main paper: election winners,"Wild cluster bootstrap, 9999 draws"
 Uttar Pradesh,2015--2021,0.0357876932226092,0.00479148973273769,0.0264960411522596,0.04508007310709,30975,Main paper: election winners,"Wild cluster bootstrap, 9999 draws"
@@ -11,4 +11,4 @@ Delhi,2007--2012,0.04570990806945868,0.043973070635578516,-0.025803938158662304,
 Chandigarh,2006--2011,0.1111111111111111,0.1439628724427771,-0.22587760876579194,0.43499970557665585,17,Urban election winners,Newcombe-Wilson interval; half-cell regularized variance for synthesis
 Chandigarh,2011--2016,0,0.12117950434689023,-0.2588329669680316,0.3903342879021652,17,Urban election winners,Newcombe-Wilson interval; half-cell regularized variance for synthesis
 Bengaluru,2010--2015,-0.03947368421052631,0.037250061183053386,-0.10974787746545528,0.10092327190860831,100,Urban election winners,Newcombe-Wilson interval; half-cell regularized variance for synthesis
-Bihar,2011--2016 (two-term regime),0.030044275774825314,0.020732073605602135,-0.010815642763120834,0.07090419431277147,1295,Two-term quota regime,"Block-cluster HC1, t(G-1) interval"
+Bihar,2011--2016 (two-term regime),0.030044275774825935,0.020732073605602655,-0.01081564276312124,0.07090419431277312,1295,Two-term quota regime,"Block-cluster HC1 (fixest MODEL_SSC), t(G-1) interval"

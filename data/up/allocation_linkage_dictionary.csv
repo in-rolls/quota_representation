@@ -32,4 +32,4 @@ quota_2015,integer,23974,Study-panel 2015 women's reservation; missing without a
 open_2021,integer,23974,"1 if the linked 2021 seat has no women's reservation, 0 if reserved, missing without a link."
 woman_2021,integer,23974,Study-panel woman-winner indicator in 2021; missing without a measured linked outcome.
 analysis_available,integer,0,"1 if linked and eligible for the original open-election model; 0 otherwise, including unlinked rows."
-stratum,character,0,CDM block_id crossed with observed 2015 office caste category; models require known block and category.
+stratum,character,1607,CDM block_id crossed with observed 2015 office caste category; models require known block and category.

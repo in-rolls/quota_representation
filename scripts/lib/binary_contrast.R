@@ -1,4 +1,6 @@
 # Difference in win rates and Newcombe-Wilson interval for two independent groups.
+# Uses base stats::prop.test() Wilson endpoints + metafor::escalc() rather than
+# adding DescTools to renv.lock for a two-line score-interval combination.
 appendix_binary <- function(data, setting, specification = "Unadjusted", add = .5) {
   stopifnot(!anyNA(data[c("female", "prior_quota")]),
     all(data$female %in% 0:1), all(data$prior_quota %in% 0:1))

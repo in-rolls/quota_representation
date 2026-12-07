@@ -5,12 +5,12 @@ Equal states and transitions,raj_15_20,0.16666666666666666
 Equal states and transitions,up_05_10,0.16666666666666666
 Equal states and transitions,up_10_15,0.16666666666666666
 Equal states and transitions,up_15_21,0.16666666666666666
-Analysis-sample weights,raj_05_10,0.044834367893798785
-Analysis-sample weights,raj_10_15,0.041945793128879603
-Analysis-sample weights,raj_15_20,0.043164730706983796
-Analysis-sample weights,up_05_10,0.28682932825271956
-Analysis-sample weights,up_10_15,0.2659434986581444
-Analysis-sample weights,up_15_21,0.3172822813594739
+Analysis-sample weights,raj_05_10,0.044803160890126315
+Analysis-sample weights,raj_10_15,0.041916596720371777
+Analysis-sample weights,raj_15_20,0.04383073679038631
+Analysis-sample weights,up_05_10,0.28662968043073267
+Analysis-sample weights,up_10_15,0.26575838843736566
+Analysis-sample weights,up_15_21,0.3170614367310173
 District clustering,raj_05_10,0.16666666666666666
 District clustering,raj_10_15,0.16666666666666666
 District clustering,raj_15_20,0.16666666666666666

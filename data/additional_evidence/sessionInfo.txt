@@ -7,7 +7,7 @@ BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dy
 LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
 
 locale:
-[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
 
 time zone: America/Los_Angeles
 tzcode source: internal
@@ -21,10 +21,10 @@ other attached packages:
 
 loaded via a namespace (and not attached):
  [1] sandwich_3.1-3      generics_0.1.4      dreamerr_1.5.0
- [4] lattice_0.23-1      hms_1.1.4           digest_0.6.39
+ [4] lattice_0.23-1      digest_0.6.39       hms_1.1.4
  [7] magrittr_2.0.5      grid_4.6.0          estimability_2.0.0
-[10] RColorBrewer_1.1-3  mvtnorm_1.4-2       jsonlite_2.0.0
-[13] Matrix_1.7-5        rprojroot_2.1.1     Formula_1.2-6
+[10] RColorBrewer_1.1-3  mvtnorm_1.4-2       Matrix_1.7-5
+[13] rprojroot_2.1.1     jsonlite_2.0.0      Formula_1.2-6
 [16] purrr_1.2.2         scales_1.4.0        stringmagic_1.3.0
 [19] numDeriv_2016.8-1.1 cli_3.6.6           rlang_1.3.0
 [22] crayon_1.5.3        bit64_4.8.6         withr_3.0.3
@@ -35,6 +35,6 @@ loaded via a namespace (and not attached):
 [37] lifecycle_1.0.5     emmeans_2.0.4       bit_4.6.0
 [40] vroom_1.7.1         pkgconfig_2.0.3     pillar_1.11.1
 [43] gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2
-[46] tibble_3.3.1        tidyselect_1.2.1    farver_2.1.2
-[49] xtable_1.8-8        nlme_3.1-169        compiler_4.6.0
-[52] S7_0.2.2            metadat_1.6-0
+[46] lmtest_0.9-40       tibble_3.3.1        tidyselect_1.2.1
+[49] farver_2.1.2        xtable_1.8-8        nlme_3.1-169
+[52] compiler_4.6.0      S7_0.2.2            metadat_1.6-0
