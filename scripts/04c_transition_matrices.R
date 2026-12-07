@@ -50,7 +50,7 @@ raj_chi_results %>%
     format = "latex",
     booktabs = TRUE,
     col.names = c("Comparison", "Chi-Squared", "P-Value"),
-    caption = "Chi-Squared Tests for Treatment Rotation (Rajasthan)",
+    caption = "Tests of Independence between Successive Reservation Assignments (Rajasthan)",
     label = "chi_sq_raj"
   ) %>%
   kableExtra::kable_styling(latex_options = c("hold_position"), font_size = 8) %>%
@@ -107,7 +107,7 @@ up_chi_results %>%
     format = "latex",
     booktabs = TRUE,
     col.names = c("Comparison", "Chi-Squared", "P-Value"),
-    caption = "Chi-Squared Tests for Treatment Rotation (UP)",
+    caption = "Tests of Independence between Successive Reservation Assignments (UP)",
     label = "chi_sq_up"
   ) %>%
   kableExtra::kable_styling(latex_options = c("hold_position"), font_size = 8) %>%
