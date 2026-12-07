@@ -36,3 +36,6 @@ writeLines(c("\\begin{tabular}{llrrr}\\toprule",
   "\\midrule\\multicolumn{5}{l}{\\emph{Village council heads}} \\\\", rows(rural),
   "\\midrule\\multicolumn{5}{l}{\\emph{Municipal councilors}} \\\\", rows(wards),
   "\\bottomrule\\end{tabular}"), here::here("tabs/supplementary_elections.tex"))
+
+writeLines(sprintf("\\newcommand{\\appMumbaiLaterEstimate}{%.1f}",
+  100 * wards$estimate[wards$state == "Mumbai"]), here::here("tabs/mumbai_later_estimate.tex"))
