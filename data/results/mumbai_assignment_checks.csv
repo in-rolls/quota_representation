@@ -1,0 +1,6 @@
+prior_year,year,geography,n,open_to_open,open_to_reserved,reserved_to_open,reserved_to_reserved,chi_squared,p_value,p_within_later_caste
+1997,2002,Bhavnani eligible wards,173,81,37,37,18,2.5670641807586376e-5,0.99595743914027,NA
+2002,2007,same ward number; boundaries unverified,227,101,50,50,26,2.69317642432216e-4,0.9869065838903631,NA
+2007,2012,same ward number; boundaries unverified,227,37,114,76,0,112.26258686678703,3.129864717295194e-26,4.155769228008863e-28
+2012,2017,same ward number; boundaries unverified,227,60,53,53,61,0.7440177846730344,0.3883768703423388,0.40124030395986504
+2017,2026,boundary descriptions and population totals agree,67,20,17,18,12,0.05785447425647056,0.809919742108188,0.8302343565498473

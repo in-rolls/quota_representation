@@ -1,0 +1,3 @@
+prior_year,year,geography,n,caste_groups,unadjusted_same_wards,estimate,conf_low,conf_high
+2012,2017,same ward number; boundaries unverified,100,"BC, NONE, SC",0.05454545454545459,0.05712982207127287,-0.09551565762536529,0.20977530176791104
+2017,2026,boundary descriptions and population totals agree,37,"BC, NONE, SC",0.261764705882353,0.28592814371257486,-0.018130635971134457,0.5899869233962842

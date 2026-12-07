@@ -74,11 +74,12 @@ upstream:
       data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication code.do: 6bf54345d2f4a0445c778dc444a0ea1f206210b1aef9948463414beb95965fef
   local_elections:
     repo: in-rolls/local_elections
-    ref: 2ee6e3b21012222cb647dd31c274b55dc2963e78
+    ref: 83094bfc3ae1517823d73641d634e2a24700db93
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
-      data/sources.json: 5a790d9df461f4686fd8743cc5c73236223259779931e9f916a7f161cca610c1
+      data/sources.json: 563fc398a0d171b57ea9f8752f488d9b3140658c13950f593798649edf09c01e
+      data/maharashtra/release/mumbai/ward_transitions.csv: 684218b1555ceff9ad14a09170447c1d047b92987b5e787d123851a59ccf60db
       data/chandigarh/release/ward_panel_2006_2011.parquet: 95463d8fd4acec7fc1d299a46077a429ce67c250b36fecd56b61da4d3b171f79
       data/chandigarh/release/ward_panel_2011_2016.parquet: 3709c530b1e339f0d7f90697b7eedad300e66af70165de14a20d03c56e683d0d
       data/karnataka/build/urban_expansion/ward_panel_2010_2015.parquet: 09faa1e554f9f77100668bc0b49288f65321ddbe7ae19f648e5a59200309f034
