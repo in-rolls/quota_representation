@@ -4,4 +4,6 @@ prior_year,year,geography,outcome_source,n,prior_reserved_n,prior_reserved_women
 2002,2007,same ward number; boundaries unverified,winner matched to 2011 profile,47,14,3,33,3,0.12337662337662339,-0.07705817983312518,0.3916654072672823
 2007,2012,same ward number; boundaries unverified,2013 councilor profile,113,76,5,37,2,0.011735419630156438,-0.11680695414987065,0.10001399565228994
 2012,2017,same ward number; boundaries unverified,winner matched to 2018 profile,100,45,9,55,8,0.05454545454545459,-0.09303482212318873,0.20942637078427662
+2017,2026,all wards; best matching official boundary description,SEC Statement 7 as reported,113,60,19,53,14,0.05251572327044024,-0.11501886825655894,0.21297983619231084
+2017,2026,all wards; best matching official boundary description,reviewed winner,113,60,16,53,8,0.1157232704402516,-0.03722675516920276,0.2588216774996932
 2017,2026,boundary descriptions and population totals agree,reviewed winner,38,18,7,20,3,0.2388888888888889,-0.041844569776776946,0.4840850977851031

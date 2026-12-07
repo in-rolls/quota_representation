@@ -1,3 +1,5 @@
-prior_year,year,geography,n,caste_groups,unadjusted_same_wards,estimate,conf_low,conf_high
-2012,2017,same ward number; boundaries unverified,100,"BC, NONE, SC",0.05454545454545459,0.05712982207127287,-0.09551565762536529,0.20977530176791104
-2017,2026,boundary descriptions and population totals agree,37,"BC, NONE, SC",0.261764705882353,0.28592814371257486,-0.018130635971134457,0.5899869233962842
+prior_year,year,geography,outcome_source,n,caste_groups,unadjusted_same_wards,estimate,conf_low,conf_high
+2012,2017,same ward number; boundaries unverified,winner matched to 2018 profile,100,"BC, NONE, SC",0.05454545454545459,0.05712982207127287,-0.09551565762536529,0.20977530176791104
+2017,2026,all wards; best matching official boundary description,SEC Statement 7 as reported,113,"BC, NONE, SC, ST",0.05251572327044024,0.03831177625787228,-0.1295255976110214,0.20614915012676593
+2017,2026,all wards; best matching official boundary description,reviewed winner,113,"BC, NONE, SC, ST",0.1157232704402516,0.10359246969594368,-0.041639644693071076,0.24882458408495844
+2017,2026,boundary descriptions and population totals agree,reviewed winner,37,"BC, NONE, SC",0.261764705882353,0.28592814371257486,-0.018130635971134457,0.5899869233962842
