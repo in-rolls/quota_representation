@@ -193,11 +193,12 @@ test_that("West Bengal saved estimates and missing-outcome bounds rederive", {
 
 test_that("comparison plot selects six main estimates without counting sensitivities twice", {
   plotted <- read_csv("tabs/additional_persistence_comparison.csv", show_col_types = FALSE)
-  expect_equal(nrow(plotted), 12L)
+  expect_equal(nrow(plotted), 13L)
   expect_equal(anyDuplicated(plotted[c("setting", "period")]), 0L)
   expect_equal(sum(plotted$evidence == "Main paper: election winners"), 6L)
   expect_equal(sum(plotted$evidence == "Urban election winners"), 5L)
   expect_equal(sum(plotted$evidence == "Two-term quota regime"), 1L)
+  expect_equal(sum(plotted$evidence == "Additional GP-head comparison"), 1L)
   expect_true(all(plotted$conf_low < plotted$estimate & plotted$conf_high > plotted$estimate))
   source <- read_csv("tabs/model_inference.csv", show_col_types = FALSE) |>
     filter(sample == "full", fixed_effects, variance == "cluster", grepl("^treat_", contrast))
@@ -205,6 +206,46 @@ test_that("comparison plot selects six main estimates without counting sensitivi
   expect_equal(existing$estimate, source$estimate)
   expect_equal(existing$conf_low, source$bootstrap_low)
   expect_equal(existing$conf_high, source$bootstrap_high)
+})
+
+test_that("Tamil Nadu preserves recorded outcomes and rederives the within-union comparison", {
+  panel <- arrow::read_parquet("data/tn/tn_11_later.parquet")
+  expect_equal(anyDuplicated(panel$gp_id), 0L)
+  source <- pooled_heads("tamil_nadu", extras = "winner_woman")
+  earlier <- match(panel$row_id_2011, source$row_id)
+  later <- match(panel$row_id_later, source$row_id)
+  expect_false(anyNA(earlier))
+  expect_false(anyNA(later))
+  expect_equal(panel$treat_2011, source$reserved_woman[earlier])
+  expect_equal(panel$treat_later, source$reserved_woman[later])
+  expect_equal(panel$female_winner_later, as.numeric(source$winner_woman[later]))
+  d <- panel |> filter(treat_later == 0, !is.na(female_winner_later))
+  expect_equal(sum(panel$treat_later == 0), 6109L)
+  expect_equal(sum(panel$treat_later == 0 & is.na(panel$female_winner_later)), 1L)
+  expect_true(all(d$female_winner_later %in% 0:1))
+  expect_equal(as.numeric(table(d$treat_2011)), c(2010, 4098))
+  expect_equal(as.numeric(tapply(d$female_winner_later, d$treat_2011, sum)), c(263, 586))
+  expect_equal(as.numeric(table(d$later_year)), c(4742, 1366))
+  x <- d$treat_2011 - ave(d$treat_2011, d$dist_block_later)
+  y <- d$female_winner_later - ave(d$female_winner_later, d$dist_block_later)
+  estimate <- sum(x * y) / sum(x^2)
+  residual <- y - estimate * x
+  scores <- rowsum(x * residual, d$dist_block_later)
+  g <- nrow(scores)
+  n <- nrow(d)
+  variance <- sum(scores^2) / sum(x^2)^2 * g / (g - 1) * (n - 1) / (n - 2)
+  inference <- read_csv("tabs/tamil_nadu_inference.csv", show_col_types = FALSE)
+  row <- inference |> filter(specification == "Block FE", variance == "cluster")
+  expect_equal(row$estimate, estimate, tolerance = 1e-12)
+  expect_equal(row$standard_error, sqrt(variance), tolerance = 1e-10)
+  expect_equal(row$clusters, g)
+  shown <- read_csv("tabs/additional_all_estimates.csv", show_col_types = FALSE) |>
+    filter(setting == "Tamil Nadu")
+  expect_equal(shown$estimate, row$estimate)
+  expect_equal(shown$conf_low, row$bootstrap_low)
+  expect_equal(shown$conf_high, row$bootstrap_high)
+  expect_equal(shown$n, n)
+  expect_false("Tamil Nadu" %in% read_csv("tabs/additional_meta_inputs.csv", show_col_types = FALSE)$setting)
 })
 
 
@@ -318,9 +359,9 @@ test_that("published West Bengal results remain distinct from the survey reanaly
 
 test_that("the synthesis overview retains all distinct primary contrasts", {
   all <- read_csv("tabs/additional_all_estimates.csv", show_col_types = FALSE)
-  expect_equal(nrow(all), 26L)
+  expect_equal(nrow(all), 27L)
   expect_equal(anyDuplicated(all$label), 0L)
-  expect_equal(as.numeric(table(all$panel)), c(12, 14))
+  expect_equal(as.numeric(table(all$panel)), c(12, 15))
   urban <- all |> filter(setting == "UP urban")
   urban_source <- read_csv("tabs/up_urban_estimates.csv", show_col_types = FALSE) |>
     filter(specification == "All linked heads")
@@ -388,6 +429,9 @@ test_that("REML and modified Knapp-Hartung rederive without the meta-analysis pa
   bihar <- read_csv("tabs/additional_bihar_persistence.csv", show_col_types = FALSE) |>
     filter(specification == "Unadjusted") |>
     transmute(setting = "Bihar", period = "2011--2016", estimate, standard_error)
+  tamil_nadu <- read_csv("tabs/tamil_nadu_inference.csv", show_col_types = FALSE) |>
+    filter(specification == "Block FE", variance == "cluster") |>
+    transmute(setting = "Tamil Nadu", period = "2011--2019/2021", estimate, standard_error)
   for (i in seq_len(nrow(results))) {
     label <- results$specification[i]
     d <- inputs
@@ -407,6 +451,7 @@ test_that("REML and modified Knapp-Hartung rederive without the meta-analysis pa
     }
     if (startsWith(label, "Omit ")) d <- filter(d, setting != sub("Omit ", "", label))
     if (startsWith(label, "Include Bihar")) d <- bind_rows(d, bihar)
+    if (startsWith(label, "Include Tamil Nadu")) d <- bind_rows(d, tamil_nadu)
     if (startsWith(label, "Earliest")) {
       d <- d |>
         group_by(setting) |>
@@ -536,7 +581,7 @@ test_that("alternative pooling preserves samples and accounts for estimated depe
 
 test_that("harmonized sample counts preserve missing outcomes", {
   samples <- read_csv("tabs/additional_samples.csv", show_col_types = FALSE)
-  expect_equal(nrow(samples), 16L)
+  expect_equal(nrow(samples), 18L)
   urban <- samples |> filter(setting == "UP urban 2012--2017") |> arrange(prior_quota)
   source <- read_csv("tabs/up_urban_estimates.csv", show_col_types = FALSE) |>
     filter(specification == "All linked heads")

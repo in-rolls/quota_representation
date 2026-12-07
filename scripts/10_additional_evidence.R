@@ -92,7 +92,7 @@ appendix_meta <- function(inputs, correlation = 1, election_weights = "equal", u
 }
 
 appendix_rural_gap <- function(settings) {
-  stopifnot(all(settings$setting %in% c(urban_settings, "Rajasthan", "Uttar Pradesh", "West Bengal", "Bihar")))
+  stopifnot(all(settings$setting %in% c(urban_settings, "Rajasthan", "Uttar Pradesh", "West Bengal", "Bihar", "Tamil Nadu")))
   rural <- as.integer(!settings$setting %in% urban_settings)
   stopifnot(length(unique(rural)) == 2, nrow(settings) > 2)
   fit <- metafor::rma.uni(
@@ -337,6 +337,7 @@ build_additional_evidence <- function(root = getwd()) {
   }
   generated_inputs <- c(
     "tabs/model_inference.csv", "tabs/short_term_joint_covariance.csv",
+    "data/tn/tn_11_later.parquet", "tabs/tamil_nadu_inference.csv",
     "tabs/up_urban_estimates.csv", "tabs/up_urban_bootstrap.csv",
     "wb/data/selection_frame.csv", "wb/tabs/selection_adjustment_comparison.csv",
     "wb/tabs/selection_missing_outcome_bounds.csv", "wb/tabs/selection_missing_outcome_arms.csv"
@@ -406,6 +407,22 @@ build_additional_evidence <- function(root = getwd()) {
   eligible_arms <- bind_rows(urban_frames, .id = "setting") |>
     count(setting, prior_quota, name = "eligible")
   bihar <- appendix_bihar()
+  tamil_nadu_panel <- arrow::read_parquet("data/tn/tn_11_later.parquet")
+  tamil_nadu_open <- tamil_nadu_panel |>
+    filter(treat_later == 0, !is.na(female_winner_later))
+  tamil_nadu <- read_csv("tabs/tamil_nadu_inference.csv", show_col_types = FALSE)
+  tamil_nadu_primary <- tamil_nadu |>
+    filter(specification == "Block FE", variance == "cluster")
+  stopifnot(nrow(tamil_nadu_primary) == 1L,
+    tamil_nadu_primary$n == nrow(tamil_nadu_open),
+    !anyDuplicated(tamil_nadu_panel$gp_id),
+    all(tamil_nadu_open$female_winner_later %in% 0:1),
+    !anyNA(tamil_nadu_primary[c("bootstrap_low", "bootstrap_high")]))
+  tamil_nadu_comparison <- tamil_nadu_primary |> transmute(
+    setting = "Tamil Nadu", period = "2011--2019/2021", estimate, standard_error,
+    conf_low = bootstrap_low, conf_high = bootstrap_high, n,
+    evidence = "Additional GP-head comparison", inference = "Wild cluster bootstrap, 9999 draws"
+  )
   wb <- read_csv("wb/tabs/selection_adjustment_comparison.csv", show_col_types = FALSE)
   wb_arms <- read_csv("wb/tabs/selection_missing_outcome_arms.csv", show_col_types = FALSE)
   bounds <- read_csv("wb/tabs/selection_missing_outcome_bounds.csv", show_col_types = FALSE)
@@ -425,6 +442,7 @@ build_additional_evidence <- function(root = getwd()) {
   wb_primary <- wb |> filter(model == "No adjustment", se_type == "HC2")
   forest <- bind_rows(
     main,
+    tamil_nadu_comparison,
     estimates |> filter(specification == "Unadjusted") |>
       transmute(
         period = sub("^[^ ]+ ", "", setting), setting = sub(" .*", "", setting),
@@ -451,7 +469,7 @@ build_additional_evidence <- function(root = getwd()) {
   published <- read_csv("data/additional_evidence/wb_published_estimates.csv", show_col_types = FALSE) |>
     mutate(conf_low = estimate - qnorm(.975) * se, conf_high = estimate + qnorm(.975) * se)
   meta_inputs <- bind_rows(
-    forest |> filter(setting != "Bihar") |> select(setting, period, estimate, standard_error),
+    forest |> filter(!setting %in% c("Bihar", "Tamil Nadu")) |> select(setting, period, estimate, standard_error),
     published |> filter(row_number() %in% 1:2) |> transmute(
       setting = "West Bengal", period = paste(exposure, outcome_year, sep = " to "),
       estimate, standard_error = se
@@ -482,6 +500,8 @@ build_additional_evidence <- function(root = getwd()) {
     "Urban variance correction = 1")
   add_meta(bind_rows(meta_inputs, forest |> filter(setting == "Bihar") |>
     select(setting, period, estimate, standard_error)), "Include Bihar's two-election regime")
+  add_meta(bind_rows(meta_inputs, tamil_nadu_comparison |>
+    select(setting, period, estimate, standard_error)), "Include Tamil Nadu's delayed election")
   add_meta(meta_inputs |> filter(!(setting == "Rajasthan" & period == "2010--2015")),
     "Exclude Rajasthan's 2015 outcome")
   for (setting in unique(meta_inputs$setting)) {
@@ -610,6 +630,12 @@ build_additional_evidence <- function(root = getwd()) {
       observed = eligible, women = c(up_primary$nonquota_women, up_primary$quota_women),
       share = women / observed),
     bihar$arms |> mutate(setting = "Bihar 2011--2016"),
+    tamil_nadu_panel |> filter(treat_later == 0) |>
+      group_by(prior_quota = treat_2011) |>
+      summarise(eligible = n(), observed = sum(!is.na(female_winner_later)),
+        women = sum(female_winner_later, na.rm = TRUE), share = women / observed,
+        .groups = "drop") |>
+      mutate(setting = "Tamil Nadu 2011--2019/2021"),
     wb_arms |> transmute(
       setting = "Birbhum 1998--2006", prior_quota = q98,
       eligible = frame_gps, observed = observed_gps, women = observed_women, share = observed_share
@@ -626,6 +652,10 @@ build_additional_evidence <- function(root = getwd()) {
   sensitivities <- bind_rows(
     estimates |> filter(!grepl("Mumbai", setting)),
     bihar$estimates |> mutate(setting = "Bihar"),
+    tamil_nadu |> filter(variance == "cluster") |>
+      transmute(setting = "Tamil Nadu", specification,
+        estimate, conf_low = coalesce(bootstrap_low, conf_low),
+        conf_high = coalesce(bootstrap_high, conf_high), n),
     wb |> filter(se_type == "HC2") |> transmute(
       setting = "Birbhum", specification = model, estimate, conf_low = conf.low, conf_high = conf.high,
       n = n
@@ -634,6 +664,9 @@ build_additional_evidence <- function(root = getwd()) {
   table(
     sensitivities |> transmute(
       Setting = setting, Specification = recode(specification,
+        "No FE" = "Unadjusted",
+        "Block FE" = "Panchayat union",
+        "Block + caste transition FE" = "Union and caste transition",
         "1998 caste strata and block" = "Prior caste and block",
         "Also condition on 2003 caste quotas" = "Also current caste",
         "No adjustment" = "Unadjusted"
@@ -646,6 +679,17 @@ build_additional_evidence <- function(root = getwd()) {
   macro <- function(name, value) {
     macros <<- c(macros, paste0("\\newcommand{\\", name, "}{", value, "}"))
   }
+  macro("appTnN", integer(tamil_nadu_primary$n))
+  macro("appTnEligible", integer(sum(tamil_nadu_panel$treat_later == 0)))
+  macro("appTnMissing", integer(sum(tamil_nadu_panel$treat_later == 0 & is.na(tamil_nadu_panel$female_winner_later))))
+  macro("appTnLinked", integer(nrow(tamil_nadu_panel)))
+  macro("appTnEstimate", fmt(100 * tamil_nadu_primary$estimate))
+  macro("appTnInterval", interval(100 * tamil_nadu_primary$bootstrap_low, 100 * tamil_nadu_primary$bootstrap_high))
+  macro("appTnControlShare", fmt(100 * tamil_nadu_primary$right_mean))
+  macro("appTnTreatedShare", fmt(100 * tamil_nadu_primary$left_mean))
+  macro("appTnBlocks", integer(tamil_nadu_primary$clusters))
+  macro("appTnEarlyN", integer(sum(tamil_nadu_open$later_year == 2019)))
+  macro("appTnLaterN", integer(sum(tamil_nadu_open$later_year == 2021)))
   macro("appUpUrbanN", integer(up_primary$n))
   macro("appUpUrbanEstimate", fmt(100 * up_primary$estimate))
   macro("appUpUrbanInterval", interval(100 * up_boot$conf_low, 100 * up_boot$conf_high))
@@ -667,6 +711,9 @@ build_additional_evidence <- function(root = getwd()) {
   macro("appMetaEstimate", fmt(100 * primary_meta$summary$estimate))
   macro("appMetaInterval", interval(100 * primary_meta$summary$conf_low, 100 * primary_meta$summary$conf_high))
   macro("appMetaSettings", primary_meta$summary$settings)
+  with_tamil_nadu <- meta_results |> filter(specification == "Include Tamil Nadu's delayed election")
+  macro("appMetaWithTn", fmt(100 * with_tamil_nadu$estimate))
+  macro("appMetaWithTnInterval", interval(100 * with_tamil_nadu$conf_low, 100 * with_tamil_nadu$conf_high))
   macro("appMetaTau", fmt(100 * sqrt(primary_meta$summary$tau_squared)))
   without_schooling_outcome <- meta_results |> filter(specification == "Exclude Rajasthan's 2015 outcome")
   without_schooling_gap <- gap_results |> filter(specification == "Exclude Rajasthan's 2015 outcome")
@@ -758,7 +805,8 @@ build_additional_evidence <- function(root = getwd()) {
 
   next_election <- bind_rows(
     forest |> filter(setting != "Bihar") |> mutate(
-      label = paste(setting, gsub("--", "\u2013", period)), position = seq.int(8 + n() - 1L, 8)
+      label = paste0(setting, " ", gsub("--", "\u2013", period), if_else(setting == "Tamil Nadu", "*", "")),
+      position = seq.int(8 + n() - 1L, 8)
     ),
     up_primary |> transmute(setting = "UP urban", period = "2012--2017", estimate, standard_error,
       conf_low = up_boot$conf_low, conf_high = up_boot$conf_high, n,
@@ -806,7 +854,7 @@ build_additional_evidence <- function(root = getwd()) {
   write_csv(wplot, "tabs/additional_wb_comparison.csv")
   draw_forest <- function(data, headings, path, height) {
     data <- data |> mutate(
-      numbers = paste0(fmt(100 * estimate), "  ", interval(100 * conf_low, 100 * conf_high)),
+      numbers = fig_minus(paste0(fmt(100 * estimate), "  ", interval(100 * conf_low, 100 * conf_high))),
       sample = if_else(pooled, "", integer(n))
     )
     p <- ggplot(data, aes(x = 100 * estimate, y = position)) +
@@ -827,7 +875,7 @@ build_additional_evidence <- function(root = getwd()) {
       ) +
       annotate("text", x = 55, y = max(headings$position), label = "Estimate [95% CI]", hjust = 0, size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
       annotate("text", x = 102, y = max(headings$position), label = "N", hjust = 1, size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
-      scale_x_continuous(breaks = seq(-30, 40, 10), limits = c(-68, 103), expand = c(0, 0)) +
+      scale_x_continuous(breaks = seq(-30, 40, 10), labels = axis_minus, limits = c(-68, 103), expand = c(0, 0)) +
       scale_y_continuous(breaks = NULL, expand = expansion(add = c(.45, .45))) +
       labs(x = "Difference in female officeholding (percentage points)", y = NULL) +
       theme_pub() +
@@ -843,7 +891,7 @@ build_additional_evidence <- function(root = getwd()) {
     )),
     tibble(position = c(max(next_election$position) + 1.1, 6, 2.2), label = c(
       "Directly elected winners", "Council-selected Pradhans", "Random-effects synthesis"
-    )), "figs/additional_persistence.pdf", 6.7
+    )), "figs/additional_persistence.pdf", 7
   )
   draw_forest(histories |> filter(!setting %in% c("Rajasthan", "Uttar Pradesh")),
     tibble(position = c(7, 2.2), label = c(

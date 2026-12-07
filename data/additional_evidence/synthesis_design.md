@@ -117,3 +117,19 @@ rule: the 2015-to-2020 comparison still concerns leaders elected under it. It is
 an influence check, not an estimate of the law's effect. The main two-state pool
 already reports the same exclusion as `Omit raj_10_15`, retaining equal state
 weights; its existing estimate and interval are now named in the manuscript.
+
+
+## Tamil Nadu extension (November 17, 2026)
+
+Added at the author's request after inspecting the saved exploratory result.
+Retain the original seven-setting primary synthesis, and report Tamil Nadu's
+2011-to-2019/2021 village-president comparison separately in the next-election
+figure, sample counts, and manuscript discussion. Its next ordinary election was
+delayed and the 2011 treatment does not resolve earlier reservation history.
+Use the existing within-union fixed-effects estimate, union-clustered sampling
+standard error, and wild cluster bootstrap interval without choosing among
+specifications by significance. Add the state as one rural setting in a separate
+overall and rural–urban sensitivity, using the same reference pooling procedure.
+The bootstrap interval is displayed; the source sampling standard error determines
+the sensitivity's weight. Unadjusted and caste-transition-adjusted models remain
+sensitivity specifications rather than independent estimates.

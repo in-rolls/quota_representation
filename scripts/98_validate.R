@@ -38,6 +38,15 @@ test_that("publication tables express rate effects in points without changing es
     c("<0.001", "<0.001", "0.001", "0.025", "--"))
 })
 
+test_that("generated LaTeX typesets negative numbers with a minus sign", {
+  for (path in list.files(here("tabs"), pattern = "[.]tex$", full.names = TRUE)) {
+    lines <- readLines(path)
+    expect_identical(tex_minus(lines), lines, info = basename(path))
+  }
+  expect_identical(tex_minus(c("& -0.4 & [-1.5, 4.5] \\\\[-2pt]", "{2-3} 2005--2010 $-1$ t-1")),
+    c("& \\ensuremath{-}0.4 & [\\ensuremath{-}1.5, 4.5] \\\\[-2pt]", "{2-3} 2005--2010 $-1$ t-1"))
+})
+
 test_that("source acquisition verifies cold-cache downloads and skips mismatched siblings", {
   root <- tempfile("pinned-source-")
   dir.create(root)
@@ -151,7 +160,6 @@ test_that("candidacy joins conserve rows and keep unknown outcomes unavailable",
   analysis <- read_parquet(here("data/raj/candidacy_analysis.parquet"))
   panel <- read_parquet(election_panel_path("raj", "raj_05_20.parquet"))
   expect_equal(nrow(analysis), nrow(panel))
-  expect_true(all(analysis$fem_vote_share >= 0 & analysis$fem_vote_share <= 1, na.rm = TRUE))
   expect_true(all(analysis$prop_women >= 0 & analysis$prop_women <= 1, na.rm = TRUE))
   unknown_events <- candidates |>
     summarise(
@@ -166,7 +174,7 @@ test_that("candidacy history comparisons reproduce with within-block OLS", {
   analysis <- read_parquet(here("data/raj/candidacy_analysis.parquet")) |>
     filter(treat_2020 == 0)
   reported <- read_csv(here("tabs/candidacy_estimates.csv"), show_col_types = FALSE)
-  for (outcome in c("women_present", "prop_women", "num_women", "fem_vote_share")) {
+  for (outcome in c("women_present", "prop_women")) {
     data <- analysis |> drop_na(all_of(c(outcome, "dist_samiti_2020", "treat_2005", "treat_2010", "treat_2015")))
     group <- data$dist_samiti_2020
     x <- model.matrix(~ treat_2005 * treat_2010 * treat_2015, data = data)[, -1]

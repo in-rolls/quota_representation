@@ -48,6 +48,32 @@ The final eligible roster has 1310 offices; 1295 observed outcomes comprise 72/5
 
 Block-cluster inference uses `sandwich::vcovCL(type="HC1",cadjust=TRUE)` and t(G−1) critical values. The finite-sample multiplier is G/(G−1)×(N−1)/(N−rank(X)). Independent NumPy reconstruction and R matrix calculations agree. The sole tied linked source winner was explicitly elected by lot and belongs to a currently women-reserved office, so is excluded from this comparison. The 2016–2021 pair does not measure quota withdrawal: the statutory regime carries reservation through both elections, and the available current reservation feed does not establish an election date.
 
+## Tamil Nadu 2011–2019/2021
+
+Added November 17, 2026, at the author's request. This comparison concerns village
+panchayat presidents, not urban ward councilors. The existing pooled-corpus pin
+`local_elections_exploratory` supplies recorded winner sex and one-to-one seat links;
+`scripts/02g_tamil_nadu_panels.R` builds the panel and `scripts/14_tamil_nadu.R`
+estimates the models. Both scripts now run in the main analysis driver. Inputs
+remain checksum-verified through `data/manifest.yaml`.
+
+The next ordinary election after 2011 occurred in 2019 or 2021; the 2016 election
+was canceled. Women's reservation increased from one third to one half. The
+2011 flag does not establish exactly one reserved term: earlier exposure under
+the ten-year rotation rule has not been reconstructed. The comparison is
+descriptive. The main specification compares offices within panchayat unions and
+uses union-clustered standard errors and a 9,999-draw wild cluster bootstrap.
+Unadjusted and caste-transition-adjusted specifications remain in the sensitivity
+table. Recorded sex is never filled from names or quota status.
+
+The appendix generator reads the panel and inference table, records their hashes,
+and generates the sample table, inline macros, and forest-plot row. An asterisk
+marks exclusion from the original seven-setting primary pool. A separate
+sensitivity adds Tamil Nadu to that pool and to the rural–urban comparison.
+The primary specification is retained rather than selected after seeing the new
+estimate. `98b_validate_additional_evidence.R` independently reconstructs the
+counts, within-union coefficient, and cluster covariance.
+
 ## West Bengal
 
 `wb_published_estimates.csv` transcribes Table III, columns 1–2, p. 1511 of [Beaman et al. (2009)](https://cpb-us-w2.wpmucdn.com/campuspress.yale.edu/dist/7/2986/files/2019/06/QJE-2009_Powerful-Women_Beaman-Chattopadhyay-Duflo-Topalova-Pande.pdf), preserved as `beaman_2009.pdf`. The four coefficients, standard errors, eligible sample sizes and baseline means were checked against the rendered table. The generator computes normal 95% intervals from rounded published coefficients/SEs. These are published estimates, not a microdata replication. The 2008 contrasts share one regression; Birbhum is part of the six-district sample. District selection was logistical rather than statewide random sampling.
@@ -74,11 +100,11 @@ The analysis reads the reviewed Bengaluru panel at `../local_elections/data/karn
 
 Chandigarh's 2016 comparison has no woman winner in either arm (0/6 and 0/11). The raw difference is zero, but its uncertainty is not. All urban ward contrasts use Newcombe intervals combining independent Wilson score intervals (Newcombe 1998, DOI `10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I`). The point estimate remains the raw difference. For inverse-variance synthesis only, each arm's event proportion is regularized as `(x + 0.5)/(n + 1)`, and the variance is the sum of `p*(1-p)/n` across arms. `metafor::escalc(measure="RD", add=.5, to="all", addyi=FALSE, addvi=TRUE, vtype="UB")` implements this formula; despite the API label, the regularized variance is not asserted unbiased or conservative. A sensitivity uses one instead of one-half added to each cell. The score intervals are not converted into standard errors.
 
-Chandigarh's two comparisons are averaged within city, with maximum feasible positive correlation as the primary variance assumption. Bengaluru adds one independent geographic setting; Chandigarh adds no new setting. The synthesis therefore has four urban and three rural settings. `tabs/additional_urban_expansion.csv` separates changes due to data from changes due to the variance method: the original six-setting HC2 analysis, the same data with regularized variances, each addition alone, and both additions. `tabs/additional_urban_missing_outcomes.csv` recomputes the city contrast and rural–urban synthesis for each unresolved outcome value, changing one city's missing outcome at a time.
+Chandigarh's two comparisons are averaged within city, with maximum feasible positive correlation as the primary variance assumption. Bengaluru adds one independent geographic setting; Chandigarh adds no new setting. The primary synthesis therefore has four urban and three rural settings; Tamil Nadu is an additional rural sensitivity. `tabs/additional_urban_expansion.csv` separates changes due to data from changes due to the variance method: the original six-setting HC2 analysis, the same data with regularized variances, each addition alone, and both additions. `tabs/additional_urban_missing_outcomes.csv` recomputes the city contrast and rural–urban synthesis for each unresolved outcome value, changing one city's missing outcome at a time.
 
 ## Outputs and validation
 
-The upstream Delhi Parquet preserves source and reviewed fields; `bihar_2011_2016.csv` preserves eligibility, linkage scores, source outcomes and recoveries. The `tabs/additional_*` CSVs retain coefficients in probability units; TeX tables, macros and figures use percentage points. `additional_all_estimates.csv` supplies all 26 distinct primary contrasts, including the Rajasthan and UP history contrasts tabulated separately: `figs/additional_persistence.pdf` for next-election comparisons and `figs/additional_histories.pdf` for the additional settings’ longer histories and follow-up outcomes. Original standard errors are retained separately from the displayed bootstrap intervals. `additional_samples.tex` combines the additional microdata sample counts; `additional_sensitivity.tex` combines alternative specifications. These tables have distinct roles and do not repeat every forest-plot result.
+The upstream Delhi Parquet preserves source and reviewed fields; `bihar_2011_2016.csv` preserves eligibility, linkage scores, source outcomes and recoveries. The `tabs/additional_*` CSVs retain coefficients in probability units; TeX tables, macros and figures use percentage points. `additional_all_estimates.csv` supplies all 27 distinct primary contrasts, including the Rajasthan and UP history contrasts tabulated separately: `figs/additional_persistence.pdf` for next-election comparisons and `figs/additional_histories.pdf` for the additional settings’ longer histories and follow-up outcomes. Original standard errors are retained separately from the displayed bootstrap intervals. `additional_samples.tex` combines the additional microdata sample counts; `additional_sensitivity.tex` combines alternative specifications. These tables have distinct roles and do not repeat every forest-plot result.
 
 The exploratory meta-analysis is specified in [synthesis_design.md](synthesis_design.md). `additional_meta_inputs.csv` contains 13 next-election contrasts; `additional_meta_settings.csv` records seven setting averages, assumed sampling variances, and normalized random-effects weights. `additional_meta_sensitivity.csv/.tex` reports all correlation, geographic, duration, and election-selection sensitivities. The manuscript quotes the pooled estimate and interval through generated macros. This is a selected-settings descriptive synthesis, not a national causal effect or systematic review. The primary within-setting correlation is assumed. A sensitivity uses estimated joint block covariance for Rajasthan and UP. Bihar is included in a separate eight-setting sensitivity; overlapping Birbhum and cumulative-history contrasts are not counted as independent studies. Numerical results and labels are generated from the same estimates.
 

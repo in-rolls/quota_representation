@@ -168,16 +168,14 @@ for (i in c(2L, 4L)) {
 }
 
 candidacy <- read_csv(here("tabs/candidacy_estimates.csv"), show_col_types = FALSE)
-candidate_prefix <- c(women_present = "candAny", prop_women = "candShare",
-  num_women = "candCount", fem_vote_share = "candVotes")
+candidate_prefix <- c(women_present = "candAny", prop_women = "candShare")
 for (outcome in names(candidate_prefix)) {
   row <- candidacy |> filter(model == paste0(outcome, "_fe"), term == "treat_2015")
   stopifnot(nrow(row) == 1L)
-  factor <- if (outcome == "num_women") 1 else 100
   prefix <- candidate_prefix[[outcome]]
-  numbers[prefix] <- format_number(factor * row$estimate)
-  numbers[paste0(prefix, "Low")] <- format_number(factor * row$conf.low)
-  numbers[paste0(prefix, "High")] <- format_number(factor * row$conf.high)
+  numbers[prefix] <- format_number(100 * row$estimate)
+  numbers[paste0(prefix, "Low")] <- format_number(100 * row$conf.low)
+  numbers[paste0(prefix, "High")] <- format_number(100 * row$conf.high)
 }
 
 

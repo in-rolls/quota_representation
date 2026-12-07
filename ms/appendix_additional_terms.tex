@@ -2,7 +2,20 @@
 \section{Additional Reserved Terms}\label{sec:app_additional_terms}
 \suppressfloats[t]
 
-Adding a second reserved term yields small, imprecise estimated increments. Larger full-sample estimates for three terms rather than one are sensitive to the districts included. We distinguish these additional-term comparisons from three terms versus no observed reservation, which also includes the immediately preceding reserved term.
+Table~\ref{tab:additional_term_main} compares two consecutive reserved terms with one in every eligible election. Here we hold all three prior assignments fixed and examine which earlier term is added to reservation in 2015. In these final-election comparisons, the estimated increments from a second term are small and imprecise. Larger full-sample estimates for three terms rather than one are sensitive to the districts included. These comparisons hold the most recent reserved term fixed. Comparing three reserved terms with none does not, because that contrast also includes the effect of the most recent term.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Women's Winning Rates after Two Consecutive Reserved Terms versus One}
+    \label{tab:additional_term_main}
+    \small
+    \input{../tabs/consecutive_term_gain.tex}
+    \par\smallskip
+    \begin{minipage}{\textwidth}\footnotesize
+    \emph{Notes:} Counts are open GP head elections with an observed winner. The difference is the percentage-point difference in women's winning rates between seats reserved in both preceding elections and seats reserved only in the immediately preceding election, comparing GPs within 2010 blocks. Each election receives equal weight in the average. The 95\% intervals resample 2010 blocks jointly across elections within each state.
+    \end{minipage}
+\end{table}
+\FloatBarrier
 
 \subsection{History Contrasts, Sample Support, and Precision}
 
@@ -13,7 +26,7 @@ Table~\ref{tab:cumulative_contrasts} combines the contrasts, history counts, sha
 
 \subsection{Comparisons Using Only Two Histories}
 
-A regression including several treatment histories can mix effects of other histories when effects vary across blocks \citep{goldsmithpinkham2024contamination}. Table~\ref{tab:history_pair_contrasts} reestimates each contrast using only its two histories, with the same outcome-year block fixed effects, clustering, and district restrictions. Each estimate is a weighted average of within-block differences between those histories; blocks containing only one history receive zero weight. The weights vary across contrasts, so differences from the original model can reflect both the removal of other histories and a change in weighting. This check does not resolve the assumptions about quota assignment or selection into open seats.
+A regression including several treatment histories can mix effects of other histories when effects vary across blocks \citep{goldsmithpinkham2024contamination}. Table~\ref{tab:history_pair_contrasts} reestimates each contrast using only its two histories, with the same outcome-year block fixed effects, clustering, and district restrictions. Each estimate is a weighted average of within-block differences between those histories; blocks containing only one history receive zero weight. The weights vary across contrasts, so differences from the original model can reflect both the removal of other histories and a change in weighting.
 
 For three reserved terms rather than one, Rajasthan's full-sample estimate falls from \rajFullExtra{} to \pairRajFull{} percentage points (95\% interval [\pairRajFullLow{}, \pairRajFullHigh{}]); UP's changes from \upFullExtra{} to \pairUpFull{} ([\pairUpFullLow{}, \pairUpFullHigh{}]). Under the district restriction, the two-history estimates are \pairRajRestricted{} points in Rajasthan ([\pairRajRestrictedLow{}, \pairRajRestrictedHigh{}]) and \pairUpRestricted{} in UP ([\pairUpRestrictedLow{}, \pairUpRestrictedHigh{}]). The evidence for larger gains from extended reservation therefore remains sensitive to specification and sample.
 

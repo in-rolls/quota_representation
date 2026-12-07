@@ -6,7 +6,6 @@ source(here("scripts/00_config.R"))
 source(here("scripts/00_utils.R"))
 
 candidates <- read_parquet(raj_product_path("candidates_2020_events.parquet"))
-winners <- read_parquet(raj_product_path("winners_2020_events.parquet"))
 candidacy <- candidates |>
   filter(gp_event_unique) |>
   summarise(
@@ -22,30 +21,9 @@ candidacy <- candidates |>
       all(candidate_key_unique) && !anyNA(candidate_female) ~ 0L
     ), .by = match_key
   )
-votes <- winners |>
-  filter(winner_key_unique, gp_event_unique) |>
-  mutate(
-    across(
-      c(vote_secure_by_winner, vote_secure_by_runnerup, total_valid_votes),
-      ~ parse_number(as.character(.x), na = c("", "NA", "--", "-"))
-    ),
-    fem_vote_share = if_else(
-      total_valid_votes > 0 & vote_secure_by_winner >= 0 & vote_secure_by_runnerup >= 0 &
-        vote_secure_by_winner + vote_secure_by_runnerup <= total_valid_votes,
-      (female_winner_2020 * vote_secure_by_winner +
-        female_runnerup_2020 * vote_secure_by_runnerup) / total_valid_votes,
-      NA_real_
-    )
-  ) |>
-  select(match_key, fem_vote_share)
-
 panel <- read_parquet(election_panel_path("raj", "raj_05_20.parquet"))
 analysis <- panel |>
   left_join(candidacy,
-    by = c("match_key_2020" = "match_key"),
-    relationship = "many-to-one", na_matches = "never"
-  ) |>
-  left_join(votes,
     by = c("match_key_2020" = "match_key"),
     relationship = "many-to-one", na_matches = "never"
   )
@@ -53,7 +31,7 @@ stopifnot(nrow(panel) == nrow(analysis))
 write_parquet(analysis, here("data/raj/candidacy_analysis.parquet"))
 open_seats <- analysis |> filter(treat_2020 == 0)
 models <- list()
-for (outcome in c("prop_women", "num_women", "women_present", "fem_vote_share")) {
+for (outcome in c("prop_women", "women_present")) {
   models[[paste0(outcome, "_ols")]] <- feols(
     as.formula(paste(outcome, "~ treat_2005 * treat_2010 * treat_2015")),
     data = open_seats, vcov = ~dist_samiti_2020, ssc = MODEL_SSC, fixef.rm = "none"
@@ -104,14 +82,13 @@ up_open |>
     any_woman_observed = sum(!is.na(women_present))) |>
   write_csv(here("tabs/up_candidacy_coverage.csv"))
 
-shown <- c("prop_women_fe", "up_prop_women_fe", "women_present_fe", "up_women_present_fe",
-  "num_women_fe", "fem_vote_share_fe")
+shown <- c("prop_women_fe", "up_prop_women_fe", "women_present_fe", "up_women_present_fe")
 aer_etable(models[shown],
-  outcome_scale = c(100, 100, 100, 100, 1, 100),
+  outcome_scale = c(100, 100, 100, 100),
   file = here("tabs/candidacy_combined.tex"),
   title = "Candidacy in Open Seats (Rajasthan 2020 and Uttar Pradesh 2021)", label = "tab:candidacy_combined",
-  headers = list(c("Women (\\%)", "Women (\\%)", "Any woman (\\%)", "Any woman (\\%)", "Women (N)", "Votes (\\%)"),
-    c("Rajasthan", "UP", "Rajasthan", "UP", "Rajasthan", "Rajasthan")),
+  headers = list(c("Women (\\%)", "Women (\\%)", "Any woman (\\%)", "Any woman (\\%)"),
+    c("Rajasthan", "UP", "Rajasthan", "UP")),
   dict = DICT_RAJ,
   notes = paste(
     "Samples comprise GPs open to women and men at follow-up with observed treatment histories.",
@@ -121,7 +98,6 @@ aer_etable(models[shown],
     "shares require known sex for every observed candidate, and zero for any-woman requires no unknown sex.",
     "No independent contestant total verifies UP roster completeness.",
     "Rajasthan candidate records are linked within the same general-election phase and GP.",
-    "The vote outcome covers women among the top two candidates divided by all valid votes.",
     "Unresolved candidate counts or sex are unavailable where needed for the outcome."
   )
 )

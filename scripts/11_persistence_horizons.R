@@ -205,7 +205,7 @@ write_persistence_exhibits <- function(results, differences) {
       cursor <- cursor - length(selected) - 2
     }
     headings <- bind_rows(headings)
-    data <- data |> mutate(display = paste0(pp(estimate), " ", ci_text(bootstrap_low, bootstrap_high)))
+    data <- data |> mutate(display = fig_minus(paste0(pp(estimate), " ", ci_text(bootstrap_low, bootstrap_high))))
     stopifnot(all(100 * data$bootstrap_low > left), all(100 * data$bootstrap_high < right))
     plot <- ggplot(data, aes(x = 100 * estimate, y = position)) +
       geom_vline(xintercept = 0, color = FIG_STYLE$reference,
@@ -222,7 +222,7 @@ write_persistence_exhibits <- function(results, differences) {
         size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
       annotate("text", x = right, y = max(headings$position), label = "Estimate [95% CI]",
         hjust = 0, size = FIG_STYLE$label_size, family = FIG_STYLE$family) +
-      scale_x_continuous(limits = limits, breaks = breaks, expand = c(0, 0)) +
+      scale_x_continuous(limits = limits, breaks = breaks, labels = axis_minus, expand = c(0, 0)) +
       scale_y_continuous(breaks = NULL, expand = expansion(add = .6)) +
       labs(x = "Difference in women winning (percentage points)", y = NULL, subtitle = subtitle) +
       theme_pub() + theme(axis.ticks.y = element_blank(), plot.margin = margin(5, 3, 5, 3))

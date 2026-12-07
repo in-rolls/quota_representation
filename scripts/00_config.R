@@ -21,6 +21,18 @@ format_number <- function(x, digits = 1) {
   ifelse(is.na(rounded), "--", sprintf(paste0("%.", digits, "f"), rounded))
 }
 
+## A hyphen before a number prints as a hyphen in LaTeX text mode, not a minus.
+## \ensuremath works in text and in math, so number macros stay usable in both.
+## Lengths (\\[-2pt], \vspace{-1em}) and ranges (2-3, 2005--2010) are left alone.
+tex_minus <- function(lines) {
+  gsub("(?<![0-9A-Za-z\\\\}$-])-(?=[0-9]*[.]?[0-9]+(?![0-9.]*(pt|em|ex|cm|mm|in|\\\\[A-Za-z])))",
+    "\\\\ensuremath{-}", lines, perl = TRUE)
+}
+
+## Figures are drawn by cairo, so they take the Unicode minus directly.
+fig_minus <- function(x) gsub("(?<![0-9A-Za-z])-(?=[0-9.])", "\u2212", x, perl = TRUE)
+axis_minus <- scales::label_number(style_negative = "minus", big.mark = "")
+
 screen_characteristic_age <- function(age) {
   # Panchayat eligibility starts at 21; 110 is a plausibility screen, not a legal maximum.
   age <- as.numeric(age)

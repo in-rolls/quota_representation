@@ -2,20 +2,20 @@
 \section{Quota Assignment and Identification}\label{sec:app_identification}
 \suppressfloats[t]
 
-Quota assignments vary across elections, and our panels include both consecutive reservations and transitions out of reservation. We present four types of evidence on identification: treatment rotation regressions, chi-squared tests of independence, balance tests on prior electoral characteristics, and balance tests on pre-treatment census covariates.
+Quota assignments vary across elections, and our panels include both consecutive reservations and transitions out of reservation. We present five types of evidence on identification: treatment rotation regressions, chi-squared tests of independence, balance tests on prior electoral characteristics, balance tests on pre-treatment Census covariates, and tests of whether future treatment predicts past outcomes.
 
 \subsection{Assignment across Elections}
 
 \begin{table}[!htbp]
     \centering
-    \caption{Treatment Rotation: Quota Assignment Correlation Across Election Cycles (2-Way Panel)}
+    \caption{Treatment Rotation: Quota Assignment Correlation across Election Cycles (Adjacent-Election Panels)}
     \label{tab:treat_corr}
     \input{../tabs/treatment_rotation.tex}
 \end{table}
 
 \begin{table}[!htbp]
     \centering
-    \caption{Treatment Rotation: Quota Assignment Correlation Across Election Cycles (4-Way Panel)}
+    \caption{Treatment Rotation: Quota Assignment Correlation across Election Cycles (Four-Election Panel)}
     \label{tab:long_term_treat_rotation}
     \input{../tabs/long_term_treatment_rotation.tex}
 \end{table}
@@ -33,11 +33,11 @@ Tables~\ref{tab:chi_sq_raj} and \ref{tab:chi_sq_up} test independence of quota a
 
 \subsection{Balance on Prior Electoral Characteristics}
 
-Table~\ref{tab:balance_electoral} tests whether quota assignment is balanced on prior electoral characteristics across all election transitions. In Rajasthan, the 2005$\rightarrow$2010 transition shows similar rates of prior female winners, but later transitions show imbalance consistent with rotation---reserved GPs were less likely to have had prior female winners. In UP, reserved GPs had slightly fewer prior female winners and differed on caste reservation status across all transitions. The primary models include block fixed effects; Table~\ref{tab:allocation_checks} separately conditions on caste reservation in the treatment election. We do not control for the sex of the winner elected under the quota assignment being studied: that is a consequence of treatment.
+Table~\ref{tab:balance_electoral} tests whether quota assignment is balanced on prior electoral characteristics across all election transitions. In Rajasthan, the 2005$\rightarrow$2010 transition shows similar rates of prior female winners, but later transitions show imbalance consistent with rotation: reserved GPs were less likely to have had prior female winners. In UP, reserved GPs had slightly fewer prior female winners and differed on caste reservation status across all transitions. The primary models include block fixed effects; Table~\ref{tab:allocation_checks} separately conditions on caste reservation in the treatment election. We do not control for the sex of the winner elected under the quota assignment being studied: that is a consequence of treatment.
 
 \begin{table}[!htbp]
     \centering
-    \caption{Electoral Balance Tests for Quota Assignment Across Election Cycles}
+    \caption{Electoral Balance Tests for Quota Assignment across Election Cycles}
     \label{tab:balance_electoral}
     \input{../tabs/balance_electoral}
 \end{table}

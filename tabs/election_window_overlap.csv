@@ -1,0 +1,125 @@
+"state","first","second","repeated_gps"
+"raj","Persistence_1_1","Consecutive reservations_1_1",4377
+"raj","Persistence_1_1","Persistence_1_2",1250
+"raj","Persistence_1_1","Consecutive reservations_1_2",844
+"raj","Persistence_1_1","Persistence_1_3",371
+"raj","Persistence_1_1","Consecutive reservations_1_3",249
+"raj","Persistence_1_1","Persistence_2_2",1250
+"raj","Persistence_1_1","Consecutive reservations_2_2",1250
+"raj","Persistence_1_1","Persistence_2_3",371
+"raj","Persistence_1_1","Consecutive reservations_2_3",371
+"raj","Consecutive reservations_1_1","Persistence_1_2",1250
+"raj","Consecutive reservations_1_1","Consecutive reservations_1_2",844
+"raj","Consecutive reservations_1_1","Persistence_1_3",371
+"raj","Consecutive reservations_1_1","Consecutive reservations_1_3",249
+"raj","Consecutive reservations_1_1","Persistence_2_2",1250
+"raj","Consecutive reservations_1_1","Consecutive reservations_2_2",1250
+"raj","Consecutive reservations_1_1","Persistence_2_3",371
+"raj","Consecutive reservations_1_1","Consecutive reservations_2_3",371
+"raj","Persistence_1_2","Consecutive reservations_1_2",844
+"raj","Persistence_1_2","Persistence_1_3",371
+"raj","Persistence_1_2","Consecutive reservations_1_3",249
+"raj","Persistence_1_2","Persistence_2_2",1250
+"raj","Persistence_1_2","Consecutive reservations_2_2",1250
+"raj","Persistence_1_2","Persistence_2_3",371
+"raj","Persistence_1_2","Consecutive reservations_2_3",371
+"raj","Persistence_1_2","Persistence_3_3",371
+"raj","Persistence_1_2","Consecutive reservations_3_3",371
+"raj","Consecutive reservations_1_2","Persistence_1_3",249
+"raj","Consecutive reservations_1_2","Consecutive reservations_1_3",249
+"raj","Consecutive reservations_1_2","Persistence_2_2",1674
+"raj","Consecutive reservations_1_2","Consecutive reservations_2_2",1674
+"raj","Consecutive reservations_1_2","Persistence_2_3",507
+"raj","Consecutive reservations_1_2","Consecutive reservations_2_3",249
+"raj","Consecutive reservations_1_2","Persistence_3_3",507
+"raj","Consecutive reservations_1_2","Consecutive reservations_3_3",507
+"raj","Persistence_1_3","Consecutive reservations_1_3",249
+"raj","Persistence_1_3","Persistence_2_2",371
+"raj","Persistence_1_3","Consecutive reservations_2_2",371
+"raj","Persistence_1_3","Persistence_2_3",371
+"raj","Persistence_1_3","Consecutive reservations_2_3",371
+"raj","Persistence_1_3","Persistence_3_3",371
+"raj","Persistence_1_3","Consecutive reservations_3_3",371
+"raj","Consecutive reservations_1_3","Persistence_2_2",249
+"raj","Consecutive reservations_1_3","Consecutive reservations_2_2",249
+"raj","Consecutive reservations_1_3","Persistence_2_3",249
+"raj","Consecutive reservations_1_3","Consecutive reservations_2_3",417
+"raj","Consecutive reservations_1_3","Persistence_3_3",417
+"raj","Consecutive reservations_1_3","Consecutive reservations_3_3",417
+"raj","Persistence_2_2","Consecutive reservations_2_2",4095
+"raj","Persistence_2_2","Persistence_2_3",1260
+"raj","Persistence_2_2","Consecutive reservations_2_3",426
+"raj","Persistence_2_2","Persistence_3_3",1260
+"raj","Persistence_2_2","Consecutive reservations_3_3",1260
+"raj","Consecutive reservations_2_2","Persistence_2_3",1260
+"raj","Consecutive reservations_2_2","Consecutive reservations_2_3",426
+"raj","Consecutive reservations_2_2","Persistence_3_3",1260
+"raj","Consecutive reservations_2_2","Consecutive reservations_3_3",1260
+"raj","Persistence_2_3","Consecutive reservations_2_3",426
+"raj","Persistence_2_3","Persistence_3_3",1260
+"raj","Persistence_2_3","Consecutive reservations_3_3",1260
+"raj","Consecutive reservations_2_3","Persistence_3_3",943
+"raj","Consecutive reservations_2_3","Consecutive reservations_3_3",943
+"raj","Persistence_3_3","Consecutive reservations_3_3",4214
+"up","Persistence_1_1","Consecutive reservations_1_1",28002
+"up","Persistence_1_1","Persistence_1_2",14518
+"up","Persistence_1_1","Consecutive reservations_1_2",6777
+"up","Persistence_1_1","Persistence_1_3",6825
+"up","Persistence_1_1","Consecutive reservations_1_3",2914
+"up","Persistence_1_1","Persistence_2_2",14518
+"up","Persistence_1_1","Consecutive reservations_2_2",14518
+"up","Persistence_1_1","Persistence_2_3",6825
+"up","Persistence_1_1","Consecutive reservations_2_3",6825
+"up","Consecutive reservations_1_1","Persistence_1_2",14518
+"up","Consecutive reservations_1_1","Consecutive reservations_1_2",6777
+"up","Consecutive reservations_1_1","Persistence_1_3",6825
+"up","Consecutive reservations_1_1","Consecutive reservations_1_3",2914
+"up","Consecutive reservations_1_1","Persistence_2_2",14518
+"up","Consecutive reservations_1_1","Consecutive reservations_2_2",14518
+"up","Consecutive reservations_1_1","Persistence_2_3",6825
+"up","Consecutive reservations_1_1","Consecutive reservations_2_3",6825
+"up","Persistence_1_2","Consecutive reservations_1_2",6781
+"up","Persistence_1_2","Persistence_1_3",6828
+"up","Persistence_1_2","Consecutive reservations_1_3",2916
+"up","Persistence_1_2","Persistence_2_2",14524
+"up","Persistence_1_2","Consecutive reservations_2_2",14524
+"up","Persistence_1_2","Persistence_2_3",6828
+"up","Persistence_1_2","Consecutive reservations_2_3",6828
+"up","Persistence_1_2","Persistence_3_3",6828
+"up","Persistence_1_2","Consecutive reservations_3_3",6828
+"up","Consecutive reservations_1_2","Persistence_1_3",2916
+"up","Consecutive reservations_1_2","Consecutive reservations_1_3",2916
+"up","Consecutive reservations_1_2","Persistence_2_2",10785
+"up","Consecutive reservations_1_2","Consecutive reservations_2_2",10785
+"up","Consecutive reservations_1_2","Persistence_2_3",4913
+"up","Consecutive reservations_1_2","Consecutive reservations_2_3",2916
+"up","Consecutive reservations_1_2","Persistence_3_3",4913
+"up","Consecutive reservations_1_2","Consecutive reservations_3_3",4913
+"up","Persistence_1_3","Consecutive reservations_1_3",2916
+"up","Persistence_1_3","Persistence_2_2",6828
+"up","Persistence_1_3","Consecutive reservations_2_2",6828
+"up","Persistence_1_3","Persistence_2_3",6828
+"up","Persistence_1_3","Consecutive reservations_2_3",6828
+"up","Persistence_1_3","Persistence_3_3",6828
+"up","Persistence_1_3","Consecutive reservations_3_3",6828
+"up","Consecutive reservations_1_3","Persistence_2_2",2916
+"up","Consecutive reservations_1_3","Consecutive reservations_2_2",2916
+"up","Consecutive reservations_1_3","Persistence_2_3",2916
+"up","Consecutive reservations_1_3","Consecutive reservations_2_3",3714
+"up","Consecutive reservations_1_3","Persistence_3_3",3714
+"up","Consecutive reservations_1_3","Consecutive reservations_3_3",3714
+"up","Persistence_2_2","Consecutive reservations_2_2",25963
+"up","Persistence_2_2","Persistence_2_3",12274
+"up","Persistence_2_2","Consecutive reservations_2_3",7758
+"up","Persistence_2_2","Persistence_3_3",12274
+"up","Persistence_2_2","Consecutive reservations_3_3",12274
+"up","Consecutive reservations_2_2","Persistence_2_3",12274
+"up","Consecutive reservations_2_2","Consecutive reservations_2_3",7758
+"up","Consecutive reservations_2_2","Persistence_3_3",12274
+"up","Consecutive reservations_2_2","Consecutive reservations_3_3",12274
+"up","Persistence_2_3","Consecutive reservations_2_3",7758
+"up","Persistence_2_3","Persistence_3_3",12274
+"up","Persistence_2_3","Consecutive reservations_3_3",12274
+"up","Consecutive reservations_2_3","Persistence_3_3",10094
+"up","Consecutive reservations_2_3","Consecutive reservations_3_3",10094
+"up","Persistence_3_3","Consecutive reservations_3_3",30975

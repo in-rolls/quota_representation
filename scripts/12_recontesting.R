@@ -239,6 +239,7 @@ build_recontesting <- function() {
     geom_linerange(aes(xmin = 100 * conf_low, xmax = 100 * conf_high), orientation = "y",
       color = FIG_STYLE$interval, linewidth = FIG_STYLE$interval_width) +
     geom_point(size = FIG_STYLE$point_size, color = FIG_STYLE$estimate) + facet_wrap(vars(cohort), ncol = 1, scales = "free_y") +
+    scale_x_continuous(labels = axis_minus) +
     labs(x = "Prior quota minus non-quota winners (percentage points)", y = NULL) + theme_pub() + theme(axis.ticks.y = element_blank())
   ggsave(here("figs/recontesting.pdf"), fig, width = FIG_WIDTH_FULL, height = 3.5, device = cairo_pdf)
   invisible(list(base = base, estimates = estimates, coverage = coverage))
