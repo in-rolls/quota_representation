@@ -74,11 +74,23 @@ upstream:
       data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication code.do: 6bf54345d2f4a0445c778dc444a0ea1f206210b1aef9948463414beb95965fef
   local_elections:
     repo: in-rolls/local_elections
-    ref: ec883d74e7b1c0f2ce17087cbf6f337ef111153c
+    ref: 74f4ba6f683e074f9f95febd7f2c5b6b0211d2b2
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
-      data/sources.json: 9489e509626d2a129f57e158c401f3520fc753a99a324a5b44b7a0628e57123e
+      data/sources.json: 9bfb7d1e1a2fe763cfa1df722b3621fc7e1db6e632faac911ba6ff1c86f6b4f4
+      data/maharashtra/release/sarpanch_results.parquet: cde1e7278050a5c908e65df1b96884558d30a2df930da43b022ba41c3fc2ce69
+      data/bihar/release/2006/gp_head_reservations.parquet: 12e8f3c8fa31003db4d1c71a74d5092381865e742dab5c75d107e51fce35b328
+      data/bihar/release/linkage/mukhiya_2006_2016.parquet: d12c83be64678532bbe1bca0ebca165efa1298aac6cd8b97f76e4a60fb92b9e2
+      data/chandigarh/release/winner_outcomes_2021.csv: e39e161cd4a0bc9d7ad47bef21606f53246654204ddc4140b43f2f7ce6cdc383
+      data/delhi/release/wards_2007_2012.parquet: 379fb8663656fa8788b9941d1f935e754fe888429ddc147759f93edd5fe73f4a
+      data/delhi/release/2012/winners.parquet: 4043259dbfc9d1017784015991bec70841f5a71211970aa7a2807c4058afd8bf
+      data/delhi/release/2017/winners.parquet: 17dc09ffe21727ad9850860b68bc440ba75d3a1c3c3bf6cde9e3ad8498027ef9
+      data/delhi/release/2022/winners.parquet: ac70d97371ee9ca2e3463aae91f616055183d7260efd78c412c333c97d121ce3
+      data/uttar_pradesh/release/2012/municipal_council_chair_declared_winner.parquet: 344e64c232ea8c7c660d0e36a499d30fddcaffd42a23059f6e2438aa8cef2e47
+      data/uttar_pradesh/release/2012/nagar_panchayat_chair_declared_winner.parquet: 53d9a5b8c53874d48fd0e7dc8e7833fc1267d84a65115229c962a97b2fbffbd0
+      data/uttar_pradesh/release/2017/municipal_council_chair_declared_winner.parquet: e31cb3a5e51b34a969199744c9aa9630ff6324327e58903e3ad8585eb0e18ade
+      data/uttar_pradesh/release/2017/nagar_panchayat_chair_declared_winner.parquet: e5f57cb3b2f6402bc404510ffa9b6c2dc68fe8853c3d79554fa28e1dcd31325f
       data/delhi/release/ward_area_overlaps.csv: 1590988effe20579a0984082d880cd01aaab0873b6d818c234e158aba1ca03ad
       data/chandigarh/release/ward_links_2016_2021.csv: da9b03cd1dfea381d3cc7532f22a59da9a5b8f119511dbe1b3e02f730c29d909
       data/maharashtra/release/mumbai/ward_crosswalk_2017_2026.csv: e5aff60c751e78a091c4e14031b672c7bee9646de6a51aa87fbd848f865772e1

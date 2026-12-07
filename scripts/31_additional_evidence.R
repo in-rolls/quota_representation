@@ -149,13 +149,13 @@ bihar_offices <- function() {
   prior <- function(year) {
     if (year == 2006L) {
       # The research roster is archived separately from the official 2006 returns.
-      state_file <- function(file) arrow::read_parquet(sibling_path(
-        paste0("data/release/", file), "local_elections_bihar"))
-      roster <- state_file("2006/gp_head_reservations.parquet") |>
+      research_file <- function(file) arrow::read_parquet(
+        pooled_path(file.path("data/bihar/release", file)))
+      roster <- research_file("2006/gp_head_reservations.parquet") |>
         transmute(ugp, from_row_id = paste0("sharan:", ugp), prior_quota = reserved_woman,
           prior_caste = reserved_caste, prior_reservation = NA_character_,
           gram_panchayat_prior = gram_panchayat)
-      return(state_file("linkage/mukhiya_2006_2016.parquet") |>
+      return(research_file("linkage/mukhiya_2006_2016.parquet") |>
         select(ugp, district_code, block_code, unit_code, name_score, link_pass) |>
         inner_join(roster, by = "ugp", relationship = "one-to-one") |>
         inner_join(current, by = c("district_code", "block_code", "unit_code"),
@@ -259,7 +259,7 @@ appendix_bihar_roster <- function(roster, printed) {
 
 appendix_delhi <- function() {
   d <- arrow::read_parquet(additional_source_path(
-    "../local_elections_delhi/data/release/persistence/wards_2007_2012.parquet"
+    "../local_elections/data/delhi/release/wards_2007_2012.parquet"
   ))
   stopifnot(nrow(d) == 272L, !anyDuplicated(d$ward_no),
     setequal(d$ward_no, as.character(1:272)), all(d$ward_no == d$prior_ward_no),

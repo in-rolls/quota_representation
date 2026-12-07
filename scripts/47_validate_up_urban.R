@@ -76,7 +76,7 @@ validate_urban_sources <- function() {
   )
   audit <- list()
   for (year in c(2012, 2017)) {
-    parsed <- read_parquet(urban_path(parsed_files[[as.character(year)]]))
+    parsed <- read_parquet(sibling_path(parsed_files[[as.character(year)]], "local_elections_up_urban"))
     releases <- urban_sources() |> filter(.data$year == .env$year) |>
       pull(path) |> map_dfr(read_parquet)
     joined <- releases |> left_join(parsed, by = c("source_observation_id" = "observation_id"),

@@ -17,8 +17,6 @@ source(here("scripts/lib/config.R"))
 # Geography and marginal outcomes were inspected before specifying these contrasts.
 # No estimate establishes random assignment or unchanged municipal boundaries.
 
-urban_path <- function(file) sibling_path(file, "local_elections_up_urban")
-
 urban_name <- function(x) {
   x <- stri_trans_nfc(x)
   stri_replace_all_regex(x, "[\\s\\p{Cf}]+", "")
@@ -27,8 +25,8 @@ urban_name <- function(x) {
 urban_sources <- function() {
   offices <- c("municipal_council_chair", "nagar_panchayat_chair")
   grid <- expand_grid(year = c(2012L, 2017L), office = offices)
-  grid |> mutate(file = paste0("data/release/", year, "/", office, "_declared_winner.parquet"),
-    path = map_chr(file, urban_path))
+  grid |> mutate(file = paste0("data/uttar_pradesh/release/", year, "/", office, "_declared_winner.parquet"),
+    path = map_chr(file, pooled_path))
 }
 
 prepare_up_urban <- function() {
@@ -125,7 +123,7 @@ build_up_urban <- function() {
   write_csv(transitions, here("data/results/up_urban_transitions.csv"))
   write_csv(influence, here("data/results/up_urban_influence.csv"))
   write_csv(prepared$sources |> mutate(sha256 = map_chr(path,
-    ~ digest::digest(.x, algo = "sha256", file = TRUE))), here("data/results/up_urban_sources.csv"))
+    ~ digest::digest(.x, algo = "sha256", file = TRUE))) |> select(-path), here("data/results/up_urban_sources.csv"))
   shown <- results |> slice(1:4)
   rows <- pmap_chr(shown, function(specification, estimate, conf_low, conf_high, n, ...) {
     sprintf("%s & %.1f & [%.1f, %.1f] & %s \\\\", specification,
