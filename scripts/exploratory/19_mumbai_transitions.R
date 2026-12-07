@@ -29,6 +29,14 @@ write_csv(estimates, file.path(results, "mumbai_transitions.csv"))
 assignments <- panel |>
   distinct(prior_year, year, ward_no, geography, prior_quota, current_quota, current_caste)
 stopifnot(!anyDuplicated(assignments[c("year", "ward_no")]))
+citywide <- read_csv(pooled_path("data/maharashtra/release/mumbai/ward_crosswalk_2017_2026.csv"),
+  col_select = c(ward_no, prior_ward_no, prior_quota, current_quota, current_caste),
+  show_col_types = FALSE)
+stopifnot(nrow(citywide) == 227L, !anyDuplicated(citywide$ward_no), !anyDuplicated(citywide$prior_ward_no))
+assignments <- bind_rows(assignments, citywide |>
+  transmute(prior_year = 2017L, year = 2026L, ward_no,
+    geography = "all wards; best matching official boundary description",
+    prior_quota, current_quota, current_caste))
 assignment_tests <- assignments |>
   group_by(prior_year, year, geography) |>
   group_modify(function(d, key) {
