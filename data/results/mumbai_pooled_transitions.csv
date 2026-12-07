@@ -1,0 +1,7 @@
+sample,model,inference,observations,wards,switching_wards,estimate,conf_low,conf_high
+all five transitions,equal election weights,ward-clustered t,491,211,108,0.09691198943433386,0.029067668730816024,0.1647563101378517
+all five transitions,equal election weights,ward wild bootstrap,491,211,108,0.09691198943433386,0.027673119857551068,0.16640896662610888
+all five transitions,ward and election fixed effects,ward-clustered t,447,167,108,0.13796136964230915,0.05036953737972441,0.2255532019048939
+four later transitions,equal election weights,ward-clustered t,373,203,76,0.07634519199812133,-0.001743831023677006,0.15443421501991966
+four later transitions,equal election weights,ward wild bootstrap,373,203,76,0.07634519199812133,-0.005025558813487858,0.15816048302247301
+four later transitions,ward and election fixed effects,ward-clustered t,297,127,76,0.14978416704783035,0.03193227872967096,0.2676360553659897

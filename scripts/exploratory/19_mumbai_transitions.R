@@ -74,3 +74,48 @@ adjusted <- panel |>
       estimate = unname(coef(fit)["prior_quota"]), conf_low = as.numeric(ci[1, 1]), conf_high = as.numeric(ci[1, 2]))
   }) |> ungroup()
 write_csv(adjusted, file.path(results, "mumbai_prior_caste_sensitivity.csv"))
+
+# Repeated ward numbers identify clusters; historical boundary continuity varies by year.
+primary <- panel |>
+  filter(current_quota == 0, !is.na(female),
+    outcome_source %in% c("replication data", "winner matched to 2011 profile",
+      "2013 councilor profile", "winner matched to 2018 profile") |
+      (outcome_source == "reviewed winner" & !is.na(prior_ward_no)))
+stopifnot(!anyDuplicated(primary[c("year", "ward_no")]),
+  all(primary$prior_ward_no[primary$year == 2026] == primary$ward_no[primary$year == 2026]))
+
+pool_mumbai <- function(d, sample_label) {
+  d$period <- factor(d$year)
+  # Sum contrasts make the main quota coefficient the arithmetic mean of the election slopes.
+  contrasts(d$period) <- contr.sum(nlevels(d$period))
+  pooled <- lm(female ~ period * prior_quota, data = d)
+  by_year <- d |> group_by(year) |>
+    summarise(gap = mean(female[prior_quota == 1]) - mean(female[prior_quota == 0]))
+  gap <- unname(coef(pooled)["prior_quota"])
+  stopifnot(isTRUE(all.equal(gap, mean(by_year$gap))))
+  cluster_count <- n_distinct(d$ward_no)
+  se <- sqrt(sandwich::vcovCL(pooled, cluster = d$ward_no, type = "HC1")["prior_quota", "prior_quota"])
+  set.seed(2026)
+  dqrng::dqset.seed(2026)
+  boot <- fwildclusterboot::boottest(pooled, param = "prior_quota", clustid = "ward_no",
+    B = 9999, engine = "R", nthreads = 1, conf_int = TRUE)
+  # Singletons have no within-ward variation. Report the actual fixed-effects sample.
+  repeated <- d |> group_by(ward_no) |> filter(n() > 1) |> ungroup()
+  within <- fixest::feols(female ~ prior_quota | year + ward_no, data = repeated,
+    vcov = ~ward_no, ssc = MODEL_SSC)
+  ci <- as.numeric(unlist(confint(within, "prior_quota")))
+  boot_ci <- as.numeric(unlist(boot$conf_int))
+  stopifnot(length(ci) == 2L, length(boot_ci) == 2L, all(is.finite(c(ci, boot_ci, se))))
+  switchers <- repeated |> group_by(ward_no) |> summarise(switches = n_distinct(prior_quota) == 2)
+  tibble(sample = sample_label,
+    model = c("equal election weights", "equal election weights", "ward and election fixed effects"),
+    inference = c("ward-clustered t", "ward wild bootstrap", "ward-clustered t"),
+    observations = c(nrow(d), nrow(d), nobs(within)),
+    wards = c(cluster_count, cluster_count, nrow(switchers)), switching_wards = sum(switchers$switches),
+    estimate = c(gap, gap, unname(coef(within)["prior_quota"])),
+    conf_low = c(gap - qt(.975, cluster_count - 1) * se, boot_ci[1], ci[1]),
+    conf_high = c(gap + qt(.975, cluster_count - 1) * se, boot_ci[2], ci[2]))
+}
+pooled_estimates <- bind_rows(pool_mumbai(primary, "all five transitions"),
+  pool_mumbai(filter(primary, year > 2002), "four later transitions"))
+write_csv(pooled_estimates, file.path(results, "mumbai_pooled_transitions.csv"))
