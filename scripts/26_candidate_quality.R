@@ -126,9 +126,9 @@ respondent_means |>
   kbl(
     format = "latex", booktabs = TRUE, digits = 2, col.names = c("Characteristic", "Mean", "Observed N"),
     caption = "Characteristics of Representatives with Recorded Phone Contact",
-    label = "phone_reply_char"
+    label = "phone_reply_char", position = "!ht"
   ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position") |>
+  kable_styling(font_size = 8) |>
   footnote(
     general = paste("Quota-seat officeholders recorded as reached on at least one attempt, including transfers and callbacks. N =", nrow(respondents)),
     threeparttable = TRUE
