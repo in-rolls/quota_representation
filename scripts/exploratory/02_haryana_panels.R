@@ -1,5 +1,5 @@
 # exploratory/02_haryana_panels.R
-# Haryana sarpanch panels from the pooled corpus: 2010-2016 (estimated) and
+# Haryana sarpanch panels from the pooled corpus: 2000-2005, 2005-2010, 2010-2016 and
 # 2016-2022 (described only)
 #
 # Where inference happens. Haryana's notifications record no winner sex, so the
@@ -15,11 +15,10 @@
 # women's offices and only persons other than women contest the rest, so in 2022 a
 # woman cannot win an open seat whatever the 2016 quota was.
 #
-# 2010 blocks whose printed categories conflict with the commission's own
-# reservation table (pooled quality flag `reservation_source_conflict`) are
-# dropped wherever 2010 is used.
+# Drop links when either endpoint has a conflict flagged by the source audit.
+# A default zero where the source does not state gender is an unknown quota.
 #
-# Output: data/hr/hr_10_16.parquet, data/hr/hr_16_22.parquet
+# Output: one data/hr/hr_YY_YY.parquet for each consecutive pair.
 
 library(arrow)
 library(dplyr)
@@ -42,7 +41,7 @@ by_year <- function(y) {
     transmute(
       row_id,
       district = district, block = block,
-      treat = reserved_woman, dalit, female_winner, conflict
+      treat = if_else(str_detect(coalesce(quality_flags, ""), "gender_not_stated"), NA_integer_, reserved_woman), dalit, female_winner, conflict
     ) |>
     rename_with(~ paste0(.x, "_", y), -row_id) |>
     rename(!!paste0("row_id_", y) := row_id)
@@ -64,16 +63,15 @@ panel <- function(a, b) {
     )
 }
 
-hr_10_16_all <- panel(2010, 2016)
-dropped <- sum(hr_10_16_all$conflict_2010)
-hr_10_16 <- filter(hr_10_16_all, !conflict_2010)
-hr_16_22 <- panel(2016, 2022)
-
-for (p in list(hr_10_16, hr_16_22)) stopifnot(!anyNA(p$gp_id), !anyDuplicated(p$gp_id))
+years <- c(2000, 2005, 2010, 2016, 2022)
 dir.create(here("data/hr"), showWarnings = FALSE)
-write_parquet(hr_10_16, here("data/hr/hr_10_16.parquet"))
-write_parquet(hr_16_22, here("data/hr/hr_16_22.parquet"))
-message(
-  "Haryana panels: 2010-2016 ", nrow(hr_10_16), " GPs (", dropped,
-  " dropped from 2010 blocks with conflicting categories); 2016-2022 ", nrow(hr_16_22), " GPs"
-)
+for (i in seq_len(length(years) - 1L)) {
+  a <- years[i]
+  b <- years[i + 1L]
+  linked <- panel(a, b)
+  clean <- filter(linked, !.data[[paste0("conflict_", a)]], !.data[[paste0("conflict_", b)]])
+  stopifnot(!anyNA(clean$gp_id), !anyDuplicated(clean$gp_id))
+  write_parquet(clean, here("data/hr", sprintf("hr_%02d_%02d.parquet", a %% 100, b %% 100)))
+  message(a, "-", b, ": ", nrow(clean), " linked GPs with known quotas; ",
+          nrow(linked) - nrow(clean), " dropped for conflicting reservation records")
+}

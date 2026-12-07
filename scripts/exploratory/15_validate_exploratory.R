@@ -44,19 +44,33 @@ test_that("Haryana panels drop conflicting 2010 blocks and keep the inferred out
 })
 
 haryana <- read_csv(here("data/results/haryana_inference.csv"), show_col_types = FALSE)
-test_that("Haryana short-term estimate reproduces after independent within-block OLS", {
-  d <- read_parquet(here("data/hr/hr_10_16.parquet")) |>
-    filter(treat_2016 == 0) |>
-    drop_na(female_winner_2016, dist_block_2016)
-  within_x <- d$treat_2010 - ave(d$treat_2010, d$dist_block_2016)
-  within_y <- d$female_winner_2016 - ave(d$female_winner_2016, d$dist_block_2016)
-  independent <- lm(within_y ~ within_x - 1)
-  covariance <- sandwich::vcovCL(independent, cluster = d$dist_block_2016, type = "HC0")
-  covariance <- covariance * (nrow(d) - 1) / (nrow(d) - 2)
-  row <- haryana |> filter(period == "2010-2016", sample == "full", fixed_effects, variance == "cluster")
-  expect_equal(row$estimate, unname(coef(independent)), tolerance = 1e-9)
-  expect_equal(row$standard_error, sqrt(drop(covariance)), tolerance = 1e-8)
-  expect_equal(row$n, nrow(d))
+test_that("Haryana estimates reproduce from the national links and outcomes", {
+  heads <- pooled_heads("haryana", extras = "winner_woman_probability") |>
+    filter(!grepl("reservation_source_conflict|gender_not_stated", quality_flags),
+      reserved_woman %in% 0:1)
+  links <- pooled_links("Haryana")
+  for (years in list(c(2000, 2005), c(2005, 2010), c(2010, 2016))) {
+    prior <- heads |> filter(year == years[1]) |>
+      transmute(from_row_id = row_id, x = reserved_woman)
+    later <- heads |> filter(year == years[2], reserved_woman == 0) |>
+      transmute(to_row_id = row_id, block = interaction(district, block, drop = TRUE),
+        y = as.numeric(winner_woman_probability)) |> drop_na(y, block)
+    d <- links |> filter(from_year == years[1], to_year == years[2]) |>
+      inner_join(prior, by = "from_row_id", relationship = "one-to-one") |>
+      inner_join(later, by = "to_row_id", relationship = "one-to-one")
+    within_x <- d$x - ave(d$x, droplevels(d$block))
+    within_y <- d$y - ave(d$y, droplevels(d$block))
+    independent <- lm(within_y ~ within_x - 1)
+    covariance <- sandwich::vcovCL(independent, cluster = droplevels(d$block), type = "HC0")
+    covariance <- covariance * (nrow(d) - 1) / (nrow(d) - 2)
+    row <- haryana |> filter(period == paste(years, collapse = "-"), sample == "full",
+      fixed_effects, variance == "cluster")
+    expect_equal(row$n, nrow(d))
+    expect_equal(row$left_n, sum(d$x))
+    expect_equal(row$right_mean, mean(d$y[d$x == 0]))
+    expect_equal(row$estimate, unname(coef(independent)), tolerance = 1e-9)
+    expect_equal(row$standard_error, sqrt(drop(covariance)), tolerance = 1e-8)
+  }
 })
 
 test_that("Uttarakhand panels link one seat to one seat and the name model reads women's seats", {
@@ -82,6 +96,29 @@ test_that("Uttarakhand estimates reproduce: raw difference and independent withi
   within_y <- d$female_winner_2014 - ave(d$female_winner_2014, d$dist_block_2014)
   expect_equal(rows$estimate[rows$specification == "Block FE"], unname(coef(lm(within_y ~ within_x - 1))), tolerance = 1e-9)
   expect_true(all(rows$n == nrow(d)))
+})
+
+test_that("Haridwar compares the same GP in two ordinary elections", {
+  links <- pooled_links("Uttarakhand") |> filter(from_year == 2010, to_year == 2015)
+  heads <- pooled_heads("uttarakhand", extras = "winner_woman_probability")
+  prior <- heads |> filter(year == 2010) |>
+    transmute(from_row_id = row_id, old_block = block, old_gp = gram_panchayat, x = reserved_woman)
+  later <- heads |> filter(year == 2015) |>
+    transmute(to_row_id = row_id, block, gp = gram_panchayat, quota = reserved_woman,
+      y = as.numeric(winner_woman_probability))
+  d <- links |>
+    inner_join(prior, by = "from_row_id", relationship = "one-to-one") |>
+    inner_join(later, by = "to_row_id", relationship = "one-to-one")
+  expect_equal(nrow(d), 270L)
+  expect_true(all(d$old_block == d$block & d$old_gp == d$gp))
+  open <- d |> filter(quota == 0) |> drop_na(x, y)
+  x <- open$x - ave(open$x, open$block)
+  y <- open$y - ave(open$y, open$block)
+  fit <- uttarakhand |> filter(period == "2010-2015", variance == "cluster", specification == "Block FE")
+  expect_equal(fit$left_n, sum(open$x))
+  expect_equal(fit$right_n, nrow(open) - sum(open$x))
+  expect_equal(fit$estimate, sum(x * y) / sum(x^2), tolerance = 1e-9)
+  expect_equal(n_distinct(open$block[x != 0]), 5L)
 })
 
 test_that("Tamil Nadu panel links one seat to one seat and women win the women's seats", {

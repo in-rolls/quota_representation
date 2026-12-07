@@ -74,11 +74,12 @@ upstream:
       data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication code.do: 6bf54345d2f4a0445c778dc444a0ea1f206210b1aef9948463414beb95965fef
   local_elections:
     repo: in-rolls/local_elections
-    ref: 74f4ba6f683e074f9f95febd7f2c5b6b0211d2b2
+    ref: 9635e859e34c686b421dc3fdaa6c11c11efd0204
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
-      data/sources.json: 9bfb7d1e1a2fe763cfa1df722b3621fc7e1db6e632faac911ba6ff1c86f6b4f4
+      data/sources.json: 270be722f4710ff683e1220c92e182bff5a390e677c8e94c27e323cf1164801a
+      data/maharashtra/release/gp_link_candidates.parquet: e3de51fac82a4fd247865fa3e98daa1ab2b2af297cb4adf0f3ff342ad8579631
       data/maharashtra/release/sarpanch_results.parquet: cde1e7278050a5c908e65df1b96884558d30a2df930da43b022ba41c3fc2ce69
       data/bihar/release/2006/gp_head_reservations.parquet: 12e8f3c8fa31003db4d1c71a74d5092381865e742dab5c75d107e51fce35b328
       data/bihar/release/linkage/mukhiya_2006_2016.parquet: d12c83be64678532bbe1bca0ebca165efa1298aac6cd8b97f76e4a60fb92b9e2
@@ -116,7 +117,7 @@ upstream:
       data/delhi/raw/reservation_order_municipal_corporation_of_delhi_election_2007.pdf: b993e228efc62397cf7d7cdd65aebbcdf13ae71274b40aa194cb74098a13f781
       data/master/master_bihar.parquet: 7d2ecebdad014abfd0db80861f1205d8ba85800dfa927d65420c4e303bacb673
       data/master/master_extras.parquet: 4d1ce248c796ee2b17929e740c7146def2022dbea94d6a9de38ae25b342c8cc5
-      data/master/supplemental_seat_links.parquet: 8ba99c0b2683b76e7ec6f5ecede9120211c3f54271630fff2145a406fd35db25
+      data/master/supplemental_seat_links.parquet: 56940243f19e3f3bafb6eab3254fa558a39af9d16b26060ceec7856c8c6b618a
       data/master/master_rajasthan.parquet: ccedaeccad81bc3da2b137e2f7542d059f11c3d51b6b808d08bc09c44b33047e
       data/master/candidates_rajasthan.parquet: fdcd416c4e7ea24a9f5504e387a91fa692f05ac8f9e7a5b6a359c1a793899381
       data/master/master_haryana.parquet: 82aab1c25b7c08cc607a089f90c9c592579b887dcbb213e3ed82d4701ca8383c

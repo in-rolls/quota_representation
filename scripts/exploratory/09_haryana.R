@@ -1,7 +1,7 @@
 # exploratory/09_haryana.R
 # Haryana sarpanch extension: quota dependence across elections and the short-term models
-# Tests: Does a women's quota in 2010 raise the expected share of women winning the
-#   seat when it is open in 2016?
+# Tests: How does a prior women's quota relate to the expected share of women
+#   winning an open seat in 2005, 2010 or 2016?
 # Outcome: the name-based probability that the winner is a woman (see 02d). Effects
 #   are on an expected share, estimated from names, not on recorded winner sex.
 # Output: data/results/haryana_transitions.csv, data/results/haryana_chi_sq.tex,
@@ -24,16 +24,18 @@ setFixest_nthreads(1)
 
 message("=== Haryana sarpanch ===")
 
-hr_10_16 <- as.data.frame(read_parquet(here("data/hr/hr_10_16.parquet")))
-hr_16_22 <- as.data.frame(read_parquet(here("data/hr/hr_16_22.parquet")))
-
+years <- c(2000, 2005, 2010, 2016, 2022)
+periods <- paste(head(years, -1), tail(years, -1), sep = "-")
+panels <- setNames(lapply(seq_along(periods), function(i) {
+  a <- years[i]
+  b <- years[i + 1L]
+  file <- sprintf("hr_%02d_%02d.parquet", a %% 100, b %% 100)
+  list(data = as.data.frame(read_parquet(here("data/hr", file))),
+       prior = paste0("treat_", a), current = paste0("treat_", b), year = b)
+}), periods)
 DICT_HR <- c(
-  "treat_2010" = "$\\text{Quota}_{2010}$", "treat_2016" = "$\\text{Quota}_{2016}$",
-  "dist_block_2016" = "(District, Block)", "dist_block_2022" = "(District, Block)"
-)
-panels <- list(
-  `2010-2016` = list(data = hr_10_16, prior = "treat_2010", current = "treat_2016", year = "2016"),
-  `2016-2022` = list(data = hr_16_22, prior = "treat_2016", current = "treat_2022", year = "2022")
+  setNames(paste0("$\\text{Quota}_{", years, "}$"), paste0("treat_", years)),
+  setNames(rep("(District, Block)", length(years)), paste0("dist_block_", years))
 )
 
 # =============================================================================
@@ -63,7 +65,7 @@ chi |>
   knitr::kable(
     format = "latex", booktabs = TRUE,
     col.names = c("Comparison", "Chi-Squared", "P-Value", "GPs"),
-    caption = "Chi-Squared Tests for Treatment Rotation (Haryana)", label = "chi_sq_hr"
+    caption = "Association Between Consecutive Quotas (Haryana)", label = "chi_sq_hr"
   ) |>
   kableExtra::kable_styling(latex_options = c("hold_position"), font_size = 8) |>
   save_kable(here("data/results/haryana_chi_sq.tex"))
@@ -120,14 +122,15 @@ with_sample <- function(panel, data, sample) {
   panel
 }
 
-# Effects are estimated for 2010-2016 only. Under the 2020 amendment no woman can
-# win an open 2022 seat, so 2016-2022 is described above and not estimated.
-estimated <- "2010-2016"
+# The 2020 amendment restricted 2022 seats without a women's quota to people
+# other than women. Assignment diagnostics still cover all linked seats.
+estimated <- c("2000-2005", "2005-2010", "2010-2016")
 samples <- list()
 support <- list()
 for (name in names(panels)) {
   p <- panels[[name]]
-  open <- p$data[p$data[[p$current]] == 0 & !is.na(p$data[[paste0("female_winner_", p$year)]]), ]
+  open_to_both <- p$year < 2022 & p$data[[p$current]] == 0
+  open <- p$data[open_to_both & !is.na(p$data[[paste0("female_winner_", p$year)]]), ]
   if (name %in% estimated) samples[[paste(name, "full")]] <- with_sample(p, open, "full")
   e <- eligible_districts(p$data, p$prior, p$current, paste0("district_", p$year))
   restricted <- open[open[[paste0("district_", p$year)]] %in% e$selected, ]
@@ -148,7 +151,8 @@ print(bind_rows(support))
 
 models <- list()
 rows <- list()
-test_index <- 0L
+# Reserve the published 2010-2016 seeds, independent of which samples qualify.
+seed_base <- c("2010-2016" = 140000L, "2000-2005" = 140010L, "2005-2010" = 140020L)
 for (id in names(samples)) {
   s <- samples[[id]]
   outcome <- paste0("female_winner_", s$year)
@@ -161,9 +165,7 @@ for (id in names(samples)) {
     model <- feols(formula, data = data, vcov = ~cluster_id, ssc = MODEL_SSC, fixef.rm = "none")
     stopifnot(nobs(model) == nrow(data))
     models[[paste(id, if (use_fe) "FE" else "No FE")]] <- model
-    test_index <- test_index + 1L
-    # Haryana seeds start apart from the Rajasthan/UP and Bihar sequences.
-    seed <- 140000L + test_index
+    seed <- unname(seed_base[sub(" .*", "", id)]) + 2L * (s$sample == "restricted") + 1L + use_fe
     boot <- NULL
     if (use_fe) {
       set.seed(seed)
@@ -206,8 +208,8 @@ aer_etable(models,
   keep = "%treat_",
   headers = list(sub(" (No FE|FE)$", "", names(models)), sub(".* ", "", sub(" No FE$", " NoFE", names(models)))),
   notes = paste(
-    "Outcome: the name-based probability that the 2016 sarpanch is a woman (an expected share, inferred from the printed name; Haryana records no winner sex), among seats not reserved for women in 2016.",
-    "2010 blocks whose printed categories conflict with the commission's reservation table are excluded. Effects are estimated for 2010-2016 only; under the 2020 amendment no woman can win an open 2022 seat.",
+    "Outcome: the probability that the later sarpanch is a woman, inferred from the printed name, among seats open to women and men.",
+    "We exclude links with conflicting source reservations in either election. The 2020 amendment made women ineligible for seats without a women's quota in 2022.",
     "Restricted samples keep districts whose descriptive independence test for consecutive quotas has p > 0.05. Standard errors clustered by district-block."
   )
 )

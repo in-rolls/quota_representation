@@ -1,6 +1,6 @@
 # exploratory/04_uttarakhand_panels.R
 # Uttarakhand pradhan (gram panchayat head) panels from the pooled corpus:
-# 2008-2014 and 2014-2019
+# 2008-2014 and 2014-2019 outside Haridwar; Haridwar 2010-2015.
 #
 # Outcome. The results portal records no winner sex, so the outcome is the pooled
 # `winner_woman_probability`, made upstream in
@@ -10,8 +10,8 @@
 # share of women, so effects are on the expected share of women among winners.
 #
 # Links. No GP identifier survives between elections. The state repository pairs
-# GPs one-to-one by folded name inside the same block (all 89 block names agree
-# across the three elections); place qualifiers (upper/lower, Khurd/Kalan,
+# GPs one-to-one within blocks. Outside Haridwar the same 89 block names
+# appear in all three elections; place qualifiers (upper/lower, Khurd/Kalan,
 # numbers) veto a pair. Linked pairs share a candidate name across elections at
 # the same rate whether the names matched exactly or fuzzily.
 #
@@ -20,9 +20,10 @@
 # and consecutive open seats are, so each panel carries both years' caste
 # categories and their transition for the models in exploratory/11_uttarakhand.R.
 #
-# Haridwar polls on its own cycle (2010, 2015) and is not linked; it is left out.
+# Haridwar held its own elections in 2010 and 2015. Its state-published
+# crosswalk compares GP identities within the six Haridwar blocks.
 #
-# Output: data/uk/uk_08_14.parquet, data/uk/uk_14_19.parquet
+# Output: data/uk/uk_YY_YY.parquet for each linked election pair.
 
 library(arrow)
 library(dplyr)
@@ -66,10 +67,15 @@ panel <- function(a, b) {
 
 uk_08_14 <- panel(2008, 2014)
 uk_14_19 <- panel(2014, 2019)
+uk_10_15 <- panel(2010, 2015)
+stopifnot(nrow(uk_10_15) == sum(links$from_year == 2010 & links$to_year == 2015),
+          n_distinct(uk_10_15$dist_block_2015) == 6L, !anyDuplicated(uk_10_15$gp_id))
 for (p in list(uk_08_14, uk_14_19)) {
   stopifnot(nrow(p) > 4500, !anyNA(p$gp_id), !anyDuplicated(p$gp_id))
 }
 dir.create(here("data/uk"), showWarnings = FALSE)
 write_parquet(uk_08_14, here("data/uk/uk_08_14.parquet"))
 write_parquet(uk_14_19, here("data/uk/uk_14_19.parquet"))
+write_parquet(uk_10_15, here("data/uk/uk_10_15.parquet"))
+message("Haridwar 2010-2015: ", nrow(uk_10_15), " linked GP heads")
 message("Uttarakhand panels: 2008-2014 ", nrow(uk_08_14), " GPs; 2014-2019 ", nrow(uk_14_19), " GPs")

@@ -1,11 +1,11 @@
 {
   "source_repository": "in-rolls/local_elections",
-  "source_release": "v0.9.0",
+  "source_release": "9635e859e34c686b421dc3fdaa6c11c11efd0204",
   "sha256": {
     "master_rajasthan": "ccedaeccad81bc3da2b137e2f7542d059f11c3d51b6b808d08bc09c44b33047e",
     "candidates_rajasthan": "fdcd416c4e7ea24a9f5504e387a91fa692f05ac8f9e7a5b6a359c1a793899381",
     "master_extras": "4d1ce248c796ee2b17929e740c7146def2022dbea94d6a9de38ae25b342c8cc5",
-    "supplemental_seat_links": "8ba99c0b2683b76e7ec6f5ecede9120211c3f54271630fff2145a406fd35db25"
+    "supplemental_seat_links": "56940243f19e3f3bafb6eab3254fa558a39af9d16b26060ceec7856c8c6b618a"
   },
   "training_open_candidates": 36242,
   "validated_open_winners": 5725,

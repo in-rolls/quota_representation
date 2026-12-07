@@ -9,9 +9,11 @@ links whose endpoints survive the election filters. Seats without a recorded
 women's quota include caste-reserved seats. Haryana
 restricted those seats to men in 2022. Outcome counts describe available
 fields; each state's documentation determines their appropriate analytical use.
-For the two unused Haryana transitions, each arm mean averages name scores.
+For Haryana elections through 2016, each arm mean averages name scores.
 State-specific supplementary panels (including UP links) are outside this
-national seat-link table. No links are constructed here.
+national seat-link table. Maharashtra candidate pairs are exact place-name
+matches between ordinary election reports. Even after checking other observed
+events, continuity requires separate geographic and mandate records.
 """
 
 import subprocess
@@ -32,32 +34,34 @@ def git(repo, *args):
 
 
 def maharashtra_candidates(repo, ref):
-    """Count exact name pairs awaiting state review of geography and timing."""
-    rel = "data/maharashtra/release/sarpanch_results.parquet"
-    if git(repo, "hash-object", str(repo / rel)) != git(
-        repo, "rev-parse", f"{ref}:{rel}"
-    ):
-        raise ValueError("Maharashtra return differs from the national pin")
-    seats = pd.read_parquet(repo / rel)
-    keys = ["district", "block", "gram_panchayat"]
-    valid = (
-        seats.election_type.eq("General Election")
-        & ~seats.shared_place_name.fillna(True)
-        & ~seats.reserved_source_conflict.fillna(False)
+    """Summarize the state review and count measured open offices."""
+
+    def read_supplement(name):
+        rel = f"data/maharashtra/release/{name}.parquet"
+        if git(repo, "hash-object", str(repo / rel)) != git(
+            repo, "rev-parse", f"{ref}:{rel}"
+        ):
+            raise ValueError(f"{rel} differs from the national pin")
+        return pd.read_parquet(repo / rel)
+
+    seats = read_supplement("sarpanch_results").set_index(
+        "seat_event_id", verify_integrity=True
     )
-    seats = seats.loc[valid].dropna(subset=keys)
-    seats = seats[~seats.duplicated(["year", *keys], keep=False)]
+    links = read_supplement("gp_link_candidates")
     rows = []
-    for a, b in [(2017, 2022), (2018, 2023)]:
-        prior = seats.loc[seats.year.eq(a), [*keys, "reserved_woman"]]
-        later = seats.loc[seats.year.eq(b)]
-        pairs = later.merge(
-            prior, on=keys, suffixes=("", "_prior"), validate="1:1"
-        )
-        scored = pairs[
-            pairs.reserved_woman.eq(0)
-            & pairs.winner_woman_from_candidates.notna()
+    for (a, b), group in links.groupby(["from_year", "to_year"]):
+        counts = group.disposition.value_counts()
+        kept = group[group.disposition.eq("candidate")]
+        # Only candidate rows have a unique usable endpoint in each year.
+        prior = seats.loc[kept.from_event_ids].reset_index(drop=True)
+        later = seats.loc[kept.to_event_ids].reset_index(drop=True)
+        if not (prior.year.eq(a).all() and later.year.eq(b).all()):
+            raise ValueError("Wrong year in Maharashtra candidate links")
+        scored = prior[
+            later.reserved_woman.eq(0)
+            & later.winner_woman_from_candidates.notna()
         ]
+        by_elections = group.intervening_by_election_ids.ne("").sum()
         rows.append(
             dict(
                 record="candidate_links",
@@ -65,11 +69,20 @@ def maharashtra_candidates(repo, ref):
                 from_year=a,
                 to_year=b,
                 state_source="local_elections_maharashtra",
-                exact_name_pairs=len(pairs),
-                prior_reserved_sex_field=scored.reserved_woman_prior.eq(
-                    1
+                exact_name_pairs=len(group),
+                ambiguous_endpoint_pairs=counts.get("ambiguous_endpoint", 0),
+                conflicting_quota_pairs=counts.get("conflicting_quota", 0),
+                intervening_event_pairs=counts.get("intervening_event", 0),
+                intervening_general_pairs=group.intervening_general_ids.ne(
+                    ""
                 ).sum(),
-                prior_open_sex_field=scored.reserved_woman_prior.eq(0).sum(),
+                intervening_by_election_pairs=by_elections,
+                unresolved_event_order_pairs=counts.get(
+                    "unresolved_event_order", 0
+                ),
+                pairs_without_observed_interruption=len(kept),
+                prior_reserved_sex_field=scored.reserved_woman.eq(1).sum(),
+                prior_open_sex_field=scored.reserved_woman.eq(0).sum(),
             )
         )
     return rows
@@ -208,7 +221,7 @@ def main():
             row[f"{arm}_sex_field"] = group.winner_woman.count()
             score = group.winner_woman_probability
             row[f"{arm}_name_scores"] = score.count()
-            if slug == "haryana" and b in (2005, 2010):
+            if slug == "haryana" and b in (2005, 2010, 2016):
                 row[f"{arm}_mean_name_score"] = score.mean()
         rows.append(row)
     rows.extend(maharashtra_candidates(repo, national["ref"]))

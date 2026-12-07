@@ -1,7 +1,7 @@
 # exploratory/11_uttarakhand.R
 # Uttarakhand pradhan extension: quota dependence across elections and the short-term models
 # Tests: Does a women's quota in one election raise the expected share of women
-#   winning the seat when it is open in the next (2008->2014, 2014->2019)?
+#   winning the seat when it is open in the next (including Haridwar on its separate 2010-2015 cycle)?
 # Outcome: the name-based probability that the winner is a woman (see 02f). Effects
 #   are on an expected share, estimated from names, not on recorded winner sex.
 #
@@ -34,14 +34,18 @@ message("=== Uttarakhand pradhan ===")
 uk_08_14 <- as.data.frame(read_parquet(here("data/uk/uk_08_14.parquet")))
 uk_14_19 <- as.data.frame(read_parquet(here("data/uk/uk_14_19.parquet")))
 
+uk_10_15 <- as.data.frame(read_parquet(here("data/uk/uk_10_15.parquet")))
+
 DICT_UK <- c(
+  "treat_2010" = "$\\text{Quota}_{2010}$", "treat_2015" = "$\\text{Quota}_{2015}$",
   "treat_2008" = "$\\text{Quota}_{2008}$", "treat_2014" = "$\\text{Quota}_{2014}$",
   "treat_2019" = "$\\text{Quota}_{2019}$", cluster_id = "(District, Block)",
   caste_transition = "Caste category transition", transition_id = "Caste category transition"
 )
 panels <- list(
   `2008-2014` = list(data = uk_08_14, prior = "treat_2008", current = "treat_2014", year = "2014", prior_year = "2008"),
-  `2014-2019` = list(data = uk_14_19, prior = "treat_2014", current = "treat_2019", year = "2019", prior_year = "2014")
+  `2014-2019` = list(data = uk_14_19, prior = "treat_2014", current = "treat_2019", year = "2019", prior_year = "2014"),
+  `2010-2015` = list(data = uk_10_15, prior = "treat_2010", current = "treat_2015", year = "2015", prior_year = "2010")
 )
 
 # =============================================================================
@@ -71,7 +75,7 @@ chi |>
   knitr::kable(
     format = "latex", booktabs = TRUE,
     col.names = c("Comparison", "Chi-Squared", "P-Value", "GPs"),
-    caption = "Chi-Squared Tests for Treatment Rotation (Uttarakhand)", label = "chi_sq_uk"
+    caption = "Association Between Consecutive Quotas (Uttarakhand)", label = "chi_sq_uk"
   ) |>
   kableExtra::kable_styling(latex_options = c("hold_position"), font_size = 8) |>
   save_kable(here("data/results/uttarakhand_chi_sq.tex"))
@@ -130,6 +134,52 @@ support <- bind_rows(lapply(names(panels), function(name) {
 write.csv(support, here("data/results/uttarakhand_support.csv"), row.names = FALSE)
 print(support, n = Inf)
 
+block_support <- bind_rows(lapply(names(panels), function(name) {
+  p <- panels[[name]]
+  open_seats[[name]] |>
+    group_by(district = .data[[paste0("district_", p$year)]],
+             block = .data[[paste0("block_", p$year)]]) |>
+    summarise(prior_reserved = sum(.data[[p$prior]] == 1),
+              prior_open = sum(.data[[p$prior]] == 0), .groups = "drop") |>
+    mutate(period = name, both_arms = prior_reserved > 0 & prior_open > 0, .before = 1)
+}))
+write.csv(block_support, here("data/results/uttarakhand_block_support.csv"), row.names = FALSE)
+
+# Sign-flip inference assumes independent blocks and sign symmetry of their
+# null scores. After subtracting block means, a block with constant treatment
+# contributes zero for every hypothesized effect.
+haridwar_scores <- open_seats[["2010-2015"]] |>
+  group_by(block_2015) |>
+  summarise(
+    xy = sum((treat_2010 - mean(treat_2010)) *
+               (female_winner_2015 - mean(female_winner_2015))),
+    xx = sum((treat_2010 - mean(treat_2010))^2), .groups = "drop"
+  ) |>
+  filter(xx > 0)
+g <- nrow(haridwar_scores)
+signs <- as.matrix(expand.grid(rep(list(c(-1, 1)), g)))
+sign_floor <- 2 / nrow(signs)
+stopifnot(g == 5L, sign_floor > 0.05)
+haridwar_estimate <- sum(haridwar_scores$xy) / sum(haridwar_scores$xx)
+
+# Under every null, the all-plus and all-minus assignments tie the observed
+# absolute score. With five blocks that alone gives p >= 2/32. Thus the
+# inverted two-sided 5% test accepts every real coefficient.
+sign_results <- bind_rows(lapply(c(-1, 0, 1), function(null) {
+  scores <- haridwar_scores$xy - null * haridwar_scores$xx
+  draws <- abs(drop(signs %*% scores))
+  observed <- draws[nrow(signs)]
+  tolerance <- 8 * .Machine$double.eps * sum(abs(scores))
+  extreme <- sum(draws >= observed - tolerance)
+  stopifnot(extreme >= 2L)
+  data.frame(period = "2010-2015", specification = "Block FE", null = null,
+             estimate = haridwar_estimate, informative_blocks = g,
+             sign_assignments = nrow(signs), extreme_or_tied = extreme,
+             p_value = extreme / nrow(signs), minimum_possible_p = sign_floor,
+             conf_low = -Inf, conf_high = Inf)
+}))
+write.csv(sign_results, here("data/results/uttarakhand_haridwar_sign_test.csv"), row.names = FALSE)
+
 # =============================================================================
 # Short-term models, with cluster, HC1 and wild cluster bootstrap inference
 # =============================================================================
@@ -141,7 +191,7 @@ SPECS <- list(
 )
 models <- list()
 rows <- list()
-test_index <- 0L
+seed_base <- c("2008-2014" = 150000L, "2014-2019" = 150003L, "2010-2015" = 150006L)
 for (name in names(panels)) {
   p <- panels[[name]]
   data <- open_seats[[name]]
@@ -152,9 +202,7 @@ for (name in names(panels)) {
     model <- feols(formula, data = data, vcov = ~cluster_id, ssc = MODEL_SSC, fixef.rm = "none")
     stopifnot(nobs(model) == nrow(data))
     models[[paste(name, spec)]] <- model
-    test_index <- test_index + 1L
-    # Uttarakhand seeds start apart from the other states' sequences.
-    seed <- 150000L + test_index
+    seed <- unname(seed_base[name]) + match(spec, names(SPECS))
     boot <- NULL
     if (length(fe)) {
       set.seed(seed)
@@ -187,6 +235,8 @@ for (name in names(panels)) {
   }
 }
 inference <- bind_rows(rows)
+stopifnot(abs(haridwar_estimate - inference$estimate[inference$period == "2010-2015" &
+  inference$specification == "Block FE" & inference$variance == "cluster"]) < 1e-10)
 write.csv(inference, here("data/results/uttarakhand_inference.csv"), row.names = FALSE)
 print(filter(inference, variance == "cluster") |>
   select(period, specification, n, left_n, right_n, left_mean, right_mean, estimate, standard_error, bootstrap_p))
@@ -197,7 +247,7 @@ aer_etable(models,
   headers = list(sub(" (No FE|Block.*)$", "", names(models)), sub("^[0-9-]+ ", "", names(models))),
   notes = paste(
     "Outcome: the name-based probability that the pradhan is a woman (an expected share, inferred from the Devanagari name; the portal records no winner sex), among seats not reserved for women in the later election.",
-    "Caste transition: the GP's caste category in the earlier and later elections. Standard errors clustered by district-block."
+    "Haridwar held separate elections in 2010 and 2015. Caste transition records the GP's caste category in the earlier and later elections. Standard errors clustered by district-block."
   )
 )
 
@@ -215,7 +265,7 @@ placebo <- lapply(panels, function(p) {
 })
 aer_etable(placebo,
   file = here("data/results/uttarakhand_placebo.tex"),
-  dict = c(DICT_UK, dist_block_2014 = "(District, Block)", dist_block_2019 = "(District, Block)"),
+  dict = c(DICT_UK, dist_block_2014 = "(District, Block)", dist_block_2015 = "(District, Block)", dist_block_2019 = "(District, Block)"),
   headers = list(names(panels)),
   notes = "Outcome: the name-based probability that the earlier pradhan is a woman, among seats open in that election, on the later quota, with block and caste-transition fixed effects. Standard errors clustered by district-block."
 )
@@ -227,16 +277,19 @@ aer_etable(placebo,
 plot_data <- inference |>
   filter(variance == "cluster") |>
   mutate(
-    label = paste0(period, ", ", specification, "\n(", left_n, " prior-quota vs ", right_n, " no-quota open seats)"),
-    low = coalesce(bootstrap_low, conf_low), high = coalesce(bootstrap_high, conf_high)
+    label = paste0(if_else(period == "2010-2015", "Haridwar ", ""), period, ", ", specification, "\n(", left_n, " prior-quota vs ", right_n, " no-quota open seats)"),
+    sign_test = period == "2010-2015" & specification == "Block FE",
+    label = if_else(sign_test, paste0(label, "\n95% sign-test set: all real values"), label),
+    low = if_else(specification == "No FE", conf_low, bootstrap_low),
+    high = if_else(specification == "No FE", conf_high, bootstrap_high)
   )
 fig <- ggplot(plot_data, aes(x = estimate, y = label)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
-  geom_errorbar(aes(xmin = low, xmax = high), orientation = "y", width = 0.2, color = COLORS_PUB[1]) +
+  geom_errorbar(data = filter(plot_data, !sign_test), aes(xmin = low, xmax = high), orientation = "y", width = 0.2, color = COLORS_PUB[1]) +
   geom_point(size = 2, color = COLORS_PUB[1]) +
   labs(x = "Effect of prior quota on the share of women winning the open seat", y = NULL) +
   theme_pub()
 ggsave(here("figs/uttarakhand_short_term_coefplot.pdf"), fig,
-  width = FIG_WIDTH_FULL * 1.15, height = FIG_HEIGHT * 0.9, device = cairo_pdf
+  width = FIG_WIDTH_FULL * 1.15, height = FIG_HEIGHT * 1.25, device = cairo_pdf
 )
 message("Uttarakhand outputs written to data/results/uttarakhand_* and figs/uttarakhand_short_term_coefplot.pdf")

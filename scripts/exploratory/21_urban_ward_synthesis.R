@@ -46,7 +46,7 @@ numbers <- with(manuscript, c(
   sprintf("\\newcommand{\\%sDifference}{%.1f}", label, 100 * estimate),
   sprintf("\\newcommand{\\%sInterval}{$[%.1f, %.1f]$}", label, 100 * conf_low, 100 * conf_high)
 ))
-writeLines(numbers, here::here("tabs/urban_synthesis_numbers.tex"))
+writeLines(tex_minus(numbers), here::here("tabs/urban_synthesis_numbers.tex"))
 
 # The city-election table displays the same primary ward comparisons used above.
 arms <- read_result("additional_urban_persistence_counts.csv") |>

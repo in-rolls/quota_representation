@@ -1,0 +1,4 @@
+"period","specification","null","estimate","informative_blocks","sign_assignments","extreme_or_tied","p_value","minimum_possible_p","conf_low","conf_high"
+"2010-2015","Block FE",-1,-0.0404475514900871,5,32,2,0.0625,0.0625,-Inf,Inf
+"2010-2015","Block FE",0,-0.0404475514900871,5,32,22,0.6875,0.0625,-Inf,Inf
+"2010-2015","Block FE",1,-0.0404475514900871,5,32,2,0.0625,0.0625,-Inf,Inf
