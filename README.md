@@ -1,53 +1,45 @@
-# Electoral gender quotas in rural India
+# The Limits of Electoral Gender Quotas in Rural Local Bodies
 
-Research code and manuscript for *The Limits of Electoral Gender Quotas in Rural Local Bodies*, by Varun Karekurve-Ramachandra and Gaurav Sood. The analysis follows local elections in Rajasthan (2005–2020) and Uttar Pradesh (2005–2021).
+Varun Karekurve-Ramachandra and Gaurav Sood · [Paper and appendix (PDF)](ms/main.pdf)
 
-[Read the manuscript (PDF)](ms/main.pdf).
+When an Indian village council reserves its head position for a woman, does a woman stand a better chance of winning the next election once the seat is open? We follow four elections in more than 35,000 village councils in Rajasthan and Uttar Pradesh between 2005 and 2021. Women won about 13% of open seats when the preceding election had also been open. When the seat had been reserved for women in the preceding election, we estimate that a woman was one percentage point more likely to win (95% interval 0.4 to 1.7 points).
 
-## Reproduce
+## Reproduce the paper
 
-Run the following from the repository root with R 4.6, XeLaTeX, latexmk, and codespell installed:
+To compile the PDF from the saved [tables](tabs/) and [figures](figs/), run the following command from the repository root. It requires XeLaTeX, latexmk, and codespell.
 
 ```sh
-Rscript -e 'renv::restore()'
-Rscript --vanilla scripts/99_run_all.R
 bash ms/compile.sh
 ```
 
-To start with the committed election panels and reviewed phone records, run `Rscript --vanilla scripts/99_run_all.R --from-panels`. To build only the paper from the saved exhibits, run `bash ms/compile.sh`.
+To reproduce the estimates, use R 4.6 and restore the packages recorded in `renv.lock`. The following commands start from the saved election panels and phone audit tables. The comparisons with other states and cities also use external data, including the two repositories listed below.
 
-## Pipeline
+```sh
+Rscript -e 'renv::restore()'
+Rscript --vanilla scripts/99_run_all.R --from-panels
+```
 
-The numbers in [scripts/](scripts/) give the execution order.
+The [numbered scripts](scripts/) run in order. Steps 01 through 06 prepare the main election and survey data. Steps 07 through 37 estimate the electoral effects, examine potential explanations, and compare results across settings. Steps 38 and 39 prepare the numbers and tables for the manuscript. Steps 40 through 51 check the results. The [estimates and diagnostics](data/results/) are also available directly. A [separate runner](scripts/exploratory/99_run_exploratory.R) reproduces the exploratory state and city analyses.
 
-| Steps | Work |
-|---|---|
-| 01–06 | Prepare Rajasthan and UP election panels, link Census data, and reconstruct the phone audit |
-| 07–27 | Describe the samples, estimate and pool electoral effects, and analyze candidacy and officeholder characteristics |
-| 28–37 | Compare additional settings, trace reservation histories, link returning candidates, and check sensitivity |
-| 38–39 | Generate manuscript numbers and format tables |
-| 40–51 | Validate samples, estimates, uncertainty, and exhibits |
+## Rebuild from source data
 
-[Manuscript tables](tabs/) and [figures](figs/) feed the LaTeX build. [Analysis outputs](data/results/) include model estimates, diagnostics, and supplementary tables. The additional-settings analysis reads the [West Bengal study](data/west_bengal/). The separate [exploratory runner](scripts/exploratory/99_run_exploratory.R) reproduces the other state and city analyses. Shared R functions live in `scripts/lib/`; standalone audits, the original survey sampler, and the Bihar transliteration utility live in `scripts/supplemental/`.
+The [data manifest](data/manifest.yaml) identifies the election and geography files by version and checksum. The scripts look for them in the local cache (`~/data` by default) and in sibling repositories, and download pinned files as needed. Set `INDIA_DATA_HOME` to use a different cache. The [West Bengal analysis](data/west_bengal/) uses the sibling repositories `local_elections` and `quota_spending`.
 
-## Data access
+For the full rebuild, obtain the licensed SHRUG village data from [Development Data Lab](https://www.devdatalab.org/shrug_download/). Request the SHRUG–LGD crosswalk and original phone audit workbooks from the authors and place them at these paths:
 
-[data/manifest.yaml](data/manifest.yaml) pins the upstream election and geography files. The resolver checks the versioned cache (default `~/data`), sibling checkouts, and pinned remote sources. Set `INDIA_DATA_HOME` to change the cache location. Obtain licensed SHRUG inputs from [Development Data Lab](https://www.devdatalab.org/shrug_download/). The West Bengal build also uses the sibling `local_elections` and `quota_spending` repositories.
+```text
+data/shrug_gp_xwalk/data/shrug_LGD_matched.csv
+data/raj/source/phone_survey_response/sampled_nos_full_analysis.xlsx
+data/raj/source/phone_survey_response/sampled_mobile_nos_open_seats.xlsx
+data/raj/source/phone_survey_response/jaipur_audit.xlsx
+```
 
-In addition to the pinned election sources and licensed SHRUG inputs below,
-the source rebuild requires these author-held
-files at their original paths:
+With those inputs in place, run the full analysis and compile the paper:
 
-- `data/shrug_gp_xwalk/data/shrug_LGD_matched.csv`
-- `data/raj/source/phone_survey_response/sampled_nos_full_analysis.xlsx`
-- `data/raj/source/phone_survey_response/sampled_mobile_nos_open_seats.xlsx`
-- `data/raj/source/phone_survey_response/jaipur_audit.xlsx`
-
-These files are excluded from Git. Obtain the geography files from the authors
-and arrange access to the original interview workbooks before running the full
-source rebuild. A public checkout can reproduce the electoral results from the
-committed panels; it cannot independently rebuild the survey tables or those
-geographic crosswalks.
+```sh
+Rscript --vanilla scripts/99_run_all.R
+bash ms/compile.sh
+```
 
 <!-- adjacent:start -->
 
