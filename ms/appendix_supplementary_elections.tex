@@ -27,14 +27,4 @@ We use the office links in the pooled local election records to trace each 2026 
 
 We estimate the probability that a winner is a woman from the printed name. We train a logistic regression on sequences of two to five characters in the names of 36,242 candidates with recorded sex in open seats in 2020. We transliterate names printed in Devanagari before scoring. To check the method, we set aside all candidates sharing a first name before predicting outcomes for 2020 winners with that first name. Across 5,725 open-seat winners, the model predicts a women's share of 11.6\%; the recorded share is 13.1\%. In the 2026 seats reserved for women, where eligibility gives us a further check, the mean predicted probability is only 81.0\%. These discrepancies make the predicted shares a fallible measure of women's electoral success.
 
-\begin{table}[htbp]
-\centering\small
-\caption{Prior Reservation and Name-Based Estimates of Women's Electoral Success in Rajasthan, 2026}\label{tab:raj_2026}
-\input{../tabs/raj_2026_comparisons.tex}
-\par\smallskip
-\begin{minipage}{.95\textwidth}\footnotesize
-\emph{Notes:} Sample counts refer to GP head seats open to women and men in 2026. The difference compares the mean predicted probability of a woman winning, in percentage points, within 2026 blocks. The 95\% intervals cluster by block and condition on seat links and name scores.
-\end{minipage}
-\end{table}
-
-Among the linked open seats, the predicted share of women winners was 9.8\% in previously reserved seats and 10.7\% in previously open seats. Comparing seats within the same 2026 block gives a difference of 0.2 percentage points (95\% interval $[-2.7,3.0]$). Restricting the comparison to offices with the same district and block labels in both elections gives 1.7 points ($[-1.8,5.1]$). Both estimates allow for a modest gain or loss. Limited coverage and uncertainty about winner sex constrain what we can conclude about Rajasthan as a whole.
+Among GP head seats open in 2026, we estimate that women were 0.2 percentage points more likely to win if the seat had been reserved for women in 2020. The estimate compares seats within the same 2026 block. The 95\% confidence interval, clustered by block, runs from $-2.7$ to $3.0$ points. The linked seats thus show little average difference, although the interval allows for a modest gain or loss.

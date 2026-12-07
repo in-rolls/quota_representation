@@ -22,18 +22,7 @@ compare <- function(d, label, y = "score", prior = "primary_reserved_woman") {
 fits <- bind_rows(compare(open, "Pooled seat links"),
   compare(filter(open, winner_latin_method == "source"), "Names printed in Latin script"),
   compare(filter(open, score < .4 | score > .6), "Exclude scores from 0.4 to 0.6"),
-  compare(filter(open, same_geography), "Same district and block labels"),
   compare(open, "Pooled seat links", "candidate_count"),
   compare(open, "Pooled seat links", "unopposed"))
 readr::write_csv(fits, here::here("data/results/raj_2026_comparisons.csv"))
 print(as.data.frame(fits), digits = 4, row.names = FALSE)
-
-shown <- filter(fits, outcome == "score")
-labels <- c("Pooled seat links", "\\quad Names printed in Latin script",
-  "\\quad Exclude scores from 0.4 to 0.6", "Same district and block labels")
-rows <- sprintf("%s & %s & %d & $%.1f$ & $[%.1f, %.1f]$ \\\\", labels,
-  format(shown$n, big.mark = ",", trim = TRUE), shown$mixed_blocks, 100 * shown$difference,
-  100 * shown$low, 100 * shown$high)
-writeLines(c("\\begin{tabular}{lrrrr}\\toprule",
-  "Sample & Open seats & Blocks with both histories & Difference (pp) & 95\\% interval \\\\",
-  "\\midrule", rows, "\\bottomrule\\end{tabular}"), here::here("tabs/raj_2026_comparisons.tex"))

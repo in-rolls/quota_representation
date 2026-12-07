@@ -161,12 +161,10 @@ def run(release):
         links.from_year.eq("2020") & links.to_year.eq("2026"),
         ["from_row_id", "to_row_id", "link_pass"],
     ]
-    history = prior[["row_id", "reserved_woman", "district", "block"]].rename(
+    history = prior[["row_id", "reserved_woman"]].rename(
         columns={
             "row_id": "from_row_id",
             "reserved_woman": "primary_reserved_woman",
-            "district": "prior_district",
-            "block": "prior_block",
         }
     )
     history = pairs.merge(history, on="from_row_id", validate="one_to_one")
@@ -178,15 +176,10 @@ def run(release):
         validate="one_to_one",
     )
     assert len(history) == len(pairs) == panel.from_row_id.notna().sum()
-    panel["same_geography"] = (
-        place(panel.district).eq(place(panel.prior_district))
-        & place(panel.block).eq(place(panel.prior_block))
-    ).fillna(False)
     cols = [
         "row_id",
         "from_row_id",
         "link_pass",
-        "same_geography",
         "district_key",
         "block_key",
         "gp_key",
