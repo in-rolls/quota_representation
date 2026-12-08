@@ -45,3 +45,30 @@ pooled_links <- function(state, path = pooled_path) {
     filter(state == !!state, tier == "gp_head") |>
     mutate(across(c(from_year, to_year), as.integer), name_score = as.numeric(name_score))
 }
+
+# Chain consecutive seat links across `waves` and attach wave-suffixed columns via `wave_fn(y)`.
+pooled_panel <- function(links, waves, wave_fn, link_cols = character()) {
+  stopifnot(length(waves) >= 2L)
+  panel <- NULL
+  for (i in seq_len(length(waves) - 1L)) {
+    keep_cols <- if (length(waves) == 2L) link_cols else character()
+    pair <- links |>
+      filter(from_year == waves[i], to_year == waves[i + 1L]) |>
+      select(from_row_id, to_row_id, all_of(keep_cols)) |>
+      rename(
+        !!paste0("row_id_", waves[i]) := from_row_id,
+        !!paste0("row_id_", waves[i + 1L]) := to_row_id
+      )
+    panel <- if (is.null(panel)) {
+      pair
+    } else {
+      inner_join(panel, pair, by = paste0("row_id_", waves[i]), relationship = "one-to-one")
+    }
+  }
+  for (y in waves) {
+    w <- wave_fn(y) |>
+      rename_with(\(x) paste0(x, "_", y))
+    panel <- inner_join(panel, w, by = paste0("row_id_", y), relationship = "one-to-one")
+  }
+  panel
+}

@@ -123,35 +123,6 @@ caste_row <- allocation_checks |> filter(state == "raj", period == "10_15", spec
 stopifnot(nrow(caste_row) == 1L)
 numbers["rajCasteShortTwo"] <- sprintf("%.1f", 100 * caste_row$estimate)
 
-contrast_order <- c("101-001", "011-001", "111-001")
-contrast_labels <- c("One extra term, separated", "One extra term, consecutive", "Two extra terms")
-contrast_dates <- c("(2005 added)", "(2010 added)", "(2005 and 2010 added)")
-main_contrasts <- inference |>
-  filter(contrast %in% contrast_order, sample %in% c("full", "restricted"))
-stopifnot(nrow(main_contrasts) == 12L,
-  !anyDuplicated(main_contrasts[c("state", "contrast", "sample")]),
-  !anyNA(main_contrasts[c("estimate", "bootstrap_low", "bootstrap_high")]))
-contrast_rows <- lapply(seq_along(contrast_order), function(i) {
-  estimates <- intervals <- character()
-  for (state in c("raj", "up")) {
-    for (sample in c("full", "restricted")) {
-      row <- main_contrasts |>
-        filter(.data$state == .env$state, .data$sample == .env$sample, contrast == contrast_order[i])
-      stopifnot(nrow(row) == 1L)
-      estimates <- c(estimates, format_number(100 * row$estimate))
-      intervals <- c(intervals, sprintf("[%s, %s]", format_number(100 * row$bootstrap_low),
-        format_number(100 * row$bootstrap_high)))
-    }
-  }
-  rbind(c(contrast_labels[i], estimates), c(contrast_dates[i], intervals))
-})
-contrast_table <- do.call(rbind, contrast_rows) |>
-  knitr::kable(format = "latex", booktabs = TRUE, escape = FALSE, align = "lrrrr", linesep = "",
-    col.names = c("Added reservation", "Full", "Restricted", "Full", "Restricted")) |>
-  kableExtra::add_header_above(c(" " = 1, "Rajasthan (2020)" = 2, "Uttar Pradesh (2021)" = 2)) |>
-  kableExtra::row_spec(c(2, 4), extra_latex_after = "\\addlinespace[0.5em]")
-writeLines(contrast_table, here("data/results/additional_term_main.tex"))
-
 for (i in c(2L, 4L, 8L)) {
   row <- covariate_estimates |> filter(model == i, str_detect(term, "^treat_"))
   stopifnot(nrow(row) == 1L)

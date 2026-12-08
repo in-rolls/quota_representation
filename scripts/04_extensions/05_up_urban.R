@@ -124,8 +124,6 @@ build_up_urban <- function() {
   write_csv(linkage, here("data/results/up_urban_linkage_coverage.csv"))
   write_csv(transitions, here("data/results/up_urban_transitions.csv"))
   write_csv(influence, here("data/results/up_urban_influence.csv"))
-  write_csv(prepared$sources |> mutate(sha256 = map_chr(path,
-    ~ digest::digest(.x, algo = "sha256", file = TRUE))) |> select(-path), here("data/results/up_urban_sources.csv"))
   shown <- results |> slice(1:4)
   rows <- pmap_chr(shown, function(specification, estimate, conf_low, conf_high, n, ...) {
     sprintf("%s & %.1f & [%.1f, %.1f] & %s \\\\", specification,

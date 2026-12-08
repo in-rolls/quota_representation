@@ -75,6 +75,56 @@ mde_80 <- function(se) {
   (qnorm(0.975) + qnorm(0.80)) * se
 }
 
+fit_persistence <- function(d, y, seed = NA_integer_) {
+  sample <- d |>
+    dplyr::mutate(y = .data[[y]], block_id = as.integer(factor(block))) |>
+    dplyr::filter(!is.na(y))
+
+  model <- fixest::feols(
+    y ~ exposed | block_id,
+    data     = sample,
+    vcov     = ~block_id,
+    ssc      = MODEL_SSC,
+    fixef.rm = "none"
+  )
+  stopifnot(stats::nobs(model) == nrow(sample), "exposed" %in% names(stats::coef(model)))
+
+  est <- tidy_feols(model, "exposed")
+  df  <- fixest::degrees_freedom(model, "t")
+
+  block_support <- sample |>
+    dplyr::summarise(n = dplyr::n(), mixed = dplyr::n_distinct(exposed) == 2L, .by = block)
+
+  boot <- if (!is.na(seed)) {
+    b <- run_boottest(model, "exposed", seed, clustid = "block_id", fe = "block_id")
+    stopifnot(length(b$conf_int) == 2L, all(is.finite(b$conf_int)))
+    b
+  } else {
+    NULL
+  }
+
+  tibble::tibble(
+    n              = nrow(sample),
+    treated_n      = sum(sample$exposed == 1),
+    control_n      = sum(sample$exposed == 0),
+    clusters       = nrow(block_support),
+    mixed_clusters = sum(block_support$mixed),
+    mixed_n        = sum(block_support$n[block_support$mixed]),
+    treated_mean   = mean(sample$y[sample$exposed == 1]),
+    control_mean   = mean(sample$y[sample$exposed == 0]),
+    estimate       = est$estimate,
+    standard_error = est$standard_error,
+    df             = df,
+    conf_low       = est$conf_low,
+    conf_high      = est$conf_high,
+    p_value        = est$p_value,
+    bootstrap_seed = seed,
+    bootstrap_p    = if (is.null(boot)) NA_real_ else boot$p_val,
+    bootstrap_low  = if (is.null(boot)) NA_real_ else boot$conf_int[1],
+    bootstrap_high = if (is.null(boot)) NA_real_ else boot$conf_int[2]
+  )
+}
+
 sum_or_na <- function(x) {
   if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
 }

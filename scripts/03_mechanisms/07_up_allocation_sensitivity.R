@@ -1,11 +1,27 @@
+# 07_up_allocation_sensitivity.R
+# Links the 2015 UP quota-allocation replication file (CDM) to our 2015-2021 UP
+# panel to test sensitivity to flexible caste-stratum allocation controls and
+# discontinuity checks at the allocation cutoff.
+#
+# Outputs:
+#   - tabs/up_allocation_sensitivity.tex
+#   - tabs/up_allocation_cutoffs.tex
+#   - tabs/up_allocation_numbers.tex
+#   - data/up/allocation_linkage.parquet
+#   - data/up/allocation_linkage_dictionary.csv
+#   - data/results/up_allocation_{coverage,sensitivity,support,cutoffs}.csv
+
 suppressPackageStartupMessages({
   library(dplyr)
   library(arrow)
   library(readr)
   library(haven)
   library(fixest)
+  library(knitr)
+  library(cli)
   library(here)
 })
+
 source(here("scripts/lib/config.R"))
 
 allocation_name <- function(x) {
@@ -190,12 +206,21 @@ allocation_cutoffs <- function(d) {
 }
 
 allocation_tex <- function(d, path, labels = d$specification) {
-  rows <- paste0(labels, " & ", format(d$n, big.mark = ",", scientific = FALSE, trim = TRUE),
-    " & ", format_number(100 * d$estimate), " & [", format_number(100 * d$conf_low),
-    ", ", format_number(100 * d$conf_high), "] \\\\")
-  writeLines(c("\\begin{tabular}{lrrr}", "\\toprule",
-    "Comparison & $N$ & Estimate & 95\\% interval \\\\", "\\midrule", rows,
-    "\\bottomrule", "\\end{tabular}"), path)
+  tbl <- tibble(
+    Comparison        = labels,
+    `$N$`             = format(d$n, big.mark = ",", scientific = FALSE, trim = TRUE),
+    Estimate          = format_number(100 * d$estimate),
+    `95\\% interval`  = paste0("[", format_number(100 * d$conf_low), ", ", format_number(100 * d$conf_high), "]")
+  )
+  tex <- kable(
+    tbl,
+    format   = "latex",
+    booktabs = TRUE,
+    escape   = FALSE,
+    linesep  = "",
+    align    = "lrrr"
+  )
+  writeLines(trimws(strsplit(as.character(tex), "\n")[[1]], which = "right"), path)
 }
 
 allocation_dictionary <- function(d) {
@@ -288,21 +313,6 @@ build_up_allocation <- function() {
   }
   writeLines(paste0("\\newcommand{\\", names(summary), "}{", summary, "}"),
     here("tabs/up_allocation_numbers.tex"))
-  jsonlite::write_json(list(
-    inputs = list(
-      allocation = digest::digest(sibling_path("data/final election caste sbm.dta", "quota_sanitation"),
-        algo = "sha256", file = TRUE),
-      election_records = digest::digest(up_path("linkage/gp_head_election_records.parquet"),
-        algo = "sha256", file = TRUE),
-      panel = digest::digest(election_panel_path("up", "up_15_21.parquet"), algo = "sha256", file = TRUE)),
-    output_sha256 = digest::digest(here("data/up/allocation_linkage.parquet"), algo = "sha256", file = TRUE),
-    packages = lapply(c("haven", "fixest", "rdrobust", "arrow"), function(p) {
-      list(package = p, version = as.character(packageVersion(p)))
-    }),
-    linkage = "Unique exact Hindi GP names within districts and blocks harmonized by existing upstream crosswalks. No outcome or reservation fields used to link.",
-    model = "Retrospective sensitivity; original model, block by caste, category-specific linear terms, then four-df natural splines with knots from the full allocation source.",
-    cutoff = "Supplied normalized score; local linear with quadratic bias correction, triangular kernel, MSE bandwidth, block CR1 variance, mass-point adjustment; half/double h and b."),
-    here("data/up/allocation_linkage.manifest.json"), pretty = TRUE, auto_unbox = TRUE)
   invisible(list(data = d, models = models, cutoffs = cutoffs))
 }
 

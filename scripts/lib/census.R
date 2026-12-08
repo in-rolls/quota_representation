@@ -39,3 +39,37 @@ census_balance_covariates <- function(data) {
     road_available = pc01_vd_app_mr
   )
 }
+
+# Aggregate village-level SHRUG 2001 PCA + Village Directory covariates to LGD GP level
+# for any state in shrug_LGD_matched.csv.
+load_shrug_gp_covariates <- function(state_name) {
+  shrug_pca <- readr::read_csv(shrug_path("shrug-pca01-csv/pc01_pca_clean_shrid.csv.zip"), show_col_types = FALSE)
+  shrug_vd <- readr::read_csv(shrug_path("shrug-vd01-csv/pc01_vd_clean_shrid.csv.zip"), show_col_types = FALSE)
+  shrug_lgd <- readr::read_csv(local_source_path("data/shrug_gp_xwalk/data/shrug_LGD_matched.csv"), show_col_types = FALSE) |>
+    dplyr::filter(tolower(.data$state_name) == tolower(.env$state_name))
+  stopifnot(
+    nrow(shrug_lgd) > 0L,
+    !anyDuplicated(shrug_lgd$shrid2),
+    !anyDuplicated(shrug_pca$shrid2),
+    !anyDuplicated(shrug_vd$shrid2)
+  )
+  facility_fields <- CENSUS_AVAILABILITY
+  shrug_lgd |>
+    dplyr::left_join(shrug_pca, by = "shrid2") |>
+    dplyr::left_join(shrug_vd, by = "shrid2") |>
+    dplyr::filter(!is.na(LGD_code)) |>
+    dplyr::group_by(LGD_code) |>
+    dplyr::summarize(
+      shrid2 = min(shrid2),
+      n_villages = dplyr::n(),
+      dplyr::across(dplyr::starts_with("pc01_pca_"), sum_or_na),
+      dplyr::across(dplyr::starts_with("pc01_vd_") & !dplyr::all_of(c(facility_fields, "pc01_vd_dist_town")), sum_or_na),
+      dplyr::across(dplyr::all_of(facility_fields), \(x) sum(!is.na(x)), .names = "{.col}_n_observed"),
+      dplyr::across(dplyr::all_of(facility_fields), census_availability),
+      n_distance_observed = sum(!is.na(pc01_vd_dist_town)),
+      pc01_vd_dist_town_sum = sum_or_na(pc01_vd_dist_town),
+      pc01_vd_dist_town_min = if (all(is.na(pc01_vd_dist_town))) NA_real_ else min(pc01_vd_dist_town, na.rm = TRUE),
+      pc01_vd_dist_town = if (all(is.na(pc01_vd_dist_town))) NA_real_ else mean(pc01_vd_dist_town, na.rm = TRUE),
+      .groups = "drop"
+    )
+}

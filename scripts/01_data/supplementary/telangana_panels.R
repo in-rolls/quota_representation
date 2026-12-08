@@ -36,17 +36,12 @@ heads <- pooled_heads("telangana", extras = "winner_woman_probability") |>
 by_year <- function(y) {
   heads |>
     filter(year == y) |>
-    transmute(row_id, district, block, treat = reserved_woman, caste, female_winner) |>
-    rename_with(~ paste0(.x, "_", y), -row_id) |>
-    rename(!!paste0("row_id_", y) := row_id)
+    transmute(row_id, district, block, treat = reserved_woman, caste, female_winner)
 }
 
-links <- pooled_links("Telangana") |> filter(from_year == 2019, to_year == 2025)
+links <- pooled_links("Telangana")
 
-tg <- links |>
-  transmute(row_id_2019 = from_row_id, row_id_2025 = to_row_id, link_pass, name_score) |>
-  inner_join(by_year(2019), by = "row_id_2019", relationship = "one-to-one") |>
-  inner_join(by_year(2025), by = "row_id_2025", relationship = "one-to-one") |>
+tg <- pooled_panel(links, c(2019L, 2025L), by_year, link_cols = c("link_pass", "name_score")) |>
   filter(!is.na(treat_2019), !is.na(treat_2025), !is.na(caste_2019), !is.na(caste_2025)) |>
   mutate(
     gp_id = row_id_2025,

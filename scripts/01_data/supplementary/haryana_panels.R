@@ -41,20 +41,15 @@ by_year <- function(y) {
     transmute(
       row_id,
       district = district, block = block,
-      treat = if_else(str_detect(coalesce(quality_flags, ""), "gender_not_stated"), NA_integer_, reserved_woman), dalit, female_winner, conflict
-    ) |>
-    rename_with(~ paste0(.x, "_", y), -row_id) |>
-    rename(!!paste0("row_id_", y) := row_id)
+      treat = if_else(str_detect(coalesce(quality_flags, ""), "gender_not_stated"), NA_integer_, reserved_woman),
+      dalit, female_winner, conflict
+    )
 }
 
 links <- pooled_links("Haryana")
 
 panel <- function(a, b) {
-  links |>
-    filter(from_year == a, to_year == b) |>
-    transmute(!!paste0("row_id_", a) := from_row_id, !!paste0("row_id_", b) := to_row_id, name_score, link_pass) |>
-    inner_join(by_year(a), by = paste0("row_id_", a), relationship = "one-to-one") |>
-    inner_join(by_year(b), by = paste0("row_id_", b), relationship = "one-to-one") |>
+  pooled_panel(links, c(a, b), by_year, link_cols = c("name_score", "link_pass")) |>
     filter(!is.na(.data[[paste0("treat_", a)]]), !is.na(.data[[paste0("treat_", b)]])) |>
     mutate(
       gp_id = .data[[paste0("row_id_", b)]],

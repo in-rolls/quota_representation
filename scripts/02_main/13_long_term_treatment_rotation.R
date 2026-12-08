@@ -1,181 +1,80 @@
-# 19_long_term_treatment_rotation.R
-# Long-term treatment rotation analysis: Tests rotation across all transitions
-# Uses 4-way panels to measure dependence between successive quota assignments
-# Includes: 05→10, 10→15, 15→20 (Raj) and 05→10, 10→15, 15→21 (UP)
-# Output: tabs/long_term_treatment_rotation.tex
+# 13_long_term_treatment_rotation.R
+# Treatment rotation regressions on the 4-wave balanced panels (all GPs
+# observed in 2005, 2010, 2015, and 2020/2021): tests whether quota status in
+# t-1 predicts quota status in t.
+#
+# Output: tabs/long_term_treatment_rotation.tex (Table B2)
 
 library(dplyr)
+library(purrr)
 library(arrow)
 library(fixest)
+library(cli)
 library(here)
 
 source(here("scripts/lib/config.R"))
 source(here("scripts/lib/utils.R"))
 
-message("=== Long-Term Treatment Rotation Analysis ===")
+# 1. Fit No-FE and Block-FE rotation pairs on the 4-wave panels ----------------
 
-# =============================================================================
-# Load 4-way panels (contains GPs present in all 4 election years)
-# =============================================================================
+fit_rotation_pair <- function(panel_df, label, prev_yr, next_yr, block_prefix) {
+  outcome  <- paste0("treat_", next_yr)
+  treat    <- paste0("treat_", prev_yr)
+  block    <- paste0(block_prefix, next_yr)
+  vcov_fml <- as.formula(paste0("~", block))
+
+  m_nofe <- feols(
+    as.formula(paste(outcome, "~", treat)),
+    data     = panel_df,
+    vcov     = vcov_fml,
+    fixef.rm = "none",
+    ssc      = MODEL_SSC
+  )
+  m_fe <- feols(
+    as.formula(paste(outcome, "~", treat, "|", block)),
+    data     = panel_df,
+    vcov     = vcov_fml,
+    fixef.rm = "none",
+    ssc      = MODEL_SSC
+  )
+
+  cli_inform(
+    "{label} (4-way): N = {format(nobs(m_fe), big.mark = ',')} | No FE = {sprintf('%+.1f', 100 * coef(m_nofe)[[treat]])} pp | FE = {sprintf('%+.1f', 100 * coef(m_fe)[[treat]])} pp"
+  )
+
+  list(nofe = m_nofe, fe = m_fe)
+}
 
 raj_05_20 <- read_parquet(election_panel_path("raj", "raj_05_20.parquet"))
-up_05_21 <- read_parquet(here("data/up/up_05_21.parquet"))
+up_05_21  <- read_parquet(here("data/up/up_05_21.parquet"))
 
-message("\nLoaded 4-way panels:")
-message("Raj 05-20 (4-way): ", nrow(raj_05_20), " GPs")
-message("UP 05-21 (4-way): ", nrow(up_05_21), " GPs")
-
-# =============================================================================
-# Rajasthan 2005 → 2010: treat_2010 ~ treat_2005
-# =============================================================================
-message("\n--- Rajasthan 2005 → 2010 (4-way panel) ---")
-
-m_raj_0510_nofe <- feols(treat_2010 ~ treat_2005,
-  data = raj_05_20,
-  vcov = ~dist_samiti_2010,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-m_raj_0510_fe <- feols(treat_2010 ~ treat_2005 | dist_samiti_2010,
-  data = raj_05_20,
-  vcov = ~dist_samiti_2010,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
+transitions <- list(
+  list(df = raj_05_20, label = "Raj 05->10", prev = 2005L, next_yr = 2010L, block = "dist_samiti_"),
+  list(df = raj_05_20, label = "Raj 10->15", prev = 2010L, next_yr = 2015L, block = "dist_samiti_"),
+  list(df = raj_05_20, label = "Raj 15->20", prev = 2015L, next_yr = 2020L, block = "dist_samiti_"),
+  list(df = up_05_21,  label = "UP  05->10", prev = 2005L, next_yr = 2010L, block = "dist_block_"),
+  list(df = up_05_21,  label = "UP  10->15", prev = 2010L, next_yr = 2015L, block = "dist_block_"),
+  list(df = up_05_21,  label = "UP  15->21", prev = 2015L, next_yr = 2021L, block = "dist_block_")
 )
 
-message("No FE coef: ", round(coef(m_raj_0510_nofe)["treat_2005"], 4))
-message("FE coef: ", round(coef(m_raj_0510_fe)["treat_2005"], 4))
+cli_h1("Long-term 4-way panel treatment rotation")
+all_models <- transitions |>
+  map(\(tr) fit_rotation_pair(tr$df, tr$label, tr$prev, tr$next_yr, tr$block)) |>
+  list_flatten()
 
-# =============================================================================
-# Rajasthan 2010 → 2015: treat_2015 ~ treat_2010
-# =============================================================================
-message("\n--- Rajasthan 2010 → 2015 (4-way panel) ---")
-
-m_raj_1015_nofe <- feols(treat_2015 ~ treat_2010,
-  data = raj_05_20,
-  vcov = ~dist_samiti_2015,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-m_raj_1015_fe <- feols(treat_2015 ~ treat_2010 | dist_samiti_2015,
-  data = raj_05_20,
-  vcov = ~dist_samiti_2015,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-
-message("No FE coef: ", round(coef(m_raj_1015_nofe)["treat_2010"], 4))
-message("FE coef: ", round(coef(m_raj_1015_fe)["treat_2010"], 4))
-
-# =============================================================================
-# UP 2005 → 2010: treat_2010 ~ treat_2005
-# =============================================================================
-message("\n--- UP 2005 → 2010 (4-way panel) ---")
-
-m_up_0510_nofe <- feols(treat_2010 ~ treat_2005,
-  data = up_05_21,
-  vcov = ~dist_block_2010,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-m_up_0510_fe <- feols(treat_2010 ~ treat_2005 | dist_block_2010,
-  data = up_05_21,
-  vcov = ~dist_block_2010,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-
-message("No FE coef: ", round(coef(m_up_0510_nofe)["treat_2005"], 4))
-message("FE coef: ", round(coef(m_up_0510_fe)["treat_2005"], 4))
-
-# =============================================================================
-# UP 2010 → 2015: treat_2015 ~ treat_2010
-# =============================================================================
-message("\n--- UP 2010 → 2015 (4-way panel) ---")
-
-m_up_1015_nofe <- feols(treat_2015 ~ treat_2010,
-  data = up_05_21,
-  vcov = ~dist_block_2015,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-m_up_1015_fe <- feols(treat_2015 ~ treat_2010 | dist_block_2015,
-  data = up_05_21,
-  vcov = ~dist_block_2015,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-
-message("No FE coef: ", round(coef(m_up_1015_nofe)["treat_2010"], 4))
-message("FE coef: ", round(coef(m_up_1015_fe)["treat_2010"], 4))
-
-# =============================================================================
-# Rajasthan 2015 → 2020: treat_2020 ~ treat_2015
-# =============================================================================
-message("\n--- Rajasthan 2015 → 2020 (4-way panel) ---")
-
-m_raj_1520_nofe <- feols(treat_2020 ~ treat_2015,
-  data = raj_05_20,
-  vcov = ~dist_samiti_2020,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-m_raj_1520_fe <- feols(treat_2020 ~ treat_2015 | dist_samiti_2020,
-  data = raj_05_20,
-  vcov = ~dist_samiti_2020,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-
-message("No FE coef: ", round(coef(m_raj_1520_nofe)["treat_2015"], 4))
-message("FE coef: ", round(coef(m_raj_1520_fe)["treat_2015"], 4))
-
-# =============================================================================
-# UP 2015 → 2021: treat_2021 ~ treat_2015
-# =============================================================================
-message("\n--- UP 2015 → 2021 (4-way panel) ---")
-
-m_up_1521_nofe <- feols(treat_2021 ~ treat_2015,
-  data = up_05_21,
-  vcov = ~dist_block_2021,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-m_up_1521_fe <- feols(treat_2021 ~ treat_2015 | dist_block_2021,
-  data = up_05_21,
-  vcov = ~dist_block_2021,
-  fixef.rm = "none",
-  ssc = MODEL_SSC
-)
-
-message("No FE coef: ", round(coef(m_up_1521_nofe)["treat_2015"], 4))
-message("FE coef: ", round(coef(m_up_1521_fe)["treat_2015"], 4))
-
-# =============================================================================
-# Combined Output Table: 12 columns (3 transitions × 2 states × 2 FE specs)
-# =============================================================================
-message("\n=== Generating output table ===")
-
-all_models <- list(
-  m_raj_0510_nofe, m_raj_0510_fe,
-  m_raj_1015_nofe, m_raj_1015_fe,
-  m_raj_1520_nofe, m_raj_1520_fe,
-  m_up_0510_nofe, m_up_0510_fe,
-  m_up_1015_nofe, m_up_1015_fe,
-  m_up_1521_nofe, m_up_1521_fe
-)
+# 2. Export combined 4-way rotation table (Table B2) ---------------------------
 
 dict_rotation <- c(
-  "treat_2005" = "$\\text{Quota}_{t-1}$",
-  "treat_2010" = "$\\text{Quota}_{t-1}$",
-  "treat_2015" = "$\\text{Quota}_{t-1}$",
-  "(Intercept)" = "Intercept",
+  "treat_2005"       = "$\\text{Quota}_{t-1}$",
+  "treat_2010"       = "$\\text{Quota}_{t-1}$",
+  "treat_2015"       = "$\\text{Quota}_{t-1}$",
+  "(Intercept)"      = "Intercept",
   "dist_samiti_2010" = "(District, Samiti)",
   "dist_samiti_2015" = "(District, Samiti)",
   "dist_samiti_2020" = "(District, Samiti)",
-  "dist_block_2010" = "(District, Block)",
-  "dist_block_2015" = "(District, Block)",
-  "dist_block_2021" = "(District, Block)"
+  "dist_block_2010"  = "(District, Block)",
+  "dist_block_2015"  = "(District, Block)",
+  "dist_block_2021"  = "(District, Block)"
 )
 
 notes_text <- paste0(
@@ -186,21 +85,23 @@ notes_text <- paste0(
   "Standard errors clustered by district-samiti (Rajasthan) or district-block (UP)."
 )
 
-aer_etable(all_models,
-  file = here("tabs", "long_term_treatment_rotation.tex"),
+aer_etable(
+  all_models,
+  file = here("tabs/long_term_treatment_rotation.tex"),
   headers = list(
-    rep(c("Rajasthan", "Uttar Pradesh"), c(6, 6)),
-    rep(c("05$\\rightarrow$10", "10$\\rightarrow$15", "15$\\rightarrow$20", "05$\\rightarrow$10", "10$\\rightarrow$15", "15$\\rightarrow$21"), c(2, 2, 2, 2, 2, 2)),
-    c(
-      "No FE", "FE", "No FE", "FE", "No FE", "FE",
-      "No FE", "FE", "No FE", "FE", "No FE", "FE"
-    )
+    rep(c("Rajasthan", "Uttar Pradesh"), each = 6L),
+    rep(
+      c(
+        "05$\\rightarrow$10", "10$\\rightarrow$15", "15$\\rightarrow$20",
+        "05$\\rightarrow$10", "10$\\rightarrow$15", "15$\\rightarrow$21"
+      ),
+      each = 2L
+    ),
+    rep(c("No FE", "FE"), 6L)
   ),
-  keep = c("(Intercept)", "%treat_"),
+  keep  = c("(Intercept)", "%treat_"),
   notes = notes_text,
-  dict = dict_rotation
+  dict  = dict_rotation
 )
 
-message("Created: tabs/long_term_treatment_rotation.tex")
-
-message("\n=== Long-Term Treatment Rotation Analysis Complete ===")
+cli_alert_success("Wrote {.path tabs/long_term_treatment_rotation.tex}")

@@ -13,6 +13,9 @@ cache_dir: ~/data
 local_inputs:
   data/up_urban/district_crosswalk.csv: 1151498ab7c8df99f0f96a4b243cbde67e6e5cc426d737933a7da00b682a6e3b
   data/shrug_gp_xwalk/data/shrug_LGD_matched.csv: e124937117df726a343bfec8c58f06beb68bb306b55d5eeb40057bc4b4eb254b
+  data/raj/source/phone_survey_response/sampled_nos_full_analysis.xlsx: b8ac59084e1d4a7b5ced81bfd936ca9e1d15740371072f9cf1012943795b66e7
+  data/raj/source/phone_survey_response/sampled_mobile_nos_open_seats.xlsx: a07d48408525c16c25510b32fb37b42882a7da08b9542096ebfd32914a53639e
+  data/raj/source/phone_survey_response/jaipur_audit.xlsx: 704184fdbb52a69ffe6bbb98be5e47a23a6438717a0a13fb92f7a509e8779470
 
 upstream:
   quota_sanitation:
@@ -44,17 +47,17 @@ upstream:
     raw: https://raw.githubusercontent.com/in-rolls/local_elections_up
     sibling: ../local_elections_up
     files:
-      data/manual/crosswalks/active/up_district_name_aliases.csv: 3a3c12fa661337a54d40e29e0293e0cfad63c3aa35239b251fdc2c2a645e3045
+      data/manual/crosswalks/active/up_district_name_aliases.csv: ed9817defba2cb8706f7340273782617f28b3354aaab336b4cc9257d692ade9f
       data/release/linkage/gp_lgd_bridge.parquet: 13ebbc2dd8b98ea9f2f98129b10f9ea09c7f856a39582044d80ac08b4f81d3f2
       data/manual/crosswalks/active/up_block_xwalk.csv: 0cc6f3dd84118402e10e3f1d5a98a96d1d4aa4e3d21419eb41cd04fcf8ca0e8c
       data/reference/lgd/lgd_up_block_gp.csv: fb4ba2dc7eeb7f905acb6437585df164372c3754e829d103da7c0a48f32fa314
       data/reference/lgd/up_village_gp_mapping_2024.csv: 01ce35bbaed75b94dc4b8272e31ad986eb1527dd30f7cc7ce0114f462acbb344
-      data/release/linkage/gp_adjacent_links.parquet: 9f2cb8d34b08ac35c99fd0e5c7af2275de604f6b366037bde87849c03047a9c0
-      data/release/linkage/gp_four_election_links.parquet: 18687e8f1144464a53bf4cf64b23f3e18f42170b1593f1f80d487627bab3ea84
-      data/release/linkage/gp_panel_2005_2010.parquet: 53f3768a700ebe2191d0a0163109751d8afeadac8b1e8afe837e3838d8bd0d10
-      data/release/linkage/gp_panel_2005_2010_2015_2021.parquet: 8346f9426f1d5eb9a4a208fc37bf79337fb4aee707a34571c032d9b5b65d6eda
-      data/release/linkage/gp_panel_2010_2015.parquet: 262cea7c064237a0ad452f7cd1ffa9967acb4857ab19ac37d668560954e2e92a
-      data/release/linkage/gp_panel_2015_2021.parquet: b6e4e5e18f741d55aea39b542232608f85c5b2a188568865d877effe35fc9388
+      data/release/linkage/gp_adjacent_links.parquet: d06a5d3a129bd7b4f46a42afc844583d731e1444e60438d16a0422b11671782a
+      data/release/linkage/gp_four_election_links.parquet: ec169cbf2c453be591369f8e99a1ab26f4379dcd00a9a9ac2ae4b24b631b9521
+      data/release/linkage/gp_panel_2005_2010.parquet: 52466b1eca13bfb9fec8c1070d438b154622465abe47c9c224ee253bf0c442e9
+      data/release/linkage/gp_panel_2005_2010_2015_2021.parquet: 31bd3d6a5c93c95099b503413d1137f43799243bbb45cc6d048054b79d1b390a
+      data/release/linkage/gp_panel_2010_2015.parquet: 5d5c4969069526ef7a4f9fdf1ddd1a61884378c35f365ef97e76a4a9b934c126
+      data/release/linkage/gp_panel_2015_2021.parquet: 9872a9ca1f7b72afd5fcaefd4f92aec30894ff88d98d6bcf19db8458c167bad0
       data/release/linkage/weaver_20250302_wide.parquet: d819d0641f2bbb633694c25bc87956dbbafb6978e4f323fc7562115c94811023
       data/release/linkage/weaver_20250317_wide.parquet: 5450407c8200ccd4ab501f4a6ae5865b06cefb8dc79ba11ecdd2333a12ec160a
       data/build/gp_enriched/gp_head_candidates_2021.parquet: 4b02015d5e4e827ff272d7f8201a87b28c7a8a7e184c086d89f3371834125d16
@@ -63,7 +66,7 @@ upstream:
       data/reference/weaver/nw_election10.dta.gz: dca9d0c13040d40893f6557e7b8ace969c9780ac9867e9aea02949eda9b30d21
       data/reference/weaver/nw_elections_analysis.dta.gz: be188ed096e8771836991534bafceb7429dcb5a13a9bb0a28de2790df5b4232c
       data/reference/weaver/nw_up_nregs.dta.gz: 02401e2a879bbe5c887f4c6dc14c899e6aa684dc3f958695ffcc56ea76332fdf
-      data/release/linkage/gp_head_election_records.parquet: 4d8652a1947a5d5b687ef10acaf8a45ce371f22e59a92f62bb8ef7f93bf3c195
+      data/release/linkage/gp_head_election_records.parquet: bb8a0f22e7e8fd54592e158cca55dee2f8e2926f74473a4fd6687b5207442773
   local_elections_maharashtra:
     repo: in-rolls/local_elections_maharashtra
     pooled_source: local_elections_maharashtra
@@ -74,11 +77,11 @@ upstream:
       data/maharashtra/raw/mumbai/bhavnani_2009/Bhavnani APSR 2009 replication code.do: 6bf54345d2f4a0445c778dc444a0ea1f206210b1aef9948463414beb95965fef
   local_elections:
     repo: in-rolls/local_elections
-    ref: 9635e859e34c686b421dc3fdaa6c11c11efd0204
+    ref: 72c2f527aaa1e3b072d7f084684e9c1a6341a5a3
     raw: https://raw.githubusercontent.com/in-rolls/local_elections
     sibling: ../local_elections
     files:
-      data/sources.json: 270be722f4710ff683e1220c92e182bff5a390e677c8e94c27e323cf1164801a
+      data/sources.json: e201f8d98005d1c389fafbe32eb22bc86ef32861c5b4df6d915b71fd21aff71e
       data/maharashtra/release/gp_link_candidates.parquet: e3de51fac82a4fd247865fa3e98daa1ab2b2af297cb4adf0f3ff342ad8579631
       data/maharashtra/release/sarpanch_results.parquet: cde1e7278050a5c908e65df1b96884558d30a2df930da43b022ba41c3fc2ce69
       data/bihar/release/2006/gp_head_reservations.parquet: 12e8f3c8fa31003db4d1c71a74d5092381865e742dab5c75d107e51fce35b328
@@ -116,7 +119,7 @@ upstream:
       data/delhi/interim/qualification_audit/sources/goyal_readme.txt: 7d66801712cb28c6742f8ce05118abbc4aef0e08d555830679499c2eac1b6d6e
       data/delhi/raw/reservation_order_municipal_corporation_of_delhi_election_2007.pdf: b993e228efc62397cf7d7cdd65aebbcdf13ae71274b40aa194cb74098a13f781
       data/master/master_bihar.parquet: 7d2ecebdad014abfd0db80861f1205d8ba85800dfa927d65420c4e303bacb673
-      data/master/master_extras.parquet: 4d1ce248c796ee2b17929e740c7146def2022dbea94d6a9de38ae25b342c8cc5
+      data/master/master_extras.parquet: d4e0d8eec8a743d00411e949ac7b0e0254d30b4ddf77b88e829027e151ce11f3
       data/master/supplemental_seat_links.parquet: 56940243f19e3f3bafb6eab3254fa558a39af9d16b26060ceec7856c8c6b618a
       data/master/master_rajasthan.parquet: ccedaeccad81bc3da2b137e2f7542d059f11c3d51b6b808d08bc09c44b33047e
       data/master/candidates_rajasthan.parquet: fdcd416c4e7ea24a9f5504e387a91fa692f05ac8f9e7a5b6a359c1a793899381

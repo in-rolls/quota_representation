@@ -43,17 +43,12 @@ heads <- pooled_heads("jharkhand", extras = "winner_woman_probability") |>
 by_year <- function(y) {
   heads |>
     filter(year == y) |>
-    transmute(row_id, district, block_no, treat = reserved_woman, caste, st, female_winner) |>
-    rename_with(~ paste0(.x, "_", y), -row_id) |>
-    rename(!!paste0("row_id_", y) := row_id)
+    transmute(row_id, district, block_no, treat = reserved_woman, caste, st, female_winner)
 }
 
-links <- pooled_links("Jharkhand") |> filter(from_year == 2015, to_year == 2022)
+links <- pooled_links("Jharkhand")
 
-jh <- links |>
-  transmute(row_id_2015 = from_row_id, row_id_2022 = to_row_id, name_score) |>
-  inner_join(by_year(2015), by = "row_id_2015", relationship = "one-to-one") |>
-  inner_join(by_year(2022), by = "row_id_2022", relationship = "one-to-one") |>
+jh <- pooled_panel(links, c(2015L, 2022L), by_year, link_cols = "name_score") |>
   filter(!is.na(treat_2015), !is.na(treat_2022), !is.na(caste_2015), !is.na(caste_2022)) |>
   mutate(
     gp_id = row_id_2022,

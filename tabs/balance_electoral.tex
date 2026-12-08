@@ -1,21 +1,29 @@
-{\centering\tiny
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}l rrr rrr rrr c rrr rrr rrr@{}}
+
+\begin{threeparttable}
+\begin{tabular}[t]{lrrrrrrrrr}
 \toprule
-& \multicolumn{9}{c}{Rajasthan} & & \multicolumn{9}{c}{Uttar Pradesh} \\
-\cmidrule(lr){2-10} \cmidrule(lr){12-20}
-& \multicolumn{3}{c}{05$\rightarrow$10} & \multicolumn{3}{c}{10$\rightarrow$15} & \multicolumn{3}{c}{15$\rightarrow$20} & & \multicolumn{3}{c}{05$\rightarrow$10} & \multicolumn{3}{c}{10$\rightarrow$15} & \multicolumn{3}{c}{15$\rightarrow$21} \\
-\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){12-14} \cmidrule(lr){15-17} \cmidrule(lr){18-20}
-Variable & Q & O & p & Q & O & p & Q & O & p & & Q & O & p & Q & O & p & Q & O & p \\
+\multicolumn{1}{c}{ } & \multicolumn{3}{c}{2005$\rightarrow$2010} & \multicolumn{3}{c}{2010$\rightarrow$2015} & \multicolumn{3}{c}{2015$\rightarrow$2020/21} \\
+\cmidrule(l{3pt}r{3pt}){2-4} \cmidrule(l{3pt}r{3pt}){5-7} \cmidrule(l{3pt}r{3pt}){8-10}
+Variable & Quota & Open & $p$ & Quota & Open & $p$ & Quota & Open & $p$\\
 \midrule
-Prior female winner & 36.6 & 36.2 & 0.707 & 33.4 & 70.0 & $<0.001$ & 38.4 & 64.2 & $<0.001$ & & 50.6 & 53.2 & $<0.001$ & 35.9 & 44.7 & $<0.001$ & 28.7 & 51.7 & $<0.001$ \\
-OBC reservation & 15.1 & 14.8 & 0.640 & 17.3 & 13.7 & $<0.001$ & 15.9 & 13.0 & $<0.001$ & & 20.9 & 30.4 & $<0.001$ & 26.4 & 28.8 & $<0.001$ & 16.2 & 32.6 & $<0.001$ \\
-SC/ST reservation & 36.0 & 35.5 & 0.617 & 35.8 & 35.3 & 0.665 & 40.6 & 37.0 & 0.001 & & 22.4 & 20.7 & $<0.001$ & 15.5 & 24.6 & $<0.001$ & 26.9 & 18.2 & $<0.001$ \\
+\addlinespace[0.3em]
+\multicolumn{10}{l}{\textit{Panel A: Rajasthan (final transition 2015--2020)}}\\
+Prior female winner & 36.6 & 36.2 & 0.707 & 33.4 & 70.0 & $<0.001$ & 38.4 & 64.2 & $<0.001$\\
+OBC reservation & 15.1 & 14.8 & 0.640 & 17.3 & 13.7 & $<0.001$ & 15.9 & 13.0 & $<0.001$\\
+SC/ST reservation & 36.0 & 35.5 & 0.617 & 35.8 & 35.3 & 0.665 & 40.6 & 37.0 & 0.001\\
 \midrule
-N & \multicolumn{3}{c}{8,320} & \multicolumn{3}{c}{7,899} & \multicolumn{3}{c}{8,286} & & \multicolumn{3}{c}{41,890} & \multicolumn{3}{c}{39,529} & \multicolumn{3}{c}{46,514} \\
+GPs & 3,942 & 4,378 &  & 3,804 & 4,095 &  & 4,002 & 4,284 & \\
+\addlinespace[0.3em]
+\multicolumn{10}{l}{\textit{Panel B: Uttar Pradesh (final transition 2015--2021)}}\\
+Prior female winner & 50.6 & 53.2 & $<0.001$ & 35.9 & 44.7 & $<0.001$ & 28.7 & 51.7 & $<0.001$\\
+OBC reservation & 20.9 & 30.4 & $<0.001$ & 26.4 & 28.8 & $<0.001$ & 16.2 & 32.6 & $<0.001$\\
+SC/ST reservation & 22.4 & 20.7 & $<0.001$ & 15.5 & 24.6 & $<0.001$ & 26.9 & 18.2 & $<0.001$\\
+\midrule
+GPs & 13,880 & 28,010 &  & 13,566 & 25,963 &  & 15,539 & 30,975 & \\
 \bottomrule
 \end{tabular}
-\par}
-
-\vspace{0.5ex}
-\parbox{\linewidth}{\scriptsize \emph{Notes:} Balance tests for quota assignment on prior electoral characteristics across all election transitions. Q = Quota (GPs reserved for women in the later year); O = Open (GPs not reserved). Prior female winner = proportion with female sarpanch/pradhan in prior election (observed $N$ where lower than panel $N$: Rajasthan 10$\rightarrow$15 = 7,897; UP 05$\rightarrow$10 = 41,613, 10$\rightarrow$15 = 39,518). Quota and open columns report percentages. p-values from t-tests. Full electoral panel (not SHRUG-filtered).}
+\begin{tablenotes}[para]
+\item \textit{Notes:} 
+\item Balance tests for quota assignment on prior electoral characteristics across all election transitions (full electoral panels, not SHRUG-filtered). Quota = GPs reserved for women in the later year; Open = GPs not reserved. Prior female winner = percentage with a female sarpanch/pradhan in the prior election (observed $N$ where lower than panel $N$: Rajasthan 2010--2015 = 7,897; UP 2005--2010 = 41,613, 2010--2015 = 39,518). Quota and open columns report percentages; $p$-values are from Welch two-sample $t$-tests.
+\end{tablenotes}
+\end{threeparttable}

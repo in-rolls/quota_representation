@@ -70,23 +70,10 @@ raj_panel <- function(name, path = manuscript_pooled_path) {
         st = as.integer(caste_category == "ST"),
         source_id = source_record_id,
         lgd_gp_code = as.numeric(lgd_gp_code)
-      ) |>
-      rename_with(\(x) paste0(x, "_", wave_year))
+      )
   }
 
-  panel <- NULL
-  for (i in seq_len(length(waves) - 1L)) {
-    pair <- links |>
-      filter(from_year == waves[i], to_year == waves[i + 1L]) |>
-      select(from_row_id, to_row_id, link_basis = link_pass, name_score) |>
-      rename_with(\(x) paste0("row_id_", waves[i]), from_row_id) |>
-      rename_with(\(x) paste0("row_id_", waves[i + 1L]), to_row_id)
-    if (length(waves) > 2L) pair <- select(pair, -link_basis, -name_score)
-    panel <- if (is.null(panel)) pair else inner_join(panel, pair, by = paste0("row_id_", waves[i]), relationship = "one-to-one")
-  }
-  for (year in waves) {
-    panel <- inner_join(panel, wave(year), by = paste0("row_id_", year), relationship = "one-to-one")
-  }
+  panel <- pooled_panel(links, waves, wave, link_cols = c(link_basis = "link_pass", "name_score"))
 
   key <- function(year) {
     make_match_key(
@@ -116,14 +103,17 @@ raj_panel <- function(name, path = manuscript_pooled_path) {
     )
   }
   if (last == 2020L) {
-    panel$female_winner_2020 <- contests$female_winner_2020[match(panel$row_id_2020, contests$row_id)]
+    stopifnot(identical(
+      panel$female_winner_2020,
+      contests$female_winner_2020[match(panel$row_id_2020, contests$row_id)]
+    ))
   }
   select(panel, match_key, everything(), -starts_with("row_id_"))
 }
 
 contests <- pooled_heads(
   "rajasthan",
-  extras = c("source_event_key", "valid_votes", "total_candidates_stated"),
+  extras = c("source_event_key", "valid_votes", "total_candidates_stated", "winner_woman"),
   path = manuscript_pooled_path
 ) |>
   filter(!is.na(source_event_key)) |>
@@ -139,7 +129,8 @@ contests <- pooled_heads(
     vote_secure_by_winner = as.numeric(votes),
     vote_secure_by_runnerup = as.numeric(runner_up_votes),
     total_valid_votes = as.numeric(valid_votes),
-    total_no_of_contesting_candidate = as.numeric(total_candidates_stated)
+    total_no_of_contesting_candidate = as.numeric(total_candidates_stated),
+    female_winner_2020 = as.integer(winner_woman)
   ) |>
   mutate(
     winner_key_unique = !(duplicated(event_key) | duplicated(event_key, fromLast = TRUE)),
@@ -177,22 +168,6 @@ candidates <- read_parquet(manuscript_pooled_path("data/master/candidates_rajast
   ) |>
   mutate(candidate_name_unique = n() == 1L, .by = c(event_key, name_of_contesting_candidate))
 
-# A winner or runner-up takes the candidate sex whenever every candidate of that
-# name in the same contest has the same recorded sex.
-named <- candidates |>
-  filter(candidate_key_unique, !is.na(name_of_contesting_candidate)) |>
-  summarise(
-    n_sex = n_distinct(candidate_female),
-    female = first(candidate_female),
-    .by = c(event_key, name_of_contesting_candidate)
-  ) |>
-  filter(n_sex == 1L, !is.na(female)) |>
-  select(event_key, name = name_of_contesting_candidate, female)
-contests <- contests |>
-  left_join(named, by = c("event_key", "winner_candidate_name" = "name"), relationship = "many-to-one") |>
-  rename(female_winner_2020 = female) |>
-  left_join(named, by = c("event_key", "runnerup_candidate_name" = "name"), relationship = "many-to-one") |>
-  rename(female_runnerup_2020 = female)
 stopifnot(!anyNA(contests$event_key), all(contests$winner_key_unique), nrow(contests) == 11300L)
 
 write_parquet(select(contests, -row_id), here("data/raj/winners_2020_events.parquet"))

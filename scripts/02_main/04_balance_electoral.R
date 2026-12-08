@@ -1,358 +1,171 @@
-# 10_balance_electoral.R
-# Balance tests on electoral variables (full sample, no SHRUG filtering)
-# Tests whether treatment assignment is balanced on prior electoral characteristics
-# Output: tabs/balance_electoral.tex (Table B.5)
+# 04_balance_electoral.R
+# Balance tests on prior electoral characteristics across all consecutive
+# election transitions in Rajasthan and Uttar Pradesh (full electoral panels,
+# without SHRUG filtering).
+#
+# Output: tabs/balance_electoral.tex (Table B5)
 
 library(dplyr)
+library(purrr)
+library(tibble)
 library(arrow)
+library(kableExtra)
 library(here)
 
 source(here("scripts/lib/config.R"))
 source(here("scripts/lib/utils.R"))
 
-message("=== Electoral Balance Tests ===")
+# 1. Helpers -------------------------------------------------------------------
 
-# =============================================================================
-# Helper Functions
-# =============================================================================
-
-fmt <- function(x, digits = 1) {
+fmt <- function(x, digits = 1L) {
   ifelse(is.na(x), "--", sprintf(paste0("%.", digits, "f"), x))
 }
 
-fmt_int <- function(x) format(as.integer(x), big.mark = ",")
+fmt_int <- function(x) {
+  format(as.integer(x), big.mark = ",")
+}
 
 compute_balance_row <- function(data, var, treat_var) {
   if (!var %in% names(data)) {
-    return(list(quota = NA, open = NA, p = NA, n = 0))
+    return(list(quota = NA_real_, open = NA_real_, p = NA_real_, n = 0L))
   }
 
-  data_clean <- data |> filter(!is.na(!!sym(var)) & !is.na(!!sym(treat_var)))
+  clean <- data |>
+    filter(!is.na(.data[[var]]), !is.na(.data[[treat_var]]))
 
-  if (nrow(data_clean) < 10) {
-    return(list(quota = NA, open = NA, p = NA, n = 0))
+  if (nrow(clean) < 10L) {
+    return(list(quota = NA_real_, open = NA_real_, p = NA_real_, n = 0L))
   }
 
-  means <- tapply(data_clean[[var]], data_clean[[treat_var]], mean, na.rm = TRUE)
-  t_result <- tryCatch(
-    {
-      t.test(data_clean[[var]] ~ data_clean[[treat_var]])
-    },
-    error = function(e) list(p.value = NA)
+  means <- tapply(clean[[var]], clean[[treat_var]], mean, na.rm = TRUE)
+  p_val <- tryCatch(
+    t.test(clean[[var]] ~ clean[[treat_var]])$p.value,
+    error = \(e) NA_real_
   )
 
   list(
     quota = unname(means["1"]),
-    open = unname(means["0"]),
-    p = t_result$p.value,
-    n = nrow(data_clean)
+    open  = unname(means["0"]),
+    p     = p_val,
+    n     = nrow(clean)
   )
 }
 
-# =============================================================================
-# Load Rajasthan Panels
-# =============================================================================
-message("\n--- Loading Rajasthan Panels ---")
-
-raj_05_10 <- read_parquet(election_panel_path("raj", "raj_05_10.parquet"))
-raj_10_15 <- read_parquet(election_panel_path("raj", "raj_10_15.parquet"))
-raj_15_20 <- read_parquet(election_panel_path("raj", "raj_15_20.parquet"))
-
-message("Raj 05-10 N: ", nrow(raj_05_10))
-message("Raj 10-15 N: ", nrow(raj_10_15))
-message("Raj 15-20 N: ", nrow(raj_15_20))
-
-# =============================================================================
-# Load UP Panels
-# =============================================================================
-message("\n--- Loading UP Panels ---")
-
-up_05_10 <- read_parquet(here("data/up/up_05_10.parquet"))
-up_10_15 <- read_parquet(here("data/up/up_10_15.parquet"))
-up_15_21 <- read_parquet(here("data/up/up_15_21.parquet"))
-
-message("UP 05-10 N: ", nrow(up_05_10))
-message("UP 10-15 N: ", nrow(up_10_15))
-message("UP 15-21 N: ", nrow(up_15_21))
-
-# =============================================================================
-# Compute Rajasthan Balance
-# =============================================================================
-message("\n--- Computing Rajasthan Balance ---")
-
-raj_bal <- list()
-
-raj_bal[["05_10"]] <- list(
-  female_winner = compute_balance_row(raj_05_10, "female_winner_2005", "treat_2010"),
-  obc = compute_balance_row(raj_05_10, "obc_2005", "treat_2010"),
-  sc_st = compute_balance_row(raj_05_10 |> mutate(sc_st_2005 = sc_2005 | st_2005), "sc_st_2005", "treat_2010")
-)
-
-raj_bal[["10_15"]] <- list(
-  female_winner = compute_balance_row(raj_10_15, "female_winner_2010", "treat_2015"),
-  obc = compute_balance_row(raj_10_15, "obc_2010", "treat_2015"),
-  sc_st = compute_balance_row(raj_10_15 |> mutate(sc_st_2010 = sc_2010 | st_2010), "sc_st_2010", "treat_2015")
-)
-
-raj_bal[["15_20"]] <- list(
-  female_winner = compute_balance_row(raj_15_20, "female_winner_2015", "treat_2020"),
-  obc = compute_balance_row(raj_15_20, "obc_2015", "treat_2020"),
-  sc_st = compute_balance_row(raj_15_20 |> mutate(sc_st_2015 = sc_2015 | st_2015), "sc_st_2015", "treat_2020")
-)
-
-# =============================================================================
-# Compute UP Balance
-# =============================================================================
-message("\n--- Computing UP Balance ---")
-
-up_bal <- list()
-
-up_bal[["05_10"]] <- list(
-  female_winner = compute_balance_row(up_05_10, "female_winner_2005", "treat_2010"),
-  obc = compute_balance_row(up_05_10, "obc_2005", "treat_2010"),
-  sc_st = compute_balance_row(up_05_10, "dalit_2005", "treat_2010")
-)
-
-up_bal[["10_15"]] <- list(
-  female_winner = compute_balance_row(up_10_15, "female_winner_2010", "treat_2015"),
-  obc = compute_balance_row(up_10_15, "obc_2010", "treat_2015"),
-  sc_st = compute_balance_row(up_10_15, "dalit_2010", "treat_2015")
-)
-
-up_bal[["15_21"]] <- list(
-  female_winner = compute_balance_row(up_15_21, "female_winner_2015", "treat_2021"),
-  obc = compute_balance_row(up_15_21, "obc_2015", "treat_2021"),
-  sc_st = compute_balance_row(up_15_21, "dalit_2015", "treat_2021")
-)
-
-# =============================================================================
-# Generate LaTeX Table - Rajasthan
-# =============================================================================
-message("\n--- Creating Rajasthan Electoral Balance Table ---")
-
-make_row <- function(label, bal_list, periods) {
-  parts <- sapply(periods, function(p) {
-    b <- bal_list[[p]]
-    paste0(fmt(100 * b$quota), " & ", fmt(100 * b$open), " & ", format_p_value(b$p))
-  })
-  paste0(label, " & ", paste(parts, collapse = " & "), " \\\\")
-}
-
-raj_tex <- c(
-  "\\begin{table}[htbp]",
-  "\\caption{Rajasthan: Electoral Balance Tests for Quota Assignment}",
-  "\\label{tab:balance_electoral_raj}",
-  "{\\centering\\scriptsize",
-  "\\begin{tabular}{@{}lrrr rrr rrr@{}}",
-  "\\toprule",
-  "& \\multicolumn{3}{c}{2005$\\rightarrow$2010} & \\multicolumn{3}{c}{2010$\\rightarrow$2015} & \\multicolumn{3}{c}{2015$\\rightarrow$2020} \\\\",
-  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10}",
-  "Variable & Quota & Open & p & Quota & Open & p & Quota & Open & p \\\\",
-  "\\midrule"
-)
-
-periods_raj <- c("05_10", "10_15", "15_20")
-
-raj_tex <- c(
-  raj_tex,
-  make_row("Prior female winner", lapply(periods_raj, function(p) raj_bal[[p]]$female_winner), seq_along(periods_raj)),
-  make_row("OBC reservation", lapply(periods_raj, function(p) raj_bal[[p]]$obc), seq_along(periods_raj)),
-  make_row("SC/ST reservation", lapply(periods_raj, function(p) raj_bal[[p]]$sc_st), seq_along(periods_raj))
-)
-
-row_female <- paste0(
-  "Prior female winner & ",
-  fmt(100 * raj_bal[["05_10"]]$female_winner$quota), " & ", fmt(100 * raj_bal[["05_10"]]$female_winner$open), " & ", format_p_value(raj_bal[["05_10"]]$female_winner$p), " & ",
-  fmt(100 * raj_bal[["10_15"]]$female_winner$quota), " & ", fmt(100 * raj_bal[["10_15"]]$female_winner$open), " & ", format_p_value(raj_bal[["10_15"]]$female_winner$p), " & ",
-  fmt(100 * raj_bal[["15_20"]]$female_winner$quota), " & ", fmt(100 * raj_bal[["15_20"]]$female_winner$open), " & ", format_p_value(raj_bal[["15_20"]]$female_winner$p), " \\\\"
-)
-
-row_obc <- paste0(
-  "OBC reservation & ",
-  fmt(100 * raj_bal[["05_10"]]$obc$quota), " & ", fmt(100 * raj_bal[["05_10"]]$obc$open), " & ", format_p_value(raj_bal[["05_10"]]$obc$p), " & ",
-  fmt(100 * raj_bal[["10_15"]]$obc$quota), " & ", fmt(100 * raj_bal[["10_15"]]$obc$open), " & ", format_p_value(raj_bal[["10_15"]]$obc$p), " & ",
-  fmt(100 * raj_bal[["15_20"]]$obc$quota), " & ", fmt(100 * raj_bal[["15_20"]]$obc$open), " & ", format_p_value(raj_bal[["15_20"]]$obc$p), " \\\\"
-)
-
-row_sc_st <- paste0(
-  "SC/ST reservation & ",
-  fmt(100 * raj_bal[["05_10"]]$sc_st$quota), " & ", fmt(100 * raj_bal[["05_10"]]$sc_st$open), " & ", format_p_value(raj_bal[["05_10"]]$sc_st$p), " & ",
-  fmt(100 * raj_bal[["10_15"]]$sc_st$quota), " & ", fmt(100 * raj_bal[["10_15"]]$sc_st$open), " & ", format_p_value(raj_bal[["10_15"]]$sc_st$p), " & ",
-  fmt(100 * raj_bal[["15_20"]]$sc_st$quota), " & ", fmt(100 * raj_bal[["15_20"]]$sc_st$open), " & ", format_p_value(raj_bal[["15_20"]]$sc_st$p), " \\\\"
-)
-
-raj_tex <- c(
-  "\\begin{table}[htbp]",
-  "\\caption{Rajasthan: Electoral Balance Tests for Quota Assignment}",
-  "\\label{tab:balance_electoral_raj}",
-  "{\\centering\\scriptsize",
-  "\\begin{tabular}{@{}lrrr rrr rrr@{}}",
-  "\\toprule",
-  "& \\multicolumn{3}{c}{2005$\\rightarrow$2010} & \\multicolumn{3}{c}{2010$\\rightarrow$2015} & \\multicolumn{3}{c}{2015$\\rightarrow$2020} \\\\",
-  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10}",
-  "Variable & Quota & Open & p & Quota & Open & p & Quota & Open & p \\\\",
-  "\\midrule",
-  row_female,
-  row_obc,
-  row_sc_st,
-  "\\midrule",
-  paste0(
-    "N & \\multicolumn{3}{c}{", fmt_int(nrow(raj_05_10)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(raj_10_15)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(raj_15_20)), "} \\\\"
-  ),
-  "\\bottomrule",
-  "\\end{tabular}",
-  "\\par}",
-  "",
-  "\\vspace{0.5ex}",
-  paste0(
-    "\\parbox{\\linewidth}{\\scriptsize \\emph{Notes:} Balance tests for quota assignment on prior electoral characteristics in Rajasthan. ``Quota'' = GPs reserved for women in the later year; ``Open'' = GPs not reserved. Prior female winner = percentage of GPs with a female sarpanch in the prior election (observed $N=",
-    fmt_int(raj_bal[["05_10"]]$female_winner$n), "$, $", fmt_int(raj_bal[["10_15"]]$female_winner$n), "$, and $", fmt_int(raj_bal[["15_20"]]$female_winner$n),
-    "$). OBC/SC/ST reservation = percentage of GPs with caste-based reservations. Quota and open columns report percentages. p-values from t-tests. This table uses the full electoral panel (not SHRUG-filtered).}"
-  ),
-  "\\end{table}"
-)
-
-writeLines(raj_tex, here("data/results/balance_electoral_raj.tex"))
-message("Created: data/results/balance_electoral_raj.tex")
-
-# =============================================================================
-# Generate LaTeX Table - UP
-# =============================================================================
-message("\n--- Creating UP Electoral Balance Table ---")
-
-row_female_up <- paste0(
-  "Prior female winner & ",
-  fmt(100 * up_bal[["05_10"]]$female_winner$quota), " & ", fmt(100 * up_bal[["05_10"]]$female_winner$open), " & ", format_p_value(up_bal[["05_10"]]$female_winner$p), " & ",
-  fmt(100 * up_bal[["10_15"]]$female_winner$quota), " & ", fmt(100 * up_bal[["10_15"]]$female_winner$open), " & ", format_p_value(up_bal[["10_15"]]$female_winner$p), " & ",
-  fmt(100 * up_bal[["15_21"]]$female_winner$quota), " & ", fmt(100 * up_bal[["15_21"]]$female_winner$open), " & ", format_p_value(up_bal[["15_21"]]$female_winner$p), " \\\\"
-)
-
-row_obc_up <- paste0(
-  "OBC reservation & ",
-  fmt(100 * up_bal[["05_10"]]$obc$quota), " & ", fmt(100 * up_bal[["05_10"]]$obc$open), " & ", format_p_value(up_bal[["05_10"]]$obc$p), " & ",
-  fmt(100 * up_bal[["10_15"]]$obc$quota), " & ", fmt(100 * up_bal[["10_15"]]$obc$open), " & ", format_p_value(up_bal[["10_15"]]$obc$p), " & ",
-  fmt(100 * up_bal[["15_21"]]$obc$quota), " & ", fmt(100 * up_bal[["15_21"]]$obc$open), " & ", format_p_value(up_bal[["15_21"]]$obc$p), " \\\\"
-)
-
-row_sc_st_up <- paste0(
-  "SC/ST reservation & ",
-  fmt(100 * up_bal[["05_10"]]$sc_st$quota), " & ", fmt(100 * up_bal[["05_10"]]$sc_st$open), " & ", format_p_value(up_bal[["05_10"]]$sc_st$p), " & ",
-  fmt(100 * up_bal[["10_15"]]$sc_st$quota), " & ", fmt(100 * up_bal[["10_15"]]$sc_st$open), " & ", format_p_value(up_bal[["10_15"]]$sc_st$p), " & ",
-  fmt(100 * up_bal[["15_21"]]$sc_st$quota), " & ", fmt(100 * up_bal[["15_21"]]$sc_st$open), " & ", format_p_value(up_bal[["15_21"]]$sc_st$p), " \\\\"
-)
-
-up_tex <- c(
-  "\\begin{table}[htbp]",
-  "\\caption{Uttar Pradesh: Electoral Balance Tests for Quota Assignment}",
-  "\\label{tab:balance_electoral_up}",
-  "{\\centering\\scriptsize",
-  "\\begin{tabular}{@{}lrrr rrr rrr@{}}",
-  "\\toprule",
-  "& \\multicolumn{3}{c}{2005$\\rightarrow$2010} & \\multicolumn{3}{c}{2010$\\rightarrow$2015} & \\multicolumn{3}{c}{2015$\\rightarrow$2021} \\\\",
-  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10}",
-  "Variable & Quota & Open & p & Quota & Open & p & Quota & Open & p \\\\",
-  "\\midrule",
-  row_female_up,
-  row_obc_up,
-  row_sc_st_up,
-  "\\midrule",
-  paste0(
-    "N & \\multicolumn{3}{c}{", fmt_int(nrow(up_05_10)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(up_10_15)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(up_15_21)), "} \\\\"
-  ),
-  "\\bottomrule",
-  "\\end{tabular}",
-  "\\par}",
-  "",
-  "\\vspace{0.5ex}",
-  paste0(
-    "\\parbox{\\linewidth}{\\scriptsize \\emph{Notes:} Balance tests for quota assignment on prior electoral characteristics in Uttar Pradesh. ``Quota'' = GPs reserved for women in the later year; ``Open'' = GPs not reserved. Prior female winner = percentage of GPs with a female pradhan in the prior election (observed $N=",
-    fmt_int(up_bal[["05_10"]]$female_winner$n), "$, $", fmt_int(up_bal[["10_15"]]$female_winner$n), "$, and $", fmt_int(up_bal[["15_21"]]$female_winner$n),
-    "$). OBC/SC/ST reservation = percentage of GPs with caste-based reservations. Quota and open columns report percentages. p-values from t-tests. This table uses the full electoral panel (not SHRUG-filtered).}"
-  ),
-  "\\end{table}"
-)
-
-writeLines(up_tex, here("data/results/balance_electoral_up.tex"))
-message("Created: data/results/balance_electoral_up.tex")
-
-# =============================================================================
-# Generate Combined Table with All Years (Table B.5)
-# =============================================================================
-message("\n--- Creating Combined Electoral Balance Table (All Years) ---")
-
-make_cell <- function(bal) {
-  paste0(fmt(100 * bal$quota), " & ", fmt(100 * bal$open), " & ", format_p_value(bal$p))
-}
-
-combined_tex <- c(
-  "{\\centering\\tiny",
-  "\\setlength{\\tabcolsep}{5pt}",
-  "\\begin{tabular}{@{}l rrr rrr rrr c rrr rrr rrr@{}}",
-  "\\toprule",
-  "& \\multicolumn{9}{c}{Rajasthan} & & \\multicolumn{9}{c}{Uttar Pradesh} \\\\",
-  "\\cmidrule(lr){2-10} \\cmidrule(lr){12-20}",
-  "& \\multicolumn{3}{c}{05$\\rightarrow$10} & \\multicolumn{3}{c}{10$\\rightarrow$15} & \\multicolumn{3}{c}{15$\\rightarrow$20} & & \\multicolumn{3}{c}{05$\\rightarrow$10} & \\multicolumn{3}{c}{10$\\rightarrow$15} & \\multicolumn{3}{c}{15$\\rightarrow$21} \\\\",
-  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10} \\cmidrule(lr){12-14} \\cmidrule(lr){15-17} \\cmidrule(lr){18-20}",
-  "Variable & Q & O & p & Q & O & p & Q & O & p & & Q & O & p & Q & O & p & Q & O & p \\\\",
-  "\\midrule",
-  paste0(
-    "Prior female winner & ",
-    make_cell(raj_bal[["05_10"]]$female_winner), " & ",
-    make_cell(raj_bal[["10_15"]]$female_winner), " & ",
-    make_cell(raj_bal[["15_20"]]$female_winner), " & & ",
-    make_cell(up_bal[["05_10"]]$female_winner), " & ",
-    make_cell(up_bal[["10_15"]]$female_winner), " & ",
-    make_cell(up_bal[["15_21"]]$female_winner), " \\\\"
-  ),
-  paste0(
-    "OBC reservation & ",
-    make_cell(raj_bal[["05_10"]]$obc), " & ",
-    make_cell(raj_bal[["10_15"]]$obc), " & ",
-    make_cell(raj_bal[["15_20"]]$obc), " & & ",
-    make_cell(up_bal[["05_10"]]$obc), " & ",
-    make_cell(up_bal[["10_15"]]$obc), " & ",
-    make_cell(up_bal[["15_21"]]$obc), " \\\\"
-  ),
-  paste0(
-    "SC/ST reservation & ",
-    make_cell(raj_bal[["05_10"]]$sc_st), " & ",
-    make_cell(raj_bal[["10_15"]]$sc_st), " & ",
-    make_cell(raj_bal[["15_20"]]$sc_st), " & & ",
-    make_cell(up_bal[["05_10"]]$sc_st), " & ",
-    make_cell(up_bal[["10_15"]]$sc_st), " & ",
-    make_cell(up_bal[["15_21"]]$sc_st), " \\\\"
-  ),
-  "\\midrule",
-  paste0(
-    "N & \\multicolumn{3}{c}{", fmt_int(nrow(raj_05_10)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(raj_10_15)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(raj_15_20)), "} & & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(up_05_10)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(up_10_15)), "} & ",
-    "\\multicolumn{3}{c}{", fmt_int(nrow(up_15_21)), "} \\\\"
-  ),
-  "\\bottomrule",
-  "\\end{tabular}",
-  "\\par}",
-  "",
-  "\\vspace{0.5ex}",
-  paste0(
-    "\\parbox{\\linewidth}{\\scriptsize \\emph{Notes:} Balance tests for quota assignment ",
-    "on prior electoral characteristics across all election transitions. ",
-    "Q = Quota (GPs reserved for women in the later year); O = Open (GPs not reserved). ",
-    "Prior female winner = proportion with female sarpanch/pradhan in prior election ",
-    "(observed $N$ where lower than panel $N$: Rajasthan 10$\\rightarrow$15 = ", fmt_int(raj_bal[["10_15"]]$female_winner$n),
-    "; UP 05$\\rightarrow$10 = ", fmt_int(up_bal[["05_10"]]$female_winner$n),
-    ", 10$\\rightarrow$15 = ", fmt_int(up_bal[["10_15"]]$female_winner$n), "). ",
-    "Quota and open columns report percentages. p-values from t-tests. Full electoral panel (not SHRUG-filtered).}"
+compute_panel_balance <- function(data, prev_yr, treat_yr, sc_st_col) {
+  treat_var <- paste0("treat_", treat_yr)
+  list(
+    n_quota       = sum(data[[treat_var]] == 1, na.rm = TRUE),
+    n_open        = sum(data[[treat_var]] == 0, na.rm = TRUE),
+    female_winner = compute_balance_row(data, paste0("female_winner_", prev_yr), treat_var),
+    obc           = compute_balance_row(data, paste0("obc_", prev_yr), treat_var),
+    sc_st         = compute_balance_row(data, sc_st_col, treat_var)
   )
+}
+
+build_state_panel <- function(bal_list) {
+  metrics <- c(
+    female_winner = "Prior female winner",
+    obc           = "OBC reservation",
+    sc_st         = "SC/ST reservation"
+  )
+
+  period_cols <- bal_list |>
+    unname() |>
+    imap(\(b, idx) {
+      tibble(
+        !!paste0("q_", idx) := c(map_chr(names(metrics), \(m) fmt(100 * b[[m]]$quota)), fmt_int(b$n_quota)),
+        !!paste0("o_", idx) := c(map_chr(names(metrics), \(m) fmt(100 * b[[m]]$open)),  fmt_int(b$n_open)),
+        !!paste0("p_", idx) := c(map_chr(names(metrics), \(m) format_p_value(b[[m]]$p)), "")
+      )
+    }) |>
+    list_cbind()
+
+  bind_cols(
+    tibble(Variable = c(unname(metrics), "GPs")),
+    period_cols
+  )
+}
+
+# 2. Load panels and compute balance -------------------------------------------
+
+raj_specs <- list(
+  "05_10" = list(file = "raj_05_10.parquet", prev = 2005L, treat = 2010L),
+  "10_15" = list(file = "raj_10_15.parquet", prev = 2010L, treat = 2015L),
+  "15_20" = list(file = "raj_15_20.parquet", prev = 2015L, treat = 2020L)
 )
 
-writeLines(combined_tex, here("tabs/balance_electoral.tex"))
-message("Created: tabs/balance_electoral.tex")
+raj_bal <- map(raj_specs, \(s) {
+  sc_col <- paste0("sc_", s$prev)
+  st_col <- paste0("st_", s$prev)
+  df <- read_parquet(election_panel_path("raj", s$file)) |>
+    mutate(sc_st_prev = .data[[sc_col]] | .data[[st_col]])
+  compute_panel_balance(df, s$prev, s$treat, "sc_st_prev")
+})
 
-message("\n=== Electoral Balance Tests Complete ===")
+up_specs <- list(
+  "05_10" = list(file = "up_05_10.parquet", prev = 2005L, treat = 2010L),
+  "10_15" = list(file = "up_10_15.parquet", prev = 2010L, treat = 2015L),
+  "15_21" = list(file = "up_15_21.parquet", prev = 2015L, treat = 2021L)
+)
+
+up_bal <- map(up_specs, \(s) {
+  df <- read_parquet(here("data/up", s$file))
+  compute_panel_balance(df, s$prev, s$treat, paste0("dalit_", s$prev))
+})
+
+# 3. Export combined electoral balance table (Table B5) ------------------------
+
+display_tbl <- bind_rows(
+  build_state_panel(raj_bal),
+  build_state_panel(up_bal)
+)
+
+notes_text <- paste0(
+  "Balance tests for quota assignment on prior electoral characteristics across all election transitions ",
+  "(full electoral panels, not SHRUG-filtered). ",
+  "Quota = GPs reserved for women in the later year; Open = GPs not reserved. ",
+  "Prior female winner = percentage with a female sarpanch/pradhan in the prior election ",
+  "(observed $N$ where lower than panel $N$: Rajasthan 2010--2015 = ", fmt_int(raj_bal[["10_15"]]$female_winner$n),
+  "; UP 2005--2010 = ", fmt_int(up_bal[["05_10"]]$female_winner$n),
+  ", 2010--2015 = ", fmt_int(up_bal[["10_15"]]$female_winner$n), "). ",
+  "Quota and open columns report percentages; $p$-values are from Welch two-sample $t$-tests."
+)
+
+display_tbl |>
+  kbl(
+    format    = "latex",
+    booktabs  = TRUE,
+    escape    = FALSE,
+    linesep   = "",
+    align     = "lrrrrrrrrr",
+    col.names = c("Variable", rep(c("Quota", "Open", "$p$"), 3L))
+  ) |>
+  add_header_above(
+    c(
+      " "                          = 1L,
+      "2005$\\\\rightarrow$2010"   = 3L,
+      "2010$\\\\rightarrow$2015"   = 3L,
+      "2015$\\\\rightarrow$2020/21" = 3L
+    ),
+    escape = FALSE
+  ) |>
+  pack_rows(
+    index = c(
+      "Panel A: Rajasthan (final transition 2015--2020)"     = 4L,
+      "Panel B: Uttar Pradesh (final transition 2015--2021)" = 4L
+    ),
+    italic = TRUE,
+    bold   = FALSE,
+    indent = FALSE
+  ) |>
+  row_spec(c(3L, 7L), hline_after = TRUE) |>
+  footnote(
+    general           = notes_text,
+    general_title     = "Notes:",
+    threeparttable    = TRUE,
+    footnote_as_chunk = TRUE,
+    escape            = FALSE
+  ) |>
+  save_kable(here("tabs/balance_electoral.tex"))
+
+message("Wrote tabs/balance_electoral.tex")
