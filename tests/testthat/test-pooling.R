@@ -1,3 +1,4 @@
+withr::local_dir(here::here())
 library(testthat)
 source(here::here("scripts/02_main/17_short_term_pooling.R"))
 loaded <- load_pool_panels()

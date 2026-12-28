@@ -1,3 +1,4 @@
+withr::local_dir(here::here())
 library(testthat)
 source(here::here("scripts/03_mechanisms/07_up_allocation_sensitivity.R"))
 d <- read_parquet("data/up/allocation_linkage.parquet")

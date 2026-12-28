@@ -4,6 +4,8 @@ library(testthat)
 
 raw_path <- here("../local_elections_up/data/raw/2005/up_gp_sarpanch_2005.csv")
 if (!file.exists(raw_path)) {
+  # run_all.R launches a separate Rscript, but make test shares one R process.
+  if (sys.nframe() > 0L) skip("UP 2005 sibling raw CSV not present")
   message("Skipping UP 2005 raw reservation audit: sibling raw CSV not present.")
   quit(save = "no")
 }
