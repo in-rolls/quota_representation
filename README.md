@@ -52,3 +52,7 @@ bash ms/compile.sh
 <!-- adjacent:start -->
 
 <!-- adjacent:end -->
+
+## UP reservation sensitivity
+
+[Check open-seat persistence with the printed UP returns](audits/up_returns/README.md)
