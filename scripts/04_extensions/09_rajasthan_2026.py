@@ -132,9 +132,9 @@ def run(release):
     ].copy()
     first = train.name.str.split().str[0]
     test_first = check.name.str.split().str[0]
-    for tr, te in GroupKFold(5).split(train, groups=first):
+    for tr, held_out in GroupKFold(5).split(train, groups=first):
         model = fit(train.iloc[tr].name, train.iloc[tr].candidate_woman)
-        take = test_first.isin(first.iloc[te])
+        take = test_first.isin(first.iloc[held_out])
         check.loc[take, "p"] = probabilities(model, check.loc[take, "name"])
     model = fit(train.name, train.candidate_woman)
     unseen = ~test_first.isin(first)
