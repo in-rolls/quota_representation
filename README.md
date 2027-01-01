@@ -52,3 +52,9 @@ bash ms/compile.sh
 <!-- adjacent:start -->
 
 <!-- adjacent:end -->
+
+## Sensitivity to Uttar Pradesh reservation records
+
+Using all linked seat categories adds a net 293 observations. The estimated increase in women winning open seats after a 2005 quota moves from 2.051 to 2.032 percentage points.
+
+[Compare the original coding, five verified corrections and all linked returns](audits/up_returns/README.md).
