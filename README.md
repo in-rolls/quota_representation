@@ -60,3 +60,5 @@ Using all linked seat categories adds a net 293 observations. The estimated incr
 [Compare the original coding, five verified corrections and all linked returns](audits/up_returns/README.md).
 
 The [archive comparison](audits/bootstrap/README.md) finds small changes in five UP bootstrap p-values even with the original coding. None crosses 5%.
+
+[Rebuilding Census facility indicators](audits/facilities/README.md) adds 213 councils to the adjusted 2005–10 sample. The main estimate uses all 28,002 observations and stays unchanged.
