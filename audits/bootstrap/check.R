@@ -1,6 +1,6 @@
 # Compare the same specifications even if the export order changes.
 old <- read.csv("data/results/model_inference.csv")
-rerun <- read.csv("audits/bootstrap/rerun.csv")
+rerun <- read.csv("audits/up_returns/results/base/model_inference.csv")
 key <- c("state", "period", "sample", "fixed_effects", "outcome", "contrast", "variance")
 stopifnot(identical(names(old), names(rerun)), !anyDuplicated(old[key]),
           !anyDuplicated(rerun[key]), nrow(old) == 108L)

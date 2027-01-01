@@ -9,7 +9,7 @@ largest change, from 0.38054 to 0.38464 with seed 120046.
 
 Run `Rscript --vanilla audits/bootstrap/check.R` from the project root.
 It pairs the [archive](../../data/results/model_inference.csv) with the
-[rerun](rerun.csv) by specification, checks the non-bootstrap estimates,
+[rerun](../up_returns/results/base/model_inference.csv) by specification, checks the non-bootstrap estimates,
 seeds and draw counts, then prints the disagreements.
 
 The rerun is the original-coding arm of the [UP replay](https://github.com/in-rolls/quota_spending_review/tree/d3a9c9dfd7c354e6b2b666cccc6f5a575d68342f/audits/up_returns).
