@@ -1,3 +1,4 @@
+withr::local_dir(here::here())
 library(testthat)
 source(here::here("scripts/03_mechanisms/06_raj_name_sex_sensitivity.R"))
 predictions <- name_sex_predictions()
