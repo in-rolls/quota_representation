@@ -8,7 +8,7 @@ The estimated increase in women winning an open 2010 seat after a 2005 reservati
 | Open seat sample | 28,002 | 28,003 | 28,295 |
 | Pooled representation estimate (pp) | 1.0160 | 1.0175 | 1.0131 |
 
-The estimate compares councils in the same block. The linked sample grows from 41,890 to 42,335. The regression sample grows from 28,002 to 28,295. Both changes are net counts. The check recomputes the equal-weight estimate from six state and election comparisons. Baseline estimates and standard errors match the archive. Some bootstrap p-values differ by up to 0.0041. Neither alternative moves any of the 54 fresh bootstrap tests across 5%.
+The estimate compares councils in the same block. The linked sample grows from 41,890 to 42,335. The regression sample grows from 28,002 to 28,295. Both changes are net counts. The check recomputes the equal-weight estimate from six state and election comparisons. Baseline estimates and standard errors match the archive. Some bootstrap p-values differ by up to 0.0041. Neither alternative moves any of the 27 distinct bootstrap tests across 5%. Each test appears twice in the export, once per standard-error method.
 
 The [UP source audit](https://github.com/in-rolls/local_elections_up/pull/19)
 reads the seat column separately from the winner. The five checked changes
@@ -24,5 +24,5 @@ It checks the [comparison](comparison.csv) against the aggregate tables
 for the [original](results/base), [five checked](results/five) and
 [broader](results/all) runs using base R.
 
-The [shared replay](https://github.com/in-rolls/quota_spending_review/tree/a7f9967ee130747893183c0874ebee2f6b23eb20/audits/up_returns) records the source versions, input requirements
+The [shared replay](https://github.com/in-rolls/quota_spending_review/tree/d3a9c9dfd7c354e6b2b666cccc6f5a575d68342f/audits/up_returns) records the source versions, input requirements
 and commands for rebuilding the estimates from the study snapshots.

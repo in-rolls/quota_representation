@@ -21,6 +21,10 @@ values <- lapply(columns, function(scenario) {
             all(tested$bootstrap_B.y == 9999),
             all(tested$bootstrap_seed.x == tested$bootstrap_seed.y),
             all((tested$bootstrap_p.x < .05) == (tested$bootstrap_p.y < .05)))
+  tests <- unique(tested[c(setdiff(key, "variance"), "bootstrap_seed.x",
+                           "bootstrap_p.x", "bootstrap_p.y")])
+  stopifnot(nrow(tests) == 27L, !anyDuplicated(tests$bootstrap_seed.x),
+            all(table(tested$bootstrap_seed.x, tested$variance) == 1L))
   parts <- load_table("short_term_pool_components")
   stopifnot(nrow(z) == 1, nrow(parts) == 6, sum(!is.na(x$bootstrap_p)) == 54)
   c(100 * z$estimate, z$n, 100 * mean(parts$estimate))
