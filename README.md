@@ -58,3 +58,5 @@ bash ms/compile.sh
 Using all linked seat categories adds a net 293 observations. The estimated increase in women winning open seats after a 2005 quota moves from 2.051 to 2.032 percentage points.
 
 [Compare the original coding, five verified corrections and all linked returns](audits/up_returns/README.md).
+
+The [archive comparison](audits/bootstrap/README.md) finds small changes in five UP bootstrap p-values even with the original coding. None crosses 5%.
